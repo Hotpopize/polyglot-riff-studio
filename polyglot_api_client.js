@@ -12,6 +12,22 @@
   const OUTBOX_STORAGE_KEY = 'polyglot_client_outbox_v34';
   const ORIGIN_STORAGE_KEY = 'polyglot_api_origin';
   const CONTEXT_STORAGE_KEY = 'polyglot_active_context_v34';
+  const UNIFIED_FSRS_STORAGE_KEY = 'polyglot_unified_fsrs_v42';
+  const LEGACY_ANTHEM_FSRS_KEY = 'polyglot_anthem_fsrs_v37';
+  const LEGACY_APP_ROUTES = {
+    'polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html': {
+      appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html',
+      subview: 'graph'
+    },
+    'polyglot_riff_studio_v1_zero_corporate.html': {
+      appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html',
+      subview: 'lounge'
+    },
+    'polyglot_audio_rhythm_studio_v4_5.html': {
+      appUrl: 'regional_lyric_flashcards.html',
+      subview: 'rhythm'
+    }
+  };
   const SHARD_FILES = [
     'cz_ova.db.json',
     'at_vie.db.json',
@@ -113,6 +129,161 @@
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  // =========================================================================
+  // UNIFIED CROSS-APP FSRS STORE (PolyglotFSRS)
+  // =========================================================================
+  function createEmptyFsrsStore() {
+    return { schemaVersion: '4.2', byEdgeId: {}, byCardUid: {}, updatedAt: 0 };
+  }
+
+  function readUnifiedFsrsStore() {
+    let store = createEmptyFsrsStore();
+    let dirty = false;
+    try {
+      if (global.localStorage) {
+        const raw = global.localStorage.getItem(UNIFIED_FSRS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            store = {
+              schemaVersion: '4.2',
+              byEdgeId: (parsed.byEdgeId && typeof parsed.byEdgeId === 'object') ? parsed.byEdgeId : {},
+              byCardUid: (parsed.byCardUid && typeof parsed.byCardUid === 'object') ? parsed.byCardUid : {},
+              updatedAt: Number(parsed.updatedAt || 0)
+            };
+          }
+        }
+        // One-time non-destructive migration from legacy anthem FSRS storage
+        const legacyRaw = global.localStorage.getItem(LEGACY_ANTHEM_FSRS_KEY);
+        if (legacyRaw && Object.keys(store.byCardUid).length === 0) {
+          const legacyMap = JSON.parse(legacyRaw);
+          if (legacyMap && typeof legacyMap === 'object') {
+            Object.entries(legacyMap).forEach(([cardUid, entry]) => {
+              if (!entry || typeof entry !== 'object') return;
+              const rec = {
+                edgeId: entry.edgeId || null,
+                cardUid,
+                stability: Number(entry.stability || 4.0),
+                retrievability: Number(entry.retrievability || 90),
+                drills: Number(entry.drills || 1),
+                daysAgo: 0,
+                lastGrade: entry.lastGrade || null,
+                weight: entry.weight !== undefined ? Number(entry.weight) : undefined,
+                updatedAt: entry.updatedAt || new Date().toISOString()
+              };
+              store.byCardUid[cardUid] = rec;
+              if (rec.edgeId && !store.byEdgeId[rec.edgeId]) {
+                store.byEdgeId[rec.edgeId] = rec;
+              }
+              dirty = true;
+            });
+          }
+        }
+        if (dirty) {
+          store.updatedAt = Date.now();
+          global.localStorage.setItem(UNIFIED_FSRS_STORAGE_KEY, JSON.stringify(store));
+        }
+      }
+    } catch (_) {}
+    return store;
+  }
+
+  function writeUnifiedFsrsStore(store) {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(UNIFIED_FSRS_STORAGE_KEY, JSON.stringify(store));
+      }
+    } catch (_) {}
+  }
+
+  function mergeFsrsStore(incoming) {
+    if (!incoming || typeof incoming !== 'object') return readUnifiedFsrsStore();
+    const cur = readUnifiedFsrsStore();
+    const mergeBucket = (target, src) => {
+      if (!src || typeof src !== 'object') return;
+      Object.entries(src).forEach(([k, val]) => {
+        if (!val || typeof val !== 'object') return;
+        const existing = target[k];
+        const incTs = Date.parse(val.updatedAt || '') || 0;
+        const curTs = Date.parse(existing?.updatedAt || '') || 0;
+        if (!existing || incTs >= curTs) {
+          target[k] = { ...existing, ...val };
+        }
+      });
+    };
+    mergeBucket(cur.byEdgeId, incoming.byEdgeId);
+    mergeBucket(cur.byCardUid, incoming.byCardUid);
+    cur.updatedAt = Math.max(cur.updatedAt || 0, Number(incoming.updatedAt || Date.now()));
+    writeUnifiedFsrsStore(cur);
+    return cur;
+  }
+
+  function overlayEdgesWithFsrs(edges) {
+    if (!Array.isArray(edges)) return [];
+    const store = readUnifiedFsrsStore();
+    edges.forEach(edge => {
+      if (!edge) return;
+      const rec = (edge.id && store.byEdgeId[edge.id]) || (edge.target && store.byCardUid[edge.target]);
+      if (!rec) return;
+      if (typeof rec.weight === 'number' && Number.isFinite(rec.weight)) {
+        edge.weight = rec.weight;
+      }
+      if (typeof rec.stability === 'number' && Number.isFinite(rec.stability)) {
+        edge.stability = rec.stability;
+      }
+      if (typeof rec.drills === 'number' && Number.isFinite(rec.drills)) {
+        edge.drills = rec.drills;
+      }
+      if (typeof rec.daysAgo === 'number' && Number.isFinite(rec.daysAgo)) {
+        edge.daysAgo = rec.daysAgo;
+      }
+      if (typeof rec.retrievability === 'number' && Number.isFinite(rec.retrievability)) {
+        edge.retrievability = rec.retrievability;
+      }
+    });
+    return edges;
+  }
+
+  function synthesizeDefaultEdgesFromCards(cards) {
+    const stageOrder = ['COMPLIMENT', 'CHAMELEON', 'COUNTERACT', 'CURIOSITY'];
+    const regShort = {
+      CZ_OVA: 'CZ',
+      AT_VIE: 'AT',
+      RU_ALA: 'RU',
+      EN_YYC: 'EN',
+      ES_SOT: 'ES'
+    };
+    const byReg = new Map();
+    (cards || []).forEach(c => {
+      if (!c || !c.lang || !regShort[c.lang]) return;
+      if ((c.arena || 'terrace') !== 'terrace' || c.lens_id) return;
+      if (!byReg.has(c.lang)) byReg.set(c.lang, {});
+      const bucket = byReg.get(c.lang);
+      if (!bucket[c.stage]) bucket[c.stage] = c;
+    });
+    const edges = [];
+    byReg.forEach((bucket, regId) => {
+      const code = regShort[regId];
+      for (let i = 0; i < stageOrder.length - 1; i++) {
+        const src = bucket[stageOrder[i]];
+        const tgt = bucket[stageOrder[i + 1]];
+        if (!src || !tgt) continue;
+        edges.push({
+          id: `E_${code}_${i + 1}`,
+          source: src.uid,
+          target: tgt.uid,
+          type: 'FLOWS_TO',
+          weight: 0.78,
+          stability: 6.0,
+          drills: 3,
+          daysAgo: 1,
+          retrievability: 98
+        });
+      }
+    });
+    return overlayEdgesWithFsrs(edges);
   }
 
   // =========================================================================
@@ -257,6 +428,8 @@
       }
     }));
 
+    const offlineEdges = synthesizeDefaultEdgesFromCards(terraceCards);
+
     const assembled = {
       offlineShardMode: true,
       schema_version: fabric.schema_version || '3.5.0',
@@ -267,7 +440,7 @@
       cards: terraceCards,
       allCards,
       bridges: fabric.bridges || [],
-      edges: [],
+      edges: offlineEdges,
       roomStates: fabric.room_states || [],
       falseFriends: fabric.false_friends || [],
       songs,
@@ -792,10 +965,42 @@
           5000
         );
         api.isOnline = true;
+        if (global.PolyglotFSRS) {
+          global.PolyglotFSRS.recordGrade({
+            edgeId: res?.edge_id || edgeId,
+            cardUid: targetUid,
+            score: Number(score),
+            weight: typeof res?.weight === 'number' ? res.weight : undefined,
+            stability: Number(res?.new_stability ?? res?.stability ?? 4.0),
+            retrievability: Number(res?.retrievability ?? 95),
+            drills: typeof res?.drills === 'number' ? res.drills : undefined,
+            daysAgo: 0
+          });
+        }
         return res;
       } catch (err) {
         api.isOnline = false;
         const entry = enqueueOutboxEvent('grade', payload);
+        if (global.PolyglotFSRS) {
+          const existing = global.PolyglotFSRS.getRecord({ edgeId, cardUid: targetUid });
+          const curStability = Number(existing?.stability || 4.0);
+          const curWeight = Number(existing?.weight ?? 0.75);
+          const sNum = Number(score);
+          const factor = sNum === 5 ? 1.45 : sNum === 4 ? 1.25 : sNum === 3 ? 1.08 : sNum === 2 ? 0.72 : 0.55;
+          const nextStability = Number(Math.max(1.2, curStability * factor).toFixed(2));
+          const nextWeight = Number(Math.max(0.15, Math.min(0.99, curWeight + (sNum - 3) * 0.07)).toFixed(2));
+          const nextRetr = sNum >= 4 ? 99 : sNum === 3 ? 91 : sNum === 2 ? 78 : 62;
+          global.PolyglotFSRS.recordGrade({
+            edgeId,
+            cardUid: targetUid,
+            score: sNum,
+            weight: nextWeight,
+            stability: nextStability,
+            retrievability: nextRetr,
+            drills: Number(existing?.drills || 1) + 1,
+            daysAgo: 0
+          });
+        }
         return {
           ok: true,
           queued_offline: true,
@@ -917,16 +1122,35 @@
   // =========================================================================
   // CROSS-APP GLOBAL CONTEXT SYNC BUS (PolyglotSyncBus)
   // Keeps active Culture (CZ_OVA, AT_VIE, RU_ALA, EN_YYC, ES_SOT), Arena, and
-  // deep-link handoffs synchronized across index.html and all 6 Studio views.
+  // deep-link handoffs synchronized across index.html and the 3 core Studio views.
   // =========================================================================
   const LAST_APP_STORAGE_KEY = 'polyglot_suite_last_app_v36';
-  let isApplyingRemoteContext = false;
+  let remoteApplyDepth = 0;
+  let initialContextApplied = false;
+  let lastBroadcastKey = '';
   let bcChannel = null;
   try {
     if (typeof global.BroadcastChannel === 'function') {
       bcChannel = new global.BroadcastChannel('polyglot_sync_bus_v34');
     }
   } catch (_) {}
+
+  function runWithoutBroadcast(fn) {
+    remoteApplyDepth += 1;
+    try {
+      const res = fn();
+      if (res && typeof res.then === 'function') {
+        return res.finally(() => {
+          remoteApplyDepth = Math.max(0, remoteApplyDepth - 1);
+        });
+      }
+      remoteApplyDepth = Math.max(0, remoteApplyDepth - 1);
+      return res;
+    } catch (err) {
+      remoteApplyDepth = Math.max(0, remoteApplyDepth - 1);
+      throw err;
+    }
+  }
 
   function getSavedContext() {
     try {
@@ -938,25 +1162,53 @@
           ...c,
           arena: parsed.arena || 'terrace',
           subview: parsed.subview || null,
+          trackIdx: parsed.trackIdx !== undefined ? parsed.trackIdx : null,
           updatedAt: parsed.updatedAt || 0
         };
       }
     } catch (_) {}
-    return { ...CULTURE_META.CZ_OVA, arena: 'terrace', subview: null, updatedAt: 0 };
+    return { ...CULTURE_META.CZ_OVA, arena: 'terrace', subview: null, trackIdx: null, updatedAt: 0 };
+  }
+
+  function resolveLegacyAppRoute(appUrl, subview = null) {
+    const clean = String(appUrl || '').split('?')[0];
+    const mapped = LEGACY_APP_ROUTES[clean];
+    if (mapped) {
+      return {
+        appUrl: mapped.appUrl,
+        subview: subview || mapped.subview || null
+      };
+    }
+    return { appUrl: clean || appUrl, subview: subview || null };
   }
 
   function broadcastContext(partial = {}) {
-    if (isApplyingRemoteContext) return getSavedContext();
+    if (remoteApplyDepth > 0) return getSavedContext();
     const prev = getSavedContext();
+    const hasCulture = Boolean(partial.culture || partial.registerId || partial.langCode);
     const culture = partial.culture
       ? normalizeCulture(partial.culture)
       : normalizeCulture(partial.registerId || partial.langCode || prev.registerId);
+    let nextTrackIdx = prev.trackIdx ?? null;
+    if (partial.trackIdx !== undefined) {
+      nextTrackIdx = partial.trackIdx;
+    } else if (hasCulture && prev.trackIdx === 5) {
+      // Clear track 5 (WEEKND) override when user explicitly switches to a regional culture
+      nextTrackIdx = null;
+    }
     const nextCtx = {
       ...culture,
-      arena: partial.arena ? String(partial.arena).toLowerCase() : (prev.arena || 'terrace'),
+      arena: partial.arena ? normalizeArenaId(partial.arena) : (prev.arena || 'terrace'),
       subview: partial.subview !== undefined ? partial.subview : null,
+      trackIdx: nextTrackIdx,
       updatedAt: Date.now()
     };
+
+    const dedupKey = `${nextCtx.registerId}|${nextCtx.arena}|${nextCtx.subview || ''}|${nextCtx.trackIdx ?? ''}`;
+    if (dedupKey === lastBroadcastKey && partial.subview == null && !partial.force) {
+      return nextCtx;
+    }
+    lastBroadcastKey = dedupKey;
 
     try {
       if (global.localStorage) {
@@ -990,112 +1242,128 @@
 
   function navigateApp(appUrl, opts = {}) {
     if (!appUrl) return;
+    const resolved = resolveLegacyAppRoute(appUrl, opts.subview || null);
     const nextCtx = broadcastContext({
       registerId: opts.registerId,
       langCode: opts.langCode,
       culture: opts.culture,
       arena: opts.arena,
-      subview: opts.subview || null
+      subview: resolved.subview,
+      trackIdx: opts.trackIdx,
+      force: true
     });
     try {
       if (global.localStorage) {
-        global.localStorage.setItem(LAST_APP_STORAGE_KEY, appUrl);
+        global.localStorage.setItem(LAST_APP_STORAGE_KEY, resolved.appUrl);
       }
     } catch (_) {}
     if (isEmbeddedFrame && global.parent && global.parent !== global) {
       try {
         global.parent.postMessage({
           type: 'POLYGLOT_NAVIGATE_APP',
-          appUrl,
+          appUrl: resolved.appUrl,
           context: nextCtx
         }, '*');
         return;
       } catch (_) {}
     }
     if (typeof global.loadApp === 'function') {
-      global.loadApp(appUrl, nextCtx);
+      global.loadApp(resolved.appUrl, nextCtx);
     } else if (global.location) {
-      global.location.href = appUrl;
+      global.location.href = resolved.appUrl;
     }
   }
 
   function applyContextToCurrentPage(ctx) {
     if (!ctx || !global.document) return;
+    initialContextApplied = true;
     const c = normalizeCulture(ctx.registerId || ctx.langCode);
-    isApplyingRemoteContext = true;
-    try {
-      // 1. Atelier v3.1, SRS Heatmap v3.0, or Lounge v1.0 (selectPersona)
-      if (typeof global.selectPersona === 'function') {
-        if (global.PERSONAS && global.PERSONAS[c.lowerKey]) {
-          global.selectPersona(c.lowerKey);
-        } else {
-          global.selectPersona(c.registerId);
+    return runWithoutBroadcast(() => {
+      try {
+        // 1. Atelier v3.1 (selectPersona)
+        if (typeof global.selectPersona === 'function') {
+          const atelierState = typeof global.getAtelierState === 'function' ? global.getAtelierState() : global.state;
+          const curLang = atelierState && atelierState.activeLang;
+          const targetKey = (global.PERSONAS && global.PERSONAS[c.lowerKey]) ? c.lowerKey : c.registerId;
+          if (curLang !== targetKey) {
+            global.selectPersona(targetKey);
+          }
         }
-      }
-      // 2. Audio-Rhythm Studio v4.5 (loadPersona + selectV45Anthem)
-      if (typeof global.loadPersona === 'function') {
-        global.loadPersona(c.registerId);
-      }
-      if (typeof global.selectV45Anthem === 'function') {
-        global.selectV45Anthem(c.anthemIdx);
-      }
-      // 3. Regional Lyric Flashcards (selectTrack)
-      if (typeof global.selectTrack === 'function') {
-        global.selectTrack(c.anthemIdx);
-      }
-      // 4. 5-Lang Register Switcher (Alpine x-data component)
-      const alpineRoot = global.document.querySelector('[x-data]');
-      if (alpineRoot && alpineRoot._x_dataStack && alpineRoot._x_dataStack[0]) {
-        const scope = alpineRoot._x_dataStack[0];
-        if (typeof scope.selectLang === 'function' && scope.activeLang !== c.langCode) {
-          scope.selectLang(c.langCode);
+        // 2. Audio-Rhythm legacy (loadPersona + selectV45Anthem)
+        if (typeof global.loadPersona === 'function') {
+          global.loadPersona(c.registerId);
         }
-      }
-      // 5. Sync active 8-Arena room when supported
-      if (ctx.arena) {
-        if (typeof global.changeArena === 'function') {
-          global.changeArena(ctx.arena);
-        } else if (typeof global.selectArena === 'function') {
-          global.selectArena(ctx.arena);
+        if (typeof global.selectV45Anthem === 'function') {
+          global.selectV45Anthem(c.anthemIdx);
         }
-      }
-      // 6. Optional cross-app subview deep-link (only when explicitly passed)
-      if (ctx.subview) {
-        if (typeof global.switchMode === 'function') {
-          global.switchMode(ctx.subview);
-        } else if (typeof global.switchView === 'function') {
-          global.switchView(ctx.subview);
-        } else if (typeof global.setStudioMode === 'function') {
-          global.setStudioMode(ctx.subview);
+        // 3. Regional Lyric Flashcards (selectTrack) — preserve Track 5 (WEEKND) when active
+        if (typeof global.selectTrack === 'function') {
+          const anthemSt = typeof global.getAnthemState === 'function' ? global.getAnthemState() : { currentIdx: global.currentIdx };
+          const targetIdx = ctx.trackIdx === 5 ? 5 : c.anthemIdx;
+          if (anthemSt.currentIdx !== targetIdx) {
+            global.selectTrack(targetIdx, { preserveArena: Boolean(ctx.arena) });
+          }
         }
-      }
-    } catch (_) {
-    } finally {
-      setTimeout(() => { isApplyingRemoteContext = false; }, 60);
-    }
+        // 4. 5-Lang Register Switcher (Alpine x-data component)
+        const alpineRoot = global.document.querySelector('[x-data]');
+        if (alpineRoot && alpineRoot._x_dataStack && alpineRoot._x_dataStack[0]) {
+          const scope = alpineRoot._x_dataStack[0];
+          if (typeof scope.selectLang === 'function' && scope.activeLang !== c.langCode) {
+            scope.selectLang(c.langCode);
+          }
+        }
+        // 5. Sync active 8-Arena room when supported
+        if (ctx.arena) {
+          const normArena = normalizeArenaId(ctx.arena);
+          if (typeof global.changeArena === 'function') {
+            const atelierState = typeof global.getAtelierState === 'function' ? global.getAtelierState() : global.state;
+            if (!atelierState || atelierState.activeArena !== normArena) {
+              global.changeArena(normArena);
+            }
+          } else if (typeof global.selectArena === 'function') {
+            global.selectArena(normArena);
+          } else if (typeof global.selectLyricArena === 'function') {
+            const anthemSt = typeof global.getAnthemState === 'function' ? global.getAnthemState() : { activeArenaId: global.activeArenaId };
+            if (anthemSt.activeArenaId !== normArena) {
+              global.selectLyricArena(normArena);
+            }
+          }
+        }
+        // 6. Optional cross-app subview deep-link (only when explicitly passed)
+        if (ctx.subview) {
+          if (typeof global.switchMode === 'function') {
+            global.switchMode(ctx.subview);
+          } else if (typeof global.switchView === 'function') {
+            global.switchView(ctx.subview);
+          } else if (typeof global.setStudioMode === 'function') {
+            global.setStudioMode(ctx.subview);
+          }
+        }
+      } catch (_) {}
+    });
   }
 
   function autoBindPageFunctions() {
     if (!global.window || !global.document) return;
 
-    // Hook selectPersona (Atelier v3.1, SRS v3.0, Lounge v1.0)
+    // Hook selectPersona (Atelier v3.1)
     if (typeof global.selectPersona === 'function' && !global.selectPersona._polyglotHooked) {
       const orig = global.selectPersona;
       const wrapped = function (id, ...rest) {
         const res = orig.apply(this, [id, ...rest]);
-        broadcastContext({ culture: id });
+        if (remoteApplyDepth === 0) broadcastContext({ culture: id });
         return res;
       };
       wrapped._polyglotHooked = true;
       global.selectPersona = wrapped;
     }
 
-    // Hook loadPersona (Audio-Rhythm Studio v4.5)
+    // Hook loadPersona (Audio-Rhythm legacy)
     if (typeof global.loadPersona === 'function' && !global.loadPersona._polyglotHooked) {
       const orig = global.loadPersona;
       const wrapped = function (id, ...rest) {
         const res = orig.apply(this, [id, ...rest]);
-        if (id && String(id).toUpperCase() !== 'WEEKND') {
+        if (remoteApplyDepth === 0 && id && String(id).toUpperCase() !== 'WEEKND') {
           broadcastContext({ culture: id });
         }
         return res;
@@ -1110,8 +1378,12 @@
       const idxMap = ['CZ_OVA', 'AT_VIE', 'RU_ALA', 'EN_YYC', 'ES_SOT'];
       const wrapped = function (idx, ...rest) {
         const res = orig.apply(this, [idx, ...rest]);
-        if (idxMap[idx]) {
-          broadcastContext({ culture: idxMap[idx] });
+        if (remoteApplyDepth === 0) {
+          if (idx === 5) {
+            broadcastContext({ trackIdx: 5 });
+          } else if (idxMap[idx]) {
+            broadcastContext({ culture: idxMap[idx], trackIdx: null });
+          }
         }
         return res;
       };
@@ -1119,13 +1391,13 @@
       global.selectTrack = wrapped;
     }
 
-    // Hook selectV45Anthem (Audio-Rhythm Studio v4.5)
+    // Hook selectV45Anthem (Audio-Rhythm legacy)
     if (typeof global.selectV45Anthem === 'function' && !global.selectV45Anthem._polyglotHooked) {
       const orig = global.selectV45Anthem;
       const idxMap = ['CZ_OVA', 'AT_VIE', 'RU_ALA', 'EN_YYC', 'ES_SOT'];
       const wrapped = function (idx, ...rest) {
         const res = orig.apply(this, [idx, ...rest]);
-        if (idxMap[idx]) {
+        if (remoteApplyDepth === 0 && idxMap[idx]) {
           broadcastContext({ culture: idxMap[idx] });
         }
         return res;
@@ -1141,8 +1413,9 @@
       if (typeof scope.selectLang === 'function' && !scope.selectLang._polyglotHooked) {
         const orig = scope.selectLang.bind(scope);
         const wrapped = async function (code, ...rest) {
+          const fromRemote = remoteApplyDepth > 0;
           const res = await orig(code, ...rest);
-          broadcastContext({ culture: code });
+          if (!fromRemote) broadcastContext({ culture: code });
           return res;
         };
         wrapped._polyglotHooked = true;
@@ -1150,12 +1423,12 @@
       }
     }
 
-    // Hook changeArena / selectArena so 8-Arena room stays synced across Atelier & Lounge
+    // Hook changeArena / selectArena / selectLyricArena so 8-Arena room stays synced across Atelier & Anthems
     if (typeof global.changeArena === 'function' && !global.changeArena._polyglotHooked) {
       const orig = global.changeArena;
       const wrapped = function (arenaId, ...rest) {
         const res = orig.apply(this, [arenaId, ...rest]);
-        if (arenaId) broadcastContext({ arena: arenaId });
+        if (remoteApplyDepth === 0 && arenaId) broadcastContext({ arena: arenaId });
         return res;
       };
       wrapped._polyglotHooked = true;
@@ -1165,38 +1438,86 @@
       const orig = global.selectArena;
       const wrapped = function (arenaId, ...rest) {
         const res = orig.apply(this, [arenaId, ...rest]);
-        if (arenaId) broadcastContext({ arena: arenaId });
+        if (remoteApplyDepth === 0 && arenaId) broadcastContext({ arena: arenaId });
         return res;
       };
       wrapped._polyglotHooked = true;
       global.selectArena = wrapped;
     }
+    if (typeof global.selectLyricArena === 'function' && !global.selectLyricArena._polyglotHooked) {
+      const orig = global.selectLyricArena;
+      const wrapped = function (arenaId, ...rest) {
+        const res = orig.apply(this, [arenaId, ...rest]);
+        if (remoteApplyDepth === 0 && arenaId) broadcastContext({ arena: arenaId });
+        return res;
+      };
+      wrapped._polyglotHooked = true;
+      global.selectLyricArena = wrapped;
+    }
 
-    // Apply initial context stored across tabs
-    const initialCtx = getSavedContext();
-    if (initialCtx && initialCtx.updatedAt > 0) {
-      applyContextToCurrentPage(initialCtx);
+    // Apply initial context stored across tabs ONLY ONCE (prevents 550ms late-boot reset bug)
+    if (!initialContextApplied) {
+      const initialCtx = getSavedContext();
+      if (initialCtx && initialCtx.updatedAt > 0) {
+        applyContextToCurrentPage(initialCtx);
+      } else {
+        initialContextApplied = true;
+      }
+    }
+  }
+
+  function broadcastFsrsSync(store) {
+    const msg = { type: 'POLYGLOT_FSRS_SYNC', store };
+    try {
+      if (bcChannel) bcChannel.postMessage(msg);
+    } catch (_) {}
+    try {
+      if (global.parent && global.parent !== global) {
+        global.parent.postMessage(msg, '*');
+      }
+    } catch (_) {}
+    try {
+      const frame = global.document && global.document.getElementById('suite-frame');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(msg, '*');
+      }
+    } catch (_) {}
+    try {
+      if (typeof global.dispatchEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('polyglot:fsrs-updated', { detail: store }));
+      }
+    } catch (_) {}
+  }
+
+  function handleIncomingBusMessage(data) {
+    if (!data || !data.type) return;
+    if (data.type === 'POLYGLOT_CONTEXT_SYNC' && data.context) {
+      applyContextToCurrentPage(data.context);
+      if (typeof global.dispatchEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('polyglot:context-changed', { detail: data.context }));
+      }
+    } else if (data.type === 'POLYGLOT_FSRS_SYNC' && data.store) {
+      const merged = mergeFsrsStore(data.store);
+      if (typeof global.dispatchEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('polyglot:fsrs-updated', { detail: merged }));
+      }
+      try {
+        const frame = global.document && global.document.getElementById('suite-frame');
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: 'POLYGLOT_FSRS_SYNC', store: merged }, '*');
+        }
+      } catch (_) {}
     }
   }
 
   if (global.window) {
     global.window.addEventListener('message', (e) => {
-      if (e && e.data && e.data.type === 'POLYGLOT_CONTEXT_SYNC' && e.data.context) {
-        applyContextToCurrentPage(e.data.context);
-        if (typeof global.dispatchEvent === 'function') {
-          global.dispatchEvent(new CustomEvent('polyglot:context-changed', { detail: e.data.context }));
-        }
-      }
+      if (e && e.data) handleIncomingBusMessage(e.data);
     });
 
     if (bcChannel) {
       bcChannel.onmessage = (e) => {
-        if (e && e.data && e.data.type === 'POLYGLOT_CONTEXT_SYNC' && e.data.context) {
-          applyContextToCurrentPage(e.data.context);
-          if (typeof global.dispatchEvent === 'function') {
-            global.dispatchEvent(new CustomEvent('polyglot:context-changed', { detail: e.data.context }));
-          }
-        }
+        if (e && e.data) handleIncomingBusMessage(e.data);
       };
     }
 
@@ -1263,13 +1584,58 @@
     }
   };
 
+  const fsrsHelper = {
+    STORAGE_KEY: UNIFIED_FSRS_STORAGE_KEY,
+    readAll: readUnifiedFsrsStore,
+    getRecord({ edgeId = null, cardUid = null } = {}) {
+      const store = readUnifiedFsrsStore();
+      return (edgeId && store.byEdgeId[edgeId]) || (cardUid && store.byCardUid[cardUid]) || null;
+    },
+    recordGrade({
+      edgeId = null,
+      cardUid = null,
+      score = 3,
+      weight = undefined,
+      stability = 4.0,
+      retrievability = 95,
+      drills = undefined,
+      daysAgo = 0
+    } = {}) {
+      const store = readUnifiedFsrsStore();
+      const prev = (edgeId && store.byEdgeId[edgeId]) || (cardUid && store.byCardUid[cardUid]) || {};
+      const rec = {
+        edgeId: edgeId || prev.edgeId || null,
+        cardUid: cardUid || prev.cardUid || null,
+        lastGrade: Number(score),
+        weight: weight !== undefined ? Number(weight) : prev.weight,
+        stability: Number(stability || prev.stability || 4.0),
+        retrievability: Number(retrievability ?? prev.retrievability ?? 95),
+        drills: drills !== undefined ? Number(drills) : Number(prev.drills || 0) + 1,
+        daysAgo: Number(daysAgo ?? 0),
+        updatedAt: new Date().toISOString()
+      };
+      if (rec.edgeId) store.byEdgeId[rec.edgeId] = rec;
+      if (rec.cardUid) store.byCardUid[rec.cardUid] = rec;
+      store.updatedAt = Date.now();
+      writeUnifiedFsrsStore(store);
+      broadcastFsrsSync(store);
+      return rec;
+    },
+    overlayEdges: overlayEdgesWithFsrs,
+    mergeStore: mergeFsrsStore
+  };
+
   global.PolyglotAPI = api;
+  global.PolyglotFSRS = fsrsHelper;
   global.PolyglotMobile = mobileHelper;
   global.PolyglotSyncBus = {
     CULTURE_META,
     LAST_APP_STORAGE_KEY,
+    LEGACY_APP_ROUTES,
     isEmbedded: isEmbeddedFrame,
     normalizeCulture,
+    normalizeArenaId,
+    resolveLegacyAppRoute,
     getContext: getSavedContext,
     setContext: broadcastContext,
     applyContext: applyContextToCurrentPage,

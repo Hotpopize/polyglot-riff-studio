@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>5-Language Register Switcher & IB Past Paper :Vocab Explorer</title>
+  <title>5-Language Register Switcher &amp; Vocabulary Explorer</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-    body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f1f5f9; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    body {
+      background-color: #0E1117;
+      color: #E8EAED;
+    }
 
     /* Ultra-Compact In-Header 3D Rotating Carousel Dial (Mouse-Drag + Wheel + Click) */
     #switcherLangBar {
@@ -18,24 +21,28 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, filter 0.24s ease;
       will-change: transform, opacity;
     }
+
     #switcherLangBar.is-morphed-away {
       transform: translateY(-8px) scale(0.95);
       opacity: 0.16;
       filter: blur(1.5px);
     }
+
     .switcher-dial-dock {
       pointer-events: none;
       opacity: 0;
       transform: translateY(4px) scale(0.9);
       transform-origin: center;
       transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     .switcher-dial-dock.is-open {
       opacity: 1;
       transform: translateY(0) scale(1);
       pointer-events: auto;
     }
+
     .switcher-dial-shell {
       background: radial-gradient(ellipse at 50% 50%, rgba(15, 35, 42, 0.95) 0%, rgba(2, 6, 23, 0.98) 85%);
       box-shadow:
@@ -45,6 +52,7 @@
       user-select: none;
       -webkit-user-select: none;
     }
+
     .switcher-dial-drum-stage {
       width: 102px;
       height: 24px;
@@ -54,26 +62,27 @@
       user-select: none;
       -webkit-user-select: none;
     }
+
     .switcher-dial-drum-stage::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 35;
-      background: linear-gradient(
-        90deg,
-        rgba(2, 6, 23, 0.88) 0%,
-        rgba(2, 6, 23, 0.16) 24%,
-        rgba(255, 255, 255, 0) 50%,
-        rgba(2, 6, 23, 0.16) 76%,
-        rgba(2, 6, 23, 0.88) 100%
-      );
+      background: linear-gradient(90deg,
+          rgba(2, 6, 23, 0.88) 0%,
+          rgba(2, 6, 23, 0.16) 24%,
+          rgba(255, 255, 255, 0) 50%,
+          rgba(2, 6, 23, 0.16) 76%,
+          rgba(2, 6, 23, 0.88) 100%);
     }
+
     .switcher-dial-rotor {
       position: absolute;
       inset: 0;
       transform-style: preserve-3d;
     }
+
     .switcher-carousel-item {
       position: absolute;
       left: 50%;
@@ -83,6 +92,7 @@
       transform-origin: center center;
       will-change: transform, opacity;
     }
+
     .switcher-center-lens {
       position: absolute;
       left: 50%;
@@ -97,6 +107,7 @@
       pointer-events: none;
       z-index: 25;
     }
+
     .switcher-center-lens::after {
       content: '';
       position: absolute;
@@ -109,33 +120,44 @@
       background: #34d399;
       box-shadow: 0 0 5px #34d399;
     }
+
     .switcher-dial-shell.is-dragging,
     .switcher-dial-shell.is-dragging .switcher-dial-drum-stage,
     .switcher-dial-shell.is-dragging button {
       cursor: grabbing !important;
     }
+
     .switcher-dial-ticks {
-      background-image: repeating-linear-gradient(
-        90deg,
-        rgba(52, 211, 153, 0.35) 0px,
-        rgba(52, 211, 153, 0.35) 1px,
-        transparent 1px,
-        transparent 5px
-      );
+      background-image: repeating-linear-gradient(90deg,
+          rgba(52, 211, 153, 0.35) 0px,
+          rgba(52, 211, 153, 0.35) 1px,
+          transparent 1px,
+          transparent 5px);
       mask-image: linear-gradient(90deg, transparent 0%, black 20%, black 80%, transparent 100%);
       -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 20%, black 80%, transparent 100%);
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
-<body x-data="registerSwitcherApp()" x-init="init()" class="min-h-screen flex flex-col items-center selection:bg-indigo-500 selection:text-white">
+
+<body x-data="registerSwitcherApp()" x-init="init()"
+  class="min-h-screen flex flex-col items-center selection:bg-indigo-500 selection:text-white">
 
   <!-- Sticky Top Heading Bar with Shrunk 3D Rotating Carousel Dial (Standalone only; hidden inside index.html) -->
-  <header id="switcherHeader" data-embed-hide="true" class="sticky top-0 z-40 w-full bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/90">
+  <header id="switcherHeader" data-embed-hide="true"
+    class="sticky top-0 z-40 w-full bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/90">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-xs font-bold text-slate-950 shrink-0">2T</span>
+        <span
+          class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-xs font-bold text-slate-950 shrink-0">2T</span>
         <div class="truncate">
           <div class="text-xs sm:text-sm font-bold text-white truncate">5-Language Register Switcher</div>
           <div class="text-[10px] mono text-indigo-300 hidden sm:block" x-text="currentIbPairLabel"></div>
@@ -143,20 +165,23 @@
       </div>
 
       <!-- Shrunk 3D Cylindrical Language Carousel (Morphs in on scroll; Drag, Wheel, or Click) -->
-      <div id="switcherDialDock" :class="dialDocked ? 'is-open' : ''" class="switcher-dial-dock flex items-center shrink-0 ml-auto sm:ml-0" aria-label="3D Rotating Language Carousel">
-        <div id="switcherDialShell" class="switcher-dial-shell rounded-full border border-emerald-500/40 px-1 py-0.5 relative overflow-hidden flex items-center gap-0.5">
-          <div id="switcherDialTicks" class="switcher-dial-ticks absolute inset-x-4 bottom-0 h-[2.5px] opacity-75 pointer-events-none z-30"></div>
+      <div id="switcherDialDock" :class="dialDocked ? 'is-open' : ''"
+        class="switcher-dial-dock flex items-center shrink-0 ml-auto sm:ml-0"
+        aria-label="3D Rotating Language Carousel">
+        <div id="switcherDialShell"
+          class="switcher-dial-shell rounded-full border border-emerald-500/40 px-1 py-0.5 relative overflow-hidden flex items-center gap-0.5">
+          <div id="switcherDialTicks"
+            class="switcher-dial-ticks absolute inset-x-4 bottom-0 h-[2.5px] opacity-75 pointer-events-none z-30"></div>
           <button type="button" @click="stepLanguageDial(-1)" title="Spin Left (or drag / wheel)"
             class="w-[18px] h-[20px] rounded-full bg-slate-900/90 hover:bg-emerald-500/20 text-slate-300 hover:text-white flex items-center justify-center transition flex-shrink-0 text-[11px] font-bold leading-none focus:outline-none z-40">
             ‹
           </button>
-          <div id="switcherDialTrackWrap" class="switcher-dial-drum-stage relative overflow-hidden" title="Drag 3D carousel left/right, scroll wheel, or click flank">
+          <div id="switcherDialTrackWrap" class="switcher-dial-drum-stage relative overflow-hidden"
+            title="Drag 3D carousel left/right, scroll wheel, or click flank">
             <div id="switcherDialGlider" class="switcher-center-lens"></div>
             <div id="switcherDialStations" class="switcher-dial-rotor">
               <template x-for="l in languages" :key="'dial-' + l.code">
-                <button type="button"
-                  :data-dial-code="l.code"
-                  @click="handleDialClick($event, l.code)"
+                <button type="button" :data-dial-code="l.code" @click="handleDialClick($event, l.code)"
                   :title="l.shortCode + ' • ' + l.label"
                   :class="activeLang === l.code ? 'text-emerald-200 font-bold' : 'text-slate-300 hover:text-white font-medium'"
                   class="switcher-carousel-item px-1.5 py-0.5 rounded-full text-[10px] transition-colors flex items-center justify-center gap-1 select-none whitespace-nowrap focus:outline-none">
@@ -185,212 +210,236 @@
     </div>
   </header>
 
-  <!-- Main Switcher & IB Past Paper :Vocab Workbench -->
-  <div class="embed-compact-main w-full max-w-5xl bg-slate-900 text-slate-100 p-4 sm:p-6 rounded-2xl border border-slate-700/80 shadow-2xl space-y-4 my-2.5 mx-3">
+  <!-- Main Switcher & Vocabulary Workbench -->
+  <div
+    class="embed-compact-main w-full max-w-5xl bg-[#181E2B] text-[#E8EAED] p-4 sm:p-6 rounded-3xl border border-white/[0.08] space-y-5 my-3 mx-3">
     <!-- Top Language Selector (Standalone only; elevated 3D dial in index.html controls language in embedded mode) -->
-    <div id="switcherLangBar" data-embed-hide="true" :class="dialDocked ? 'is-morphed-away' : ''" class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
-      <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+    <div id="switcherLangBar" data-embed-hide="true" :class="dialDocked ? 'is-morphed-away' : ''"
+      class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+      <div class="flex flex-wrap items-center gap-1.5 m3-segmented">
         <template x-for="l in languages" :key="l.code">
           <button @click="selectLang(l.code)"
-            :class="activeLang === l.code ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            :class="activeLang === l.code ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
+            class="px-3 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5">
             <span class="inline-flex" x-html="l.svg"></span>
             <span x-text="l.label"></span>
           </button>
         </template>
       </div>
-      <span class="text-[11px] mono text-slate-400 hidden md:inline">Scroll down to morph languages into header dial</span>
+      <span class="text-[11px] text-[#9AA0A6] hidden md:inline">Scroll down to dock languages</span>
     </div>
 
     <!-- Header & Register Tier Toggle -->
-    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3.5">
+    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/[0.08] pb-4">
       <div>
-        <div class="flex flex-wrap items-center gap-2 mb-0.5">
-          <span class="text-[11px] mono uppercase tracking-widest text-indigo-400">2-Tier Register-Drop</span>
-          <span class="text-[10px] mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-emerald-300"
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8AB4F8]">Register Switcher</span>
+          <span data-embed-hide="true" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#131822] border border-white/[0.08] text-[#9AA0A6]"
             x-text="currentIbPairLabel"></span>
-          <button @click="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { langCode: activeLang })"
-            class="text-[10px] mono px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 transition">
-            ★ Atelier →
+          <button data-embed-hide="true"
+            @click="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { langCode: activeLang })"
+            class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition">
+            Atelier →
           </button>
-          <button @click="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('regional_lyric_flashcards.html', { langCode: activeLang })"
-            class="text-[10px] mono px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 transition">
-            🎵 Anthem →
+          <button data-embed-hide="true"
+            @click="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('regional_lyric_flashcards.html', { langCode: activeLang })"
+            class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition">
+            Anthem →
           </button>
         </div>
-        <h1 class="text-lg font-bold tracking-wide" x-text="currentMeta.flag + ' ' + currentMeta.title"></h1>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[#E8EAED] flex items-center gap-2.5">
+          <span class="inline-flex shrink-0" x-html="currentLanguageSvg"></span>
+          <span x-text="currentMeta.title"></span>
+        </h1>
       </div>
-      <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
-        <button @click="setTier('FORMAL')" :class="activeTier === 'FORMAL' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition truncate">
-          1. <span x-text="currentMeta.formalLabel"></span>
+      <div class="grid grid-cols-3 sm:flex items-center gap-1 m3-segmented w-full sm:w-auto">
+        <button @click="setTier('FORMAL')"
+          :class="activeTier === 'FORMAL' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
+          class="px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
+          Formal
         </button>
-        <button @click="setTier('BRIDGE')" :class="activeTier === 'BRIDGE' ? 'bg-fuchsia-600 text-white shadow' : 'text-slate-400 hover:text-white'" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition truncate">
-          ↳ Bridge
+        <button @click="setTier('BRIDGE')"
+          :class="activeTier === 'BRIDGE' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
+          class="px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
+          Bridge
         </button>
-        <button @click="setTier('REGIONAL')" :class="activeTier === 'REGIONAL' ? 'bg-amber-600 text-white shadow' : 'text-slate-400 hover:text-white'" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition truncate">
-          2. <span x-text="currentMeta.regionalLabel"></span>
+        <button @click="setTier('REGIONAL')"
+          :class="activeTier === 'REGIONAL' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
+          class="px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
+          Insider
         </button>
       </div>
     </div>
 
-    <!-- Optional Czech Executive Deck Toggle (C-Suite Scale vs IB Architect V3DV Outreach) -->
-    <div x-show="activeLang === 'cs'" class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-indigo-500/30 rounded-xl px-3 py-2 text-xs">
+    <!-- Optional Czech Executive Deck Toggle -->
+    <div x-show="activeLang === 'cs'"
+      class="flex flex-wrap items-center justify-between gap-2 bg-[#131822] border border-white/[0.08] rounded-2xl px-3.5 py-2.5 text-xs">
       <div class="flex flex-wrap items-center gap-1.5">
-        <span class="mono text-[10px] uppercase tracking-wider text-indigo-300 font-semibold">CZ Track:</span>
+        <span class="text-[11px] font-semibold text-[#9AA0A6] mr-1">Track</span>
         <button @click="setCzechTrack('std')"
-          :class="czechTrack === 'std' ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'"
-          class="px-2.5 py-1 rounded-lg font-medium transition">
-          C-Suite Scale<span class="hidden md:inline"> (`CZ_STD_*` → `BR_CZ_STD_TO_OVA`)</span>
+          :class="czechTrack === 'std' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] border-[#8AB4F8]/40 font-semibold' : 'bg-[#181E2B] text-[#9AA0A6] border-white/[0.08] hover:text-[#E8EAED]'"
+          class="px-3 py-1 rounded-full border transition">
+          C-Suite Scale
         </button>
         <button @click="setCzechTrack('exec')"
-          :class="czechTrack === 'exec' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'"
-          class="px-2.5 py-1 rounded-lg font-medium transition">
-          IB Architect<span class="hidden md:inline"> (`CZ_EXEC_*` → `BRIDGE_CZ_FORMAL_TO_OVA`)</span>
+          :class="czechTrack === 'exec' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] border-[#8AB4F8]/40 font-semibold' : 'bg-[#181E2B] text-[#9AA0A6] border-white/[0.08] hover:text-[#E8EAED]'"
+          class="px-3 py-1 rounded-full border transition">
+          IB Architect
         </button>
       </div>
-      <span class="mono text-[10px] sm:text-[11px] text-amber-300">5th-Case Vocative + Accusative</span>
+      <span class="text-[11px] text-[#FDD663] font-medium">5th-Case Vocative + Accusative</span>
     </div>
 
     <!-- Stage Selector Pills -->
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap gap-1.5">
         <template x-for="(item, index) in sequence" :key="item.uid">
-          <button @click="selectStep(index)"
-            :class="stepIndex === index ? 'bg-slate-800 border-indigo-500 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200'"
-            class="px-3 py-1.5 rounded-lg border mono text-[11px] transition flex items-center gap-1.5">
-            <span x-text="(index + 1) + '. ' + item.stage"></span>
+          <button @click="selectStep(index)" :title="item.uid"
+            :class="stepIndex === index ? 'bg-[#8AB4F8]/18 border-[#8AB4F8]/45 text-[#D2E3FC] font-semibold' : 'bg-[#131822] border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED]'"
+            class="px-3 py-1.5 rounded-full border text-xs transition flex items-center gap-1.5">
+            <span x-text="(index + 1) + '. ' + formatStageLabel(item.stage)"></span>
           </button>
         </template>
       </div>
-      <span class="mono text-[11px] text-slate-400" x-text="'UID: ' + currentCard.uid"></span>
+      <span class="text-[11px] text-[#9AA0A6]" x-text="'Step ' + (stepIndex + 1) + ' of ' + sequence.length"></span>
     </div>
 
     <!-- Teleprompter Card Display -->
-    <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 min-h-[210px] flex flex-col justify-between space-y-4">
-      <div class="space-y-3">
+    <div
+      class="bg-[#131822] p-6 sm:p-7 rounded-2xl border border-white/[0.08] min-h-[210px] flex flex-col justify-between space-y-5">
+      <div class="space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold uppercase tracking-widest text-indigo-400" x-text="currentCard.stage + ' • ' + currentCard.lang"></span>
-          <span class="text-[11px] mono px-2.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300" x-text="currentCard.vibe"></span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#8AB4F8]"
+            x-text="formatStageLabel(currentCard.stage) + ' · ' + currentCard.lang"></span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#FDD663]"
+            x-text="currentCard.vibe"></span>
         </div>
-        <p class="text-lg sm:text-xl font-medium leading-relaxed text-white" x-text="currentCard.text"></p>
-        <div x-show="currentCard.phonetics" class="text-xs mono text-amber-300 bg-slate-900/80 px-3 py-2 rounded-lg border border-slate-800">
-          🔊 <span x-text="currentCard.phonetics"></span>
+        <p class="text-xl sm:text-[22px] font-medium leading-relaxed text-[#E8EAED]" x-text="currentCard.text"></p>
+        <div x-show="currentCard.phonetics"
+          class="text-xs mono text-[#FDD663] bg-[#181E2B] px-3.5 py-2.5 rounded-xl border border-white/[0.08]">
+          <span class="text-[#9AA0A6] mr-1.5 font-sans">Phonetics:</span><span x-text="currentCard.phonetics"></span>
         </div>
-        <div x-show="currentCard.english" class="text-xs italic text-slate-400" x-text="'🇬🇧 ' + currentCard.english"></div>
+        <div x-show="currentCard.english" class="text-xs italic text-[#9AA0A6]" x-text="'EN: ' + currentCard.english">
+        </div>
       </div>
 
       <!-- Idiom & Mechanics Spotlight Footer -->
-      <div class="pt-4 border-t border-slate-800/80 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-400">
+      <div
+        class="pt-4 border-t border-white/[0.08] flex flex-wrap justify-between items-center gap-4 text-xs text-[#9AA0A6]">
         <div class="space-y-1 max-w-xl">
-          <div>Key Mechanics: <strong class="text-slate-200" x-text="currentCard.mechanics"></strong></div>
-          <div x-show="currentCard.delivery" class="text-emerald-400">Vocal Cue: <span x-text="currentCard.delivery"></span></div>
+          <div>Mechanics: <strong class="text-[#E8EAED] font-medium" x-text="currentCard.mechanics"></strong></div>
+          <div x-show="currentCard.delivery" class="text-[#81C995]">Vocal cue: <span
+              x-text="currentCard.delivery"></span></div>
         </div>
         <div class="flex items-center gap-2">
-          <button @click="prevCard()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-slate-300 transition">&larr; Prev</button>
-          <button @click="nextCard()" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-1.5 rounded-lg text-white font-semibold transition">Next Riff &rarr;</button>
+          <button @click="prevCard()"
+            class="bg-[#181E2B] hover:bg-[#202838] border border-white/[0.12] px-4 py-2 rounded-full text-[#E8EAED] text-xs font-medium transition">←
+            Prev</button>
+          <button @click="nextCard()"
+            class="bg-[#1A73E8] hover:brightness-110 px-5 py-2 rounded-full text-white text-xs font-semibold transition">Next
+            Riff →</button>
         </div>
       </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- IB PAST PAPER :Vocab (:FORMAL_EXAM ↔ :REGIONAL_RIFF) & :FALSE_FRIEND_ALERT EXPLORER -->
+    <!-- VOCABULARY & FALSE-FRIEND TRAPS EXPLORER -->
     <!-- =================================================================== -->
-    <div class="pt-4 border-t border-slate-800 space-y-4">
+    <div class="pt-4 border-t border-white/[0.08] space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div class="text-[11px] mono uppercase tracking-widest text-emerald-400">Neo4j :Vocab &amp; :FALSE_FRIEND_ALERT Topology</div>
-          <h2 class="text-base sm:text-lg font-bold text-white">
-            IB Past Paper Academic Governance <span class="text-slate-500">↔</span> Regional Working Riff
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#81C995]">Vocabulary &amp; False-Friend Traps</div>
+          <h2 class="text-base sm:text-lg font-semibold text-[#E8EAED]">
+            Academic Formal <span class="text-[#9AA0A6]">↔</span> Regional Working Riff
           </h2>
         </div>
 
         <!-- Register Type Filter Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+        <div class="flex flex-wrap items-center gap-1 m3-segmented text-xs">
           <button @click="vocabFilter = 'ALL'"
-            :class="vocabFilter === 'ALL' ? 'bg-slate-800 text-white shadow' : 'text-slate-400 hover:text-white'"
-            class="px-2.5 py-1 rounded-lg font-medium transition">
+            :class="vocabFilter === 'ALL' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
+            class="px-3 py-1 rounded-full font-medium transition">
             All (<span x-text="langVocabItems.length"></span>)
           </button>
           <button @click="vocabFilter = 'FORMAL_EXAM'"
-            :class="vocabFilter === 'FORMAL_EXAM' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'"
-            class="px-2.5 py-1 rounded-lg font-medium transition">
-            :FORMAL_EXAM
+            :class="vocabFilter === 'FORMAL_EXAM' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
+            class="px-3 py-1 rounded-full font-medium transition">
+            Formal Exam
           </button>
           <button @click="vocabFilter = 'REGIONAL_RIFF'"
-            :class="vocabFilter === 'REGIONAL_RIFF' ? 'bg-amber-600 text-white shadow' : 'text-slate-400 hover:text-white'"
-            class="px-2.5 py-1 rounded-lg font-medium transition">
-            :REGIONAL_RIFF
+            :class="vocabFilter === 'REGIONAL_RIFF' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
+            class="px-3 py-1 rounded-full font-medium transition">
+            Regional
           </button>
           <button @click="vocabFilter = 'ALERTS'"
-            :class="vocabFilter === 'ALERTS' ? 'bg-rose-600 text-white shadow' : 'text-rose-300/80 hover:text-rose-200'"
-            class="px-2.5 py-1 rounded-lg font-medium transition">
-            🛡️ :FALSE_FRIEND_ALERT (<span x-text="alertNodes.length"></span>)
+            :class="vocabFilter === 'ALERTS' ? 'bg-[#F28B82]/20 text-[#FAD2CF] font-semibold' : 'text-[#F28B82]/85 hover:text-[#FAD2CF]'"
+            class="px-3 py-1 rounded-full font-medium transition">
+            False Friends (<span x-text="alertNodes.length"></span>)
           </button>
         </div>
       </div>
 
-      <!-- Active False-Friend Alert Banner (Highlighted when triggered or in Slavic languages) -->
+      <!-- Active False-Friend Alert Banner -->
       <div x-show="activeAlertNode"
-        class="p-4 rounded-xl bg-rose-950/40 border border-rose-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        class="p-4 rounded-2xl bg-[#F28B82]/10 border border-[#F28B82]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 mono text-[10px] font-bold uppercase">
-              :FALSE_FRIEND_ALERT → <span x-text="activeAlertNode ? activeAlertNode.uid : ''"></span>
+            <span
+              class="px-2.5 py-0.5 rounded-full bg-[#F28B82]/18 border border-[#F28B82]/35 text-[#FAD2CF] text-[10px] font-semibold uppercase tracking-wide">
+              False Friend Alert
             </span>
-            <span class="text-sm font-bold text-white" x-text="activeAlertNode ? activeAlertNode.term : ''"></span>
+            <span class="text-sm font-semibold text-[#E8EAED]" x-text="activeAlertNode ? activeAlertNode.term : ''"></span>
           </div>
-          <p class="text-xs text-rose-200 leading-relaxed" x-text="activeAlertNode ? activeAlertNode.warning : ''"></p>
+          <p class="text-xs text-[#FAD2CF] leading-relaxed" x-text="activeAlertNode ? activeAlertNode.warning : ''"></p>
         </div>
-        <button @click="activeAlertUid = null" class="self-start sm:self-center text-xs mono text-rose-300 hover:text-white px-2.5 py-1 rounded border border-rose-500/30">
+        <button @click="activeAlertUid = null"
+          class="self-start sm:self-center text-xs text-[#FAD2CF] hover:text-white px-3 py-1 rounded-full bg-[#181E2B] border border-white/[0.1]">
           Dismiss
         </button>
       </div>
 
-      <!-- :Vocab Cards Grid -->
+      <!-- Vocabulary Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <template x-for="v in filteredVocabItems" :key="v.uid">
-          <div @click="inspectVocab(v)"
-            :class="v.register_type === 'FALSE_FRIEND_ALERT'
-              ? 'bg-rose-950/25 border-rose-500/40 hover:border-rose-400'
-              : v.register_type === 'FORMAL_EXAM'
-                ? 'bg-slate-950 border-indigo-500/30 hover:border-indigo-400/70'
-                : 'bg-slate-950 border-amber-500/30 hover:border-amber-400/70'"
-            class="p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between space-y-2.5">
+          <div @click="inspectVocab(v)" :class="v.register_type === 'FALSE_FRIEND_ALERT'
+              ? 'bg-[#F28B82]/[0.06] border-[#F28B82]/35 hover:border-[#F28B82]/60'
+              : 'bg-[#131822] border-white/[0.08] hover:border-white/[0.18]'"
+            class="p-4 rounded-2xl border transition cursor-pointer flex flex-col justify-between space-y-2.5">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] mono font-bold uppercase px-2 py-0.5 rounded border"
-                  :class="v.register_type === 'FALSE_FRIEND_ALERT'
-                    ? 'bg-rose-500/20 border-rose-500/40 text-rose-300'
+                <span class="text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border" :class="v.register_type === 'FALSE_FRIEND_ALERT'
+                    ? 'bg-[#F28B82]/15 border-[#F28B82]/35 text-[#FAD2CF]'
                     : v.register_type === 'FORMAL_EXAM'
-                      ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300'
-                      : 'bg-amber-500/15 border-amber-500/40 text-amber-300'"
-                  x-text="v.register_type === 'FORMAL_EXAM' ? ':FORMAL_EXAM • ' + (v.register_id || '') : v.register_type === 'REGIONAL_RIFF' ? ':REGIONAL_RIFF • ' + (v.register_id || '') : '🛡️ :FALSE_FRIEND_ALERT'"></span>
-                <span class="text-[10px] mono text-slate-500" x-text="v.uid"></span>
+                      ? 'bg-[#8AB4F8]/14 border-[#8AB4F8]/30 text-[#D2E3FC]'
+                      : 'bg-[#FDD663]/14 border-[#FDD663]/30 text-[#FEF0C3]'"
+                  x-text="v.register_type === 'FORMAL_EXAM' ? 'Formal Exam' : v.register_type === 'REGIONAL_RIFF' ? 'Regional' : 'False Friend'"></span>
+                <span class="text-[10px] mono text-[#9AA0A6]/70" x-text="v.register_id || ''"></span>
               </div>
 
               <div class="flex items-center justify-between gap-2">
-                <div class="text-sm sm:text-base font-bold text-white" x-text="v.term"></div>
+                <div class="text-sm sm:text-base font-semibold text-[#E8EAED]" x-text="v.term"></div>
                 <template x-if="getLinkedAlertForVocab(v.uid)">
-                  <span class="text-[10px] mono px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 whitespace-nowrap">
-                    ⚠️ Trap Alert
+                  <span
+                    class="text-[10px] px-2 py-0.5 rounded-full bg-[#F28B82]/15 border border-[#F28B82]/35 text-[#FAD2CF] whitespace-nowrap font-medium">
+                    Trap Alert
                   </span>
                 </template>
               </div>
 
-              <p class="text-xs text-slate-300 leading-relaxed" x-text="v.meaning"></p>
+              <p class="text-xs text-[#9AA0A6] leading-relaxed" x-text="v.meaning"></p>
             </div>
 
-            <div class="pt-2 border-t border-slate-800/80 space-y-1 text-[11px]">
-              <div x-show="v.ib_source" class="text-slate-400">
-                📚 Source: <span class="text-slate-200 font-medium" x-text="v.ib_source"></span>
+            <div class="pt-2 border-t border-white/[0.08] space-y-1 text-[11px]">
+              <div x-show="v.ib_source" class="text-[#9AA0A6]">
+                Source: <span class="text-[#E8EAED] font-medium" x-text="v.ib_source"></span>
               </div>
-              <div x-show="v.grammar_note" class="text-indigo-300">
-                ⚙️ Governance: <span x-text="v.grammar_note"></span>
+              <div x-show="v.grammar_note" class="text-[#D2E3FC]">
+                Governance: <span x-text="v.grammar_note"></span>
               </div>
-              <div x-show="v.etymology" class="text-amber-300">
-                🔗 Etymology: <span x-text="v.etymology"></span>
+              <div x-show="v.etymology" class="text-[#FEF0C3]">
+                Origin: <span x-text="v.etymology"></span>
               </div>
-              <div x-show="v.warning" class="text-rose-300 font-medium" x-text="v.warning"></div>
+              <div x-show="v.warning" class="text-[#FAD2CF] font-medium" x-text="v.warning"></div>
             </div>
           </div>
         </template>
@@ -743,7 +792,7 @@
                 this.dialDragging = true;
                 this.suppressNextDialClick = true;
                 shell.classList.add('is-dragging');
-                try { trackWrap.setPointerCapture(e.pointerId); } catch (_) {}
+                try { trackWrap.setPointerCapture(e.pointerId); } catch (_) { }
               }
               if (this.dialDragging) {
                 e.preventDefault();
@@ -769,7 +818,7 @@
               pointerId = null;
               shell.classList.remove('is-dragging');
               if (wasDragging) {
-                try { if (e) trackWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+                try { if (e) trackWrap.releasePointerCapture(e.pointerId); } catch (_) { }
                 const N = this.languages.length;
                 const snappedPos = Math.round(this.dialPos);
                 const snappedCode = this.languages[((snappedPos % N) + N) % N].code;
@@ -840,14 +889,17 @@
                 this.vocabAlerts = res.false_friend_alerts;
               }
             }
-          } catch (_) {}
+          } catch (_) { }
         },
 
         async selectLang(code, fromCarousel = false) {
+          const isSameLang = this.activeLang === code;
           this.activeLang = code;
-          this.stepIndex = 0;
-          if (this.vocabFilter === 'ALERTS') this.vocabFilter = 'ALL';
-          this.activeAlertUid = code === 'cs' ? 'FF_CZ_POZOR' : code === 'ru' ? 'FF_CZ_CERSTVY' : null;
+          if (!isSameLang) {
+            this.stepIndex = 0;
+            if (this.vocabFilter === 'ALERTS') this.vocabFilter = 'ALL';
+            this.activeAlertUid = code === 'cs' ? 'FF_CZ_POZOR' : code === 'ru' ? 'FF_CZ_CERSTVY' : null;
+          }
           if (!fromCarousel && !this.dialDragging) {
             const N = this.languages.length;
             const targetIdx = this.languages.findIndex(l => l.code === code);
@@ -857,12 +909,31 @@
               this.$nextTick(() => this.animateDialTo(this.dialTargetPos + diff));
             }
           }
-          await this.loadFromBackend(code);
+          if (!isSameLang || !this.decks[code]) {
+            await this.loadFromBackend(code);
+          }
         },
 
         setCzechTrack(track) {
           this.czechTrack = track;
           this.stepIndex = 0;
+        },
+
+        get currentLanguageSvg() {
+          const found = this.languages.find(l => l.code === this.activeLang);
+          return found ? found.svg : '';
+        },
+
+        formatStageLabel(stage) {
+          const map = {
+            COMPLIMENT: 'Compliment',
+            CHAMELEON: 'Chameleon',
+            REGISTER_DROP_BRIDGE: 'Register Drop',
+            PIVOTS_VIA_BRIDGE: 'Register Drop',
+            COUNTERACT: 'Counteract',
+            CURIOSITY: 'Curiosity'
+          };
+          return map[stage] || String(stage || '').replace(/_/g, ' ');
         },
 
         get currentIbPairLabel() {
@@ -948,4 +1019,5 @@
     }
   </script>
 </body>
+
 </html>

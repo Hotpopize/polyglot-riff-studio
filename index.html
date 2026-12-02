@@ -3,42 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060911" />
+  <meta name="theme-color" content="#0E1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.webmanifest" />
   <title>Polyglot Sales &amp; Riff Studio — Unified Suite Launcher</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #060911;
-      color: #f1f5f9;
+      background-color: #0E1117;
+      color: #E8EAED;
       height: 100dvh;
       width: 100vw;
       overflow: hidden;
       -webkit-tap-highlight-color: transparent;
     }
-    .mono { font-family: 'JetBrains Mono', monospace; }
     .safe-bottom { padding-bottom: max(0.35rem, env(safe-area-inset-bottom)); }
     button { touch-action: manipulation; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Elevated Suite Hub 3D Cylindrical Rotating Culture Dial */
+    /* Material 3 Tonal 3D Cylindrical Culture Dial */
     .hub-dial-shell {
-      background: radial-gradient(ellipse at 50% 50%, rgba(30, 41, 59, 0.96) 0%, rgba(6, 9, 17, 0.98) 88%);
-      box-shadow:
-        0 4px 14px -4px rgba(0, 0, 0, 0.78),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        inset 0 -1px 0 rgba(245, 158, 11, 0.35);
+      background: #131822;
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
       user-select: none;
       -webkit-user-select: none;
     }
     .hub-dial-stage {
-      width: 100px;
+      width: 96px;
       height: 24px;
       perspective: 280px;
       cursor: grab;
@@ -55,11 +51,11 @@
       z-index: 35;
       background: linear-gradient(
         90deg,
-        rgba(6, 9, 17, 0.9) 0%,
-        rgba(6, 9, 17, 0.16) 24%,
+        rgba(19, 24, 34, 0.94) 0%,
+        rgba(19, 24, 34, 0.16) 24%,
         rgba(255, 255, 255, 0) 50%,
-        rgba(6, 9, 17, 0.16) 76%,
-        rgba(6, 9, 17, 0.9) 100%
+        rgba(19, 24, 34, 0.16) 76%,
+        rgba(19, 24, 34, 0.94) 100%
       );
     }
     .hub-dial-rotor {
@@ -84,17 +80,16 @@
       width: 46px;
       height: 20px;
       border-radius: 9999px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(16, 185, 129, 0.2) 100%);
-      border: 1px solid rgba(251, 191, 36, 0.78);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(254, 243, 199, 0.25);
+      background: rgba(138, 180, 248, 0.18);
+      border: 1px solid rgba(138, 180, 248, 0.55);
       pointer-events: none;
       z-index: 25;
     }
     .hub-dial-ticks {
       background-image: repeating-linear-gradient(
         90deg,
-        rgba(251, 191, 36, 0.36) 0px,
-        rgba(251, 191, 36, 0.36) 1px,
+        rgba(138, 180, 248, 0.28) 0px,
+        rgba(138, 180, 248, 0.28) 1px,
         transparent 1px,
         transparent 5px
       );
@@ -105,53 +100,46 @@
 </head>
 <body class="flex flex-col">
 
-  <!-- SINGLE-ROW 44PX SUITE HUB HEADER -->
-  <nav class="h-11 bg-slate-950/95 backdrop-blur border-b border-slate-800/90 px-2.5 flex items-center justify-between gap-2 shrink-0 z-40">
-    <!-- Left: Compact Brand + Status Pill -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <span id="hub-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-      <span class="text-[11px] font-bold tracking-wider text-slate-100 uppercase mono hidden sm:inline">Polyglot</span>
+  <!-- GOOGLE MATERIAL 3 TOP APP BAR (56px) -->
+  <nav class="h-14 bg-[#0E1117]/95 backdrop-blur border-b border-white/[0.08] px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 z-40">
+    <!-- Left: Brand + Quiet Status Chip -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#8AB4F8] shrink-0" id="hub-status-dot"></span>
+        <span class="text-sm font-semibold tracking-tight text-[#E8EAED] hidden sm:inline">Polyglot</span>
+      </div>
       <button onclick="openMobileSyncModal()" id="hub-backend-pill" title="Click for stack status &amp; 11-point audit"
-        class="text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 whitespace-nowrap transition">
-        Checking...
+        class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap transition">
+        Checking…
       </button>
     </div>
 
-    <!-- Center: Strictly Single-Row Scrollable Learning-Flow Tabs (md and up) -->
-    <div class="hidden md:flex items-center gap-0.5 bg-slate-900/90 p-0.5 rounded-lg border border-slate-800 overflow-x-auto no-scrollbar min-w-0">
+    <!-- Center: Google M3 Segmented Control (md and up) -->
+    <div class="hidden md:flex items-center gap-1 m3-segmented overflow-x-auto no-scrollbar min-w-0">
       <button data-app-url="polyglot_riff_studio_v3_1_atelier_edition.html" onclick="loadApp('polyglot_riff_studio_v3_1_atelier_edition.html')"
-        class="app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition bg-emerald-600 text-white whitespace-nowrap shrink-0">
-        ★ Atelier
+        class="app-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 bg-[#8AB4F8]/20 text-[#D2E3FC] whitespace-nowrap shrink-0">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Atelier</span>
       </button>
       <button data-app-url="czech_register_switcher_widget.html" onclick="loadApp('czech_register_switcher_widget.html')"
-        class="app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0">
-        ⇄ Switcher
+        class="app-tab px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+        <span>Switcher</span>
       </button>
       <button data-app-url="regional_lyric_flashcards.html" onclick="loadApp('regional_lyric_flashcards.html')"
-        class="app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0">
-        🎵 Anthems
-      </button>
-      <button data-app-url="polyglot_audio_rhythm_studio_v4_5.html" onclick="loadApp('polyglot_audio_rhythm_studio_v4_5.html')"
-        class="app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0">
-        🎛️ Rhythm
-      </button>
-      <button data-app-url="polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html" onclick="loadApp('polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html')"
-        class="app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0">
-        🔥 SRS Map
-      </button>
-      <button data-app-url="polyglot_riff_studio_v1_zero_corporate.html" onclick="loadApp('polyglot_riff_studio_v1_zero_corporate.html')"
-        class="app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0">
-        🍷 Lounge
+        class="app-tab px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Anthems</span>
       </button>
     </div>
 
-    <!-- Right: Elevated 3D Cylindrical Rotating Culture Dial + Sync + Popout -->
-    <div class="flex items-center gap-1.5 text-xs mono shrink-0">
-      <div id="hub-dial-shell" class="hub-dial-shell rounded-full border border-amber-500/40 px-1 py-0.5 relative overflow-hidden flex items-center gap-0.5"
-        aria-label="Global 3D Rotating Culture Carousel" title="Drag, scroll wheel, or click to switch active culture across all 6 views">
-        <div id="hub-dial-ticks" class="hub-dial-ticks absolute inset-x-4 bottom-0 h-[2.5px] opacity-75 pointer-events-none z-30"></div>
+    <!-- Right: M3 Tonal 3D Culture Dial + Sync + Popout -->
+    <div class="flex items-center gap-2 text-xs shrink-0">
+      <div id="hub-dial-shell" class="hub-dial-shell rounded-full border px-1 py-0.5 relative overflow-hidden flex items-center gap-0.5"
+        aria-label="Global 3D Rotating Culture Carousel" title="Drag, scroll wheel, or click to switch active culture across all views">
+        <div id="hub-dial-ticks" class="hub-dial-ticks absolute inset-x-4 bottom-0 h-[2px] opacity-65 pointer-events-none z-30"></div>
         <button type="button" onclick="stepHubDial(-1)" title="Previous culture"
-          class="w-[18px] h-[20px] rounded-full bg-slate-900/90 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 flex items-center justify-center transition shrink-0 text-[11px] font-bold leading-none focus:outline-none z-40">
+          class="w-[20px] h-[22px] rounded-full bg-[#181E2B] hover:bg-[#8AB4F8]/20 text-[#9AA0A6] hover:text-[#D2E3FC] flex items-center justify-center transition shrink-0 text-xs font-semibold leading-none focus:outline-none z-40">
           ‹
         </button>
         <div id="hub-dial-stage" class="hub-dial-stage relative overflow-hidden">
@@ -159,120 +147,117 @@
           <div id="hub-dial-rotor" class="hub-dial-rotor"></div>
         </div>
         <button type="button" onclick="stepHubDial(1)" title="Next culture"
-          class="w-[18px] h-[20px] rounded-full bg-slate-900/90 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 flex items-center justify-center transition shrink-0 text-[11px] font-bold leading-none focus:outline-none z-40">
+          class="w-[20px] h-[22px] rounded-full bg-[#181E2B] hover:bg-[#8AB4F8]/20 text-[#9AA0A6] hover:text-[#D2E3FC] flex items-center justify-center transition shrink-0 text-xs font-semibold leading-none focus:outline-none z-40">
           ›
         </button>
       </div>
 
       <button onclick="openMobileSyncModal()" id="outbox-sync-btn" title="Mobile LAN access, offline outbox &amp; 11-point stack audit"
-        class="px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 hover:text-white transition whitespace-nowrap flex items-center gap-1">
-        <span>🌐</span>
+        class="px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition whitespace-nowrap flex items-center gap-1.5 text-xs font-medium">
+        <svg class="w-3.5 h-3.5 text-[#8AB4F8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <span class="hidden lg:inline">Sync</span>
-        <span id="outbox-count-badge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold">0</span>
+        <span id="outbox-count-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#FDD663] text-[#0E1117] text-[10px] font-bold">0</span>
       </button>
 
       <a id="hub-neo4j-link" href="http://127.0.0.1:7474/browser/?connectURL=neo4j%3A%2F%2Fneo4j%40127.0.0.1%3A7687" target="_blank"
         title="Local Neo4j Browser — User: neo4j | Password: polyglot_atelier_dev"
-        class="hidden px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-indigo-300 hover:text-white transition whitespace-nowrap">
+        class="hidden px-2.5 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED] transition whitespace-nowrap text-xs font-medium">
         Neo4j
       </a>
 
       <a id="open-direct-link" href="polyglot_riff_studio_v3_1_atelier_edition.html" target="_blank"
         title="Open active view standalone in a new tab"
-        class="hidden sm:inline-block px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition whitespace-nowrap">
-        ↗
+        class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED] transition shrink-0">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       </a>
     </div>
   </nav>
 
   <!-- ACTIVE APPLICATION VIEWPORT -->
-  <iframe id="suite-frame" src="polyglot_riff_studio_v3_1_atelier_edition.html?embed=1" class="flex-1 w-full border-0 bg-slate-950"></iframe>
+  <iframe id="suite-frame" src="polyglot_riff_studio_v3_1_atelier_edition.html?embed=1" class="flex-1 w-full border-0 bg-[#0E1117]"></iframe>
 
-  <!-- MOBILE-FRIENDLY BOTTOM THUMB NAVIGATION DOCK (< 768px) -->
-  <nav class="md:hidden min-h-[54px] bg-slate-950/95 backdrop-blur border-t border-slate-800 px-1.5 pt-1.5 safe-bottom grid grid-cols-6 gap-1 shrink-0 z-40">
+  <!-- GOOGLE MATERIAL 3 MOBILE NAVIGATION BAR (< 768px) -->
+  <nav class="md:hidden min-h-[64px] bg-[#131822]/98 backdrop-blur border-t border-white/[0.08] px-2 pt-1.5 safe-bottom grid grid-cols-3 gap-1 shrink-0 z-40">
     <button data-app-url="polyglot_riff_studio_v3_1_atelier_edition.html" onclick="loadApp('polyglot_riff_studio_v3_1_atelier_edition.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40">
-      <span class="text-sm leading-none mb-0.5">★</span>
+      class="app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-semibold text-[#D2E3FC]">
+      <span class="nav-pill px-4 py-1 rounded-full bg-[#8AB4F8]/20 text-[#8AB4F8] transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </span>
       <span class="truncate max-w-full">Atelier</span>
     </button>
     <button data-app-url="czech_register_switcher_widget.html" onclick="loadApp('czech_register_switcher_widget.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-400">
-      <span class="text-sm leading-none mb-0.5">⇄</span>
+      class="app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium text-[#9AA0A6]">
+      <span class="nav-pill px-4 py-1 rounded-full transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+      </span>
       <span class="truncate max-w-full">Switcher</span>
     </button>
     <button data-app-url="regional_lyric_flashcards.html" onclick="loadApp('regional_lyric_flashcards.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-400">
-      <span class="text-sm leading-none mb-0.5">🎵</span>
+      class="app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium text-[#9AA0A6]">
+      <span class="nav-pill px-4 py-1 rounded-full transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </span>
       <span class="truncate max-w-full">Anthems</span>
-    </button>
-    <button data-app-url="polyglot_audio_rhythm_studio_v4_5.html" onclick="loadApp('polyglot_audio_rhythm_studio_v4_5.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-400">
-      <span class="text-sm leading-none mb-0.5">🎛️</span>
-      <span class="truncate max-w-full">Rhythm</span>
-    </button>
-    <button data-app-url="polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html" onclick="loadApp('polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-400">
-      <span class="text-sm leading-none mb-0.5">🔥</span>
-      <span class="truncate max-w-full">SRS Map</span>
-    </button>
-    <button data-app-url="polyglot_riff_studio_v1_zero_corporate.html" onclick="loadApp('polyglot_riff_studio_v1_zero_corporate.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-400">
-      <span class="text-sm leading-none mb-0.5">🍷</span>
-      <span class="truncate max-w-full">Lounge</span>
     </button>
   </nav>
 
   <!-- MOBILE / LAN ACCESS, OFFLINE OUTBOX & 11-POINT STACK AUDIT MODAL -->
   <div id="mobile-sync-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeMobileSyncModal()">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div class="bg-[#181E2B] border border-white/[0.12] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
         <div>
-          <h2 class="text-sm font-bold text-white uppercase tracking-wide mono">🌐 Mobile Web &amp; Offline Sync</h2>
-          <p class="text-[11px] text-slate-400">Access on any phone/tablet browser or sync offline FSRS drills</p>
+          <h2 class="text-sm font-semibold text-[#E8EAED]">Mobile Web &amp; Offline Sync</h2>
+          <p class="text-xs text-[#9AA0A6]">Connect on LAN or flush offline FSRS grades</p>
         </div>
-        <button onclick="closeMobileSyncModal()" class="text-slate-400 hover:text-white text-sm px-2 py-1 rounded bg-slate-800">✕</button>
+        <button onclick="closeMobileSyncModal()" class="text-[#9AA0A6] hover:text-white text-sm w-8 h-8 rounded-full bg-[#202838] flex items-center justify-center">✕</button>
       </div>
 
       <div class="space-y-1.5 text-xs">
-        <label class="text-slate-400 font-semibold uppercase text-[10px] mono">Wi-Fi LAN Browser URL (Same Network):</label>
+        <label class="text-[#9AA0A6] font-medium text-[11px]">Wi-Fi LAN Browser URL (Same Network)</label>
         <div class="flex items-center gap-2">
           <input id="lan-url-input" type="text" readonly value="http://127.0.0.1:8765/index.html"
-            class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-amber-300 mono text-xs" />
-          <button onclick="copyLanUrl()" class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+            class="flex-1 bg-[#0E1117] border border-white/[0.08] rounded-xl px-3 py-2 text-[#8AB4F8] mono text-xs" />
+          <button onclick="copyLanUrl()" class="px-3.5 py-2 rounded-full bg-[#1A73E8] hover:brightness-110 text-white font-semibold text-xs">
             Copy
           </button>
         </div>
-        <p class="text-[11px] text-slate-400">
-          Open this URL in any mobile browser on your Wi-Fi, or use the site offline via pre-cached <code>db/*.db.json</code> &amp; <code>db/lyrics/*.lyrics.json</code> shards.
+        <p class="text-[11px] text-[#9AA0A6]">
+          Open this URL on mobile Wi-Fi, or run offline via pre-cached <code>db/*.db.json</code> shards.
         </p>
       </div>
 
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+      <div class="bg-[#131822] border border-white/[0.08] rounded-2xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-semibold">Offline Outbox Queue:</span>
-          <span id="modal-outbox-status" class="mono text-emerald-400 font-bold">0 pending events</span>
+          <span class="text-[#E8EAED] font-medium">Offline Outbox Queue</span>
+          <span id="modal-outbox-status" class="mono text-[#81C995] font-semibold">0 pending events</span>
         </div>
-        <button onclick="flushOutboxFromModal()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
-          ↻ Sync Offline Grades &amp; Cards to Postgres + Neo4j
+        <button onclick="flushOutboxFromModal()" class="w-full py-2 rounded-full bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/35 text-[#D2E3FC] font-semibold text-xs transition">
+          Sync Offline Grades to Postgres + Neo4j
         </button>
       </div>
 
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
+      <div class="bg-[#131822] border border-white/[0.08] rounded-2xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-300 font-semibold">4-Layer Parity &amp; Split-Shard Audit:</span>
-          <button onclick="runModalStackAudit()" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] transition">
-            🛡️ Run 11-Point Audit
-          </button>
+          <span class="text-[#E8EAED] font-medium">4-Layer Parity Audit</span>
+          <div class="flex items-center gap-1.5">
+            <a href="http://127.0.0.1:7474/browser/?connectURL=neo4j%3A%2F%2Fneo4j%40127.0.0.1%3A7687" target="_blank"
+              class="px-2.5 py-1 rounded-full bg-[#202838] hover:bg-[#283246] text-[#9AA0A6] hover:text-white text-[11px] font-medium transition">
+              Neo4j ↗
+            </a>
+            <button onclick="runModalStackAudit()" class="px-3 py-1 rounded-full bg-[#1A73E8] hover:brightness-110 text-white font-semibold text-[11px] transition">
+              Run Audit
+            </button>
+          </div>
         </div>
-        <div id="modal-audit-results" class="hidden max-h-40 overflow-y-auto space-y-1 pt-1 border-t border-slate-800/80 text-[10px] mono"></div>
+        <div id="modal-audit-results" class="hidden max-h-40 overflow-y-auto space-y-1 pt-1 border-t border-white/[0.08] text-[10px] mono"></div>
       </div>
 
-      <div class="space-y-1.5 text-xs pt-1 border-t border-slate-800">
-        <label class="text-slate-400 font-semibold uppercase text-[10px] mono">Custom API Server Origin (Optional):</label>
+      <div class="space-y-1.5 text-xs pt-1 border-t border-white/[0.08]">
+        <label class="text-[#9AA0A6] font-medium text-[11px]">Custom API Server Origin (Optional)</label>
         <div class="flex items-center gap-2">
           <input id="custom-origin-input" type="text" placeholder="http://192.168.1.x:8765"
-            class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-slate-200 mono text-xs" />
-          <button onclick="saveCustomOrigin()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">
+            class="flex-1 bg-[#0E1117] border border-white/[0.08] rounded-xl px-3 py-1.5 text-[#E8EAED] mono text-xs" />
+          <button onclick="saveCustomOrigin()" class="px-3.5 py-1.5 rounded-full bg-[#202838] hover:bg-[#283246] text-[#E8EAED] font-medium text-xs">
             Save
           </button>
         </div>
@@ -284,12 +269,45 @@
     const ALLOWED_APPS = [
       'polyglot_riff_studio_v3_1_atelier_edition.html',
       'czech_register_switcher_widget.html',
-      'regional_lyric_flashcards.html',
-      'polyglot_audio_rhythm_studio_v4_5.html',
-      'polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html',
-      'polyglot_riff_studio_v1_zero_corporate.html'
+      'regional_lyric_flashcards.html'
     ];
+    const LEGACY_APP_MAP = {
+      'polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html': {
+        appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html',
+        subview: 'graph'
+      },
+      'polyglot_riff_studio_v1_zero_corporate.html': {
+        appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html',
+        subview: 'lounge'
+      },
+      'polyglot_audio_rhythm_studio_v4_5.html': {
+        appUrl: 'regional_lyric_flashcards.html',
+        subview: 'rhythm'
+      }
+    };
+    const APP_ALIAS_MAP = {
+      atelier: { appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html', subview: null },
+      switcher: { appUrl: 'czech_register_switcher_widget.html', subview: null },
+      anthems: { appUrl: 'regional_lyric_flashcards.html', subview: null },
+      rhythm: { appUrl: 'regional_lyric_flashcards.html', subview: 'rhythm' },
+      lounge: { appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html', subview: 'lounge' },
+      graph: { appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html', subview: 'graph' }
+    };
     let pendingNavContext = null;
+
+    function resolveTargetApp(rawApp, explicitSubview = null) {
+      const clean = String(rawApp || '').split('?')[0].trim();
+      const alias = APP_ALIAS_MAP[clean.toLowerCase()];
+      if (alias) {
+        return { appUrl: alias.appUrl, subview: explicitSubview || alias.subview || null };
+      }
+      const legacy = LEGACY_APP_MAP[clean];
+      if (legacy) {
+        return { appUrl: legacy.appUrl, subview: explicitSubview || legacy.subview || null };
+      }
+      const safeUrl = ALLOWED_APPS.includes(clean) ? clean : ALLOWED_APPS[0];
+      return { appUrl: safeUrl, subview: explicitSubview || null };
+    }
 
     // =========================================================================
     // ELEVATED 3D CYLINDRICAL ROTATING CULTURE CAROUSEL DIAL
@@ -353,7 +371,7 @@
         btn.style.opacity = opacity.toFixed(2);
         btn.style.zIndex = String(Math.round(20 + Math.cos(theta) * 15));
         btn.className = `hub-dial-item px-1.5 py-0.5 rounded-full text-[10px] transition-colors flex items-center justify-center gap-1 select-none whitespace-nowrap focus:outline-none ${
-          isFront ? 'text-amber-200 font-bold' : 'text-slate-300 hover:text-white font-medium'
+          isFront ? 'text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED] font-medium'
         }`;
       });
 
@@ -489,17 +507,20 @@
     // SUITE NAVIGATION, PERSISTED TAB & CONNECTED WORKFLOW BUS
     // =========================================================================
     function loadApp(url, targetContext = null) {
-      const cleanUrl = String(url || '').split('?')[0];
-      const safeUrl = ALLOWED_APPS.includes(cleanUrl) ? cleanUrl : ALLOWED_APPS[0];
+      const resolved = resolveTargetApp(url, targetContext && targetContext.subview);
+      const safeUrl = resolved.appUrl;
       if (window.PolyglotMobile) window.PolyglotMobile.haptic(10);
 
-      pendingNavContext = targetContext || null;
+      const mergedCtx = (targetContext || resolved.subview)
+        ? { ...(targetContext || {}), ...(resolved.subview ? { subview: resolved.subview } : {}) }
+        : null;
+      pendingNavContext = mergedCtx;
       const frame = document.getElementById('suite-frame');
       const embedUrl = `${safeUrl}?embed=1`;
       if (frame) {
         const currentFile = String(frame.getAttribute('data-active-app') || '');
-        if (currentFile === safeUrl && targetContext && frame.contentWindow) {
-          frame.contentWindow.postMessage({ type: 'POLYGLOT_CONTEXT_SYNC', context: targetContext }, '*');
+        if (currentFile === safeUrl && mergedCtx && frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: 'POLYGLOT_CONTEXT_SYNC', context: mergedCtx }, '*');
         } else {
           frame.setAttribute('data-active-app', safeUrl);
           frame.src = embedUrl;
@@ -516,15 +537,21 @@
       document.querySelectorAll('.app-tab').forEach(b => {
         const isCurrent = b.getAttribute('data-app-url') === safeUrl;
         b.className = isCurrent
-          ? 'app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition bg-emerald-600 text-white whitespace-nowrap shrink-0 shadow-sm'
-          : 'app-tab px-2.5 py-1 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0';
+          ? 'app-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 bg-[#8AB4F8]/20 text-[#D2E3FC] whitespace-nowrap shrink-0'
+          : 'app-tab px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0';
       });
 
       document.querySelectorAll('.app-tab-mobile').forEach(b => {
         const isCurrent = b.getAttribute('data-app-url') === safeUrl;
         b.className = isCurrent
-          ? 'app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40'
-          : 'app-tab-mobile flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-400';
+          ? 'app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-semibold text-[#D2E3FC]'
+          : 'app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium text-[#9AA0A6]';
+        const pill = b.querySelector('.nav-pill');
+        if (pill) {
+          pill.className = isCurrent
+            ? 'nav-pill px-4 py-1 rounded-full bg-[#8AB4F8]/20 text-[#8AB4F8] transition'
+            : 'nav-pill px-4 py-1 rounded-full transition';
+        }
       });
     }
 
@@ -549,8 +576,8 @@
       const neoLink = document.getElementById('hub-neo4j-link');
       const isLocalHost = ['127.0.0.1', 'localhost', ''].includes(window.location.hostname) || /^192\.168\.|^10\./.test(window.location.hostname);
       if (neoLink) {
-        neoLink.classList.toggle('hidden', !isLocalHost);
-        if (isLocalHost) neoLink.classList.add('sm:inline-block');
+        neoLink.classList.add('hidden');
+        neoLink.classList.toggle('md:inline-flex', isLocalHost);
       }
       if (!window.PolyglotAPI) return;
       updateOutboxBadge();
@@ -559,13 +586,13 @@
         const pgCards = health.postgres?.counts?.cards ?? '?';
         const pgTokens = health.postgres?.counts?.lyric_tokens ?? '?';
         const neoNodes = health.neo4j?.counts?.nodes ?? '?';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
-        pill.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 whitespace-nowrap transition';
-        pill.innerHTML = `Live<span class="hidden sm:inline"> · ${pgCards}c/${pgTokens}t</span>`;
+        dot.className = 'w-2 h-2 rounded-full bg-[#81C995] shrink-0';
+        pill.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#81C995]/15 hover:bg-[#81C995]/25 border border-[#81C995]/30 text-[#CEEAD6] whitespace-nowrap transition';
+        pill.innerHTML = `Live<span class="hidden sm:inline"> · ${pgCards} cards</span>`;
         pill.title = `PG (${pgCards} cards • ${pgTokens} tokens) • Neo4j (${neoNodes} nodes) — click to audit`;
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-        pill.className = 'text-[10px] mono px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-300 whitespace-nowrap transition';
+        dot.className = 'w-2 h-2 rounded-full bg-[#9AA0A6] shrink-0';
+        pill.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap transition';
         pill.innerHTML = `Offline<span class="hidden sm:inline"> Shards</span>`;
         pill.title = 'Offline Shard Mode (db/*.db.json + split db/lyrics/*.lyrics.json) — click to sync or audit';
       }
@@ -660,9 +687,26 @@
     window.addEventListener('DOMContentLoaded', () => {
       initHubDial();
       refreshBackendBadge();
+
+      const params = new URLSearchParams(window.location.search || '');
+      const paramApp = params.get('app');
+      const paramSubview = params.get('subview');
+      const paramCulture = params.get('culture');
+      const paramArena = params.get('arena');
+
       if (window.PolyglotSyncBus) {
-        const ctx = window.PolyglotSyncBus.getContext();
-        syncHubDialToReg(ctx.registerId || 'CZ_OVA', true);
+        if (paramCulture || paramArena) {
+          const updated = window.PolyglotSyncBus.setContext({
+            ...(paramCulture ? { culture: paramCulture } : {}),
+            ...(paramArena ? { arena: paramArena } : {}),
+            subview: paramSubview || null,
+            force: true
+          });
+          syncHubDialToReg(updated.registerId || 'CZ_OVA', true);
+        } else {
+          const ctx = window.PolyglotSyncBus.getContext();
+          syncHubDialToReg(ctx.registerId || 'CZ_OVA', true);
+        }
       }
 
       const frame = document.getElementById('suite-frame');
@@ -679,14 +723,32 @@
         });
       }
 
-      // Restore last visited Studio tab cleanly
-      let savedApp = ALLOWED_APPS[0];
-      try {
-        const key = (window.PolyglotSyncBus && window.PolyglotSyncBus.LAST_APP_STORAGE_KEY) || 'polyglot_suite_last_app_v36';
-        const stored = localStorage.getItem(key);
-        if (stored && ALLOWED_APPS.includes(stored)) savedApp = stored;
-      } catch (_) {}
-      loadApp(savedApp);
+      // Restore last visited Studio tab cleanly (with query-param deep-link override)
+      let initialApp = ALLOWED_APPS[0];
+      let initialContext = null;
+      if (paramApp) {
+        const resolved = resolveTargetApp(paramApp, paramSubview);
+        initialApp = resolved.appUrl;
+        const baseCtx = window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : {};
+        initialContext = {
+          ...baseCtx,
+          ...(resolved.subview ? { subview: resolved.subview } : {})
+        };
+      } else {
+        try {
+          const key = (window.PolyglotSyncBus && window.PolyglotSyncBus.LAST_APP_STORAGE_KEY) || 'polyglot_suite_last_app_v36';
+          const stored = localStorage.getItem(key);
+          if (stored) {
+            const resolved = resolveTargetApp(stored, paramSubview);
+            initialApp = resolved.appUrl;
+            if (resolved.subview) {
+              const baseCtx = window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : {};
+              initialContext = { ...baseCtx, subview: resolved.subview };
+            }
+          }
+        } catch (_) {}
+      }
+      loadApp(initialApp, initialContext);
 
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

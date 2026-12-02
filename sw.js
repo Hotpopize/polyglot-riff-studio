@@ -1,15 +1,13 @@
-const CACHE_NAME = 'polyglot-riff-studio-v4.1';
+const CACHE_NAME = 'polyglot-riff-studio-v4.3';
 const PRECACHE_URLS = [
   './index.html',
   './manifest.webmanifest',
+  './polyglot_m3.css',
   './polyglot_api_client.js',
   './polyglot-srs-cypher-migration.cypher',
   './regional_lyric_flashcards.html',
-  './polyglot_audio_rhythm_studio_v4_5.html',
   './polyglot_riff_studio_v3_1_atelier_edition.html',
   './czech_register_switcher_widget.html',
-  './polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html',
-  './polyglot_riff_studio_v1_zero_corporate.html',
   './db/polyglot_fabric.db.json',
   './db/cz_ova.db.json',
   './db/at_vie.db.json',
@@ -27,7 +25,7 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => { }))
   );
 });
 
@@ -57,7 +55,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => { });
           }
           return res;
         })
@@ -73,7 +71,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => { });
           }
           return res;
         })

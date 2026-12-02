@@ -7,32 +7,26 @@
   <title>Polyglot Interpersonal Riff Studio — Neo4j SRS Engine v3.1 (Atelier Edition)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #090d16;
-      color: #f1f5f9;
-    }
-
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
+      background-color: #0E1117;
+      color: #E8EAED;
     }
 
     .slang-token {
-      border-bottom: 2px dashed #f59e0b;
-      color: #fde68a;
+      border-bottom: 1.5px dashed #FDD663;
+      color: #FEF0C3;
       cursor: pointer;
       padding: 0 2px;
-      border-radius: 3px;
-      transition: all 0.15s ease;
+      border-radius: 4px;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .slang-token:hover {
-      background-color: rgba(245, 158, 11, 0.25);
-      color: #fff;
+      background-color: rgba(253, 214, 99, 0.2);
+      color: #FFFFFF;
     }
 
     @keyframes pulse-amber {
@@ -353,8 +347,8 @@
 <body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="border-b border-slate-800 bg-slate-950/95 backdrop-blur sticky top-0 z-30">
-    <div class="embed-no-sticky-brand max-w-7xl mx-auto px-4 py-2 flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-2">
+  <header class="border-b border-white/[0.08] bg-[#0E1117]/95 backdrop-blur sticky top-0 z-30">
+    <div class="embed-no-sticky-brand max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-2">
       <!-- Brand + Shrunk 3D Rotating Carousel Dial (Standalone only; hidden inside index.html) -->
       <div data-embed-hide="true" class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -395,70 +389,78 @@
           </div>
         </div>
 
-        <!-- Quick Stats (mobile/tablet) -->
-        <div class="flex items-center gap-1.5 text-[11px] mono xl:hidden">
+        <!-- Quick Stats (mobile/tablet standalone) -->
+        <div data-embed-hide="true" class="flex items-center gap-1.5 text-[11px] mono xl:hidden">
           <span id="stat-nodes-mobile"
-            class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-slate-300 whitespace-nowrap">Nodes:
+            class="px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap">Nodes:
             0</span>
         </div>
       </div>
 
-      <!-- Mode Switcher + Desktop Quick Stats -->
+      <!-- Mode Switcher + Pinned Primary Actions -->
       <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-        <div class="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-800 overflow-x-auto no-scrollbar max-w-full">
+        <div class="flex items-center gap-1 m3-segmented overflow-x-auto no-scrollbar max-w-full">
           <button onclick="switchMode('studio')" id="btn-mode-studio"
-            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white whitespace-nowrap shrink-0">
+            class="px-3 py-1 rounded-full text-xs font-semibold transition bg-[#8AB4F8]/20 text-[#D2E3FC] whitespace-nowrap shrink-0">
             1. 4-C Studio
           </button>
           <button onclick="switchMode('graph')" id="btn-mode-graph"
-            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0">
+            class="px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
             2. Force-Graph
           </button>
           <button onclick="switchMode('haute')" id="btn-mode-haute"
-            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-amber-300 hover:text-white whitespace-nowrap shrink-0">
+            class="px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
             3. Salons &amp; 8 Arenas
           </button>
           <button onclick="switchMode('shield')" id="btn-mode-shield"
-            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white whitespace-nowrap shrink-0">
+            class="px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
             4. Blitz
           </button>
           <button onclick="switchMode('builder')" id="btn-mode-builder"
-            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-emerald-300 hover:text-white whitespace-nowrap shrink-0">
+            class="px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
             5. DBs &amp; Ollama
           </button>
           <button onclick="switchMode('wetwork')" id="btn-mode-wetwork"
-            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-rose-300 hover:text-white whitespace-nowrap shrink-0">
+            class="px-3 py-1 rounded-full text-xs font-medium transition text-rose-300 hover:text-white whitespace-nowrap shrink-0">
             6. 9×9 Lotus
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px] mono">
-          <span id="backend-sync-pill" title="PostgreSQL (:5433) + Neo4j (:7687) Backend Status"
-            class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 whitespace-nowrap">DB:
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span id="backend-sync-pill" data-embed-hide="true" title="PostgreSQL (:5433) + Neo4j (:7687) Backend Status"
+            class="mono px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap">DB:
             Local</span>
-          <span id="stat-nodes"
-            class="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300 whitespace-nowrap">Nodes:
+          <span id="stat-nodes" data-embed-hide="true"
+            class="hidden sm:inline-block mono px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap">Nodes:
             0</span>
           <span id="stat-mastery"
-            class="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-700/50 text-emerald-300 whitespace-nowrap">Mastery:
+            class="mono px-2.5 py-1 rounded-full bg-[#81C995]/14 border border-[#81C995]/30 text-[#CEEAD6] font-medium whitespace-nowrap">Mastery:
             0%</span>
           <button onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('regional_lyric_flashcards.html', { registerId: state.activeLang, arena: state.activeArena })"
-            title="Jump to Regional Anthem &amp; :LyricToken Frequency for active culture"
-            class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 transition whitespace-nowrap">
-            🎵 Anthem →
+            data-embed-hide="true"
+            title="Jump to Regional Anthem &amp; Lyric Frequency for active culture"
+            class="px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC] hover:bg-[#202838] transition whitespace-nowrap">
+            Anthem →
           </button>
           <button onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('czech_register_switcher_widget.html', { registerId: state.activeLang })"
+            data-embed-hide="true"
             title="Jump to Formal ↔ Regional 5-Lang Switcher for active culture"
-            class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25 transition whitespace-nowrap">
-            ⇄ Switcher →
+            class="px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC] hover:bg-[#202838] transition whitespace-nowrap">
+            Switcher →
+          </button>
+          <button type="button" onclick="openFocusLounge()" id="btn-open-focus-lounge"
+            title="Open distraction-free Focus Lounge monologue teleprompter"
+            class="px-3 py-1 rounded-full text-xs font-semibold bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/35 text-[#D2E3FC] whitespace-nowrap shrink-0 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#8AB4F8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Focus Lounge</span>
           </button>
           <button onclick="simulateRust()" title="Simulate 10 days of decay on random edges"
-            class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/40 text-amber-300 hover:bg-amber-500/20 transition whitespace-nowrap">
-            ⚡ Rust
+            class="px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#FDD663] transition whitespace-nowrap font-medium">
+            Decay Test
           </button>
           <button onclick="linkLocalGraphFile()" title="Sync state directly to a local JSON file on disk"
-            class="hidden lg:inline-block px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 transition whitespace-nowrap">
-            💾 Disk
+            class="hidden lg:inline-block px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED] transition whitespace-nowrap">
+            Save JSON
           </button>
         </div>
       </div>
@@ -507,103 +509,105 @@
     <!-- VIEW 1: 4-C STUDIO, ROOM-FRICTION RESOLVER & SRS TELEPROMPTER -->
     <section id="view-studio" class="space-y-3">
 
-      <!-- COMPACT 1-ROW LIVE ROOM-FRICTION OBJECTION RESOLVER (:COUNTERS_STATE) -->
-      <div
-        class="bg-gradient-to-r from-rose-950/35 via-slate-900 to-slate-900 border border-rose-500/30 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400 whitespace-nowrap">⚡ Room Friction:</span>
-          <span data-embed-hide="true" class="text-[11px] text-slate-400 hidden lg:inline">1-Hop `:COUNTERS_STATE` pattern interrupt</span>
+      <!-- UNIFIED 8 SOCIAL ARENAS SINGLE-ROW FILTER CHIPS -->
+      <div class="m3-surface-low rounded-2xl px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA0A6] whitespace-nowrap shrink-0">Arena</span>
+        <div id="studio-arena-pills" class="flex items-center gap-1.5 shrink-0"></div>
+        <span id="studio-arena-desc" class="text-[11px] text-[#9AA0A6] hidden xl:inline ml-auto whitespace-nowrap"></span>
+      </div>
+
+      <!-- COMPACT CONTEXT STRIP: OBJECTION INTERCEPTS + LINGUISTIC MECHANICS -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-stretch">
+        <div class="xl:col-span-7 m3-surface-low rounded-2xl px-3.5 py-2 flex flex-col justify-center gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#F28B82] shrink-0"></span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#E8EAED] whitespace-nowrap">Objection Intercepts</span>
+            </div>
+            <button type="button" onclick="toggleMobileFrictionDrawer()" id="mobile-friction-toggle"
+              class="md:hidden text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC]">
+              4 Triggers ▾
+            </button>
+          </div>
+          <div id="friction-hotkeys" class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
-        <div id="friction-hotkeys" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <!-- Collapsible 1-Line Linguistic Mechanics Telemetry Strip -->
+        <div id="mechanics-banner" class="xl:col-span-5 m3-surface-low rounded-2xl flex items-center"></div>
       </div>
 
       <!-- Active Counteract Resolution Banner -->
       <div id="friction-resolution-banner"
-        class="hidden bg-rose-950/30 border border-rose-500/50 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
-        <div id="friction-resolution-text" class="text-xs text-slate-200"></div>
+        class="hidden bg-[#F28B82]/10 border border-[#F28B82]/35 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <div id="friction-resolution-text" class="text-xs text-[#E8EAED]"></div>
         <button onclick="document.getElementById('friction-resolution-banner').classList.add('hidden')"
-          class="text-xs text-slate-400 hover:text-white mono px-2 py-1">✕ Dismiss</button>
-      </div>
-
-      <!-- Collapsible 1-Line Linguistic Mechanics Telemetry Strip -->
-      <div id="mechanics-banner"
-        class="bg-slate-900/90 border border-slate-800 rounded-xl"></div>
-
-      <!-- Unified 8 Social Arenas Single-Row Scrollable Pill Switcher -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 whitespace-nowrap shrink-0">✨ Arena:</span>
-        <div id="studio-arena-pills" class="flex items-center gap-1.5 shrink-0"></div>
-        <span id="studio-arena-desc" class="text-[11px] mono text-slate-400 hidden xl:inline ml-auto whitespace-nowrap"></span>
+          class="text-xs text-[#9AA0A6] hover:text-white px-2.5 py-1 rounded-full bg-[#181E2B]">Dismiss</button>
       </div>
 
       <!-- 4-C Cards Grid + Idiom Spotlight Sidebar -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div id="cards-container" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
         <!-- Right Column: SRS Transition Grader + Idiom Spotlight + Roulette -->
         <div class="space-y-4">
           <!-- SRS Transition Drill Widget -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">SRS Edge Mastery Grader</span>
+          <div class="m3-card p-5">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#81C995]">Edge Mastery Grader</span>
               <button onclick="toggleSrsFormulaMode()" id="btn-srs-mode"
-                class="text-[10px] mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/30 transition">
+                class="text-[10px] mono px-2.5 py-0.5 rounded-full bg-[#8AB4F8]/14 text-[#D2E3FC] border border-[#8AB4F8]/30 hover:bg-[#8AB4F8]/22 transition">
                 Mode: FSRS + v3.0 Clamp
               </button>
             </div>
             <div
-              class="flex items-center justify-between text-[11px] mono text-slate-400 mb-3 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+              class="flex items-center justify-between text-[11px] mono text-[#9AA0A6] mb-3 bg-[#131822] px-3 py-2 rounded-xl border border-white/[0.08]">
               <span id="active-edge-badge">Edge: COMP → CHAM</span>
-              <span id="active-edge-fsrs" class="text-emerald-400">R: 98% • S: 12.0d</span>
+              <span id="active-edge-fsrs" class="text-[#81C995]">R: 98% • S: 12.0d</span>
             </div>
-            <p class="text-xs text-slate-400 mb-3">
-              Read the active card sequence out loud. Rate how naturally your vocal cadence and regional inflection
-              landed:
+            <p class="text-xs text-[#9AA0A6] mb-3 leading-relaxed">
+              Speak the active card sequence aloud and rate your cadence and regional inflection:
             </p>
             <div class="grid grid-cols-3 gap-2 mb-3">
               <button onclick="gradeActiveTransition(1)"
-                class="py-2 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-700/50 text-rose-200 text-xs font-semibold transition">
-                1 • Rusty (-14%)
+                class="py-2 px-3 rounded-xl bg-[#F28B82]/12 hover:bg-[#F28B82]/22 border border-[#F28B82]/30 text-[#FAD2CF] text-xs font-semibold transition">
+                1 · Rusty
               </button>
               <button onclick="gradeActiveTransition(3)"
-                class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold transition">
-                3 • Solid (+FSRS)
+                class="py-2 px-3 rounded-xl bg-[#202838] hover:bg-[#283246] border border-white/[0.08] text-[#E8EAED] text-xs font-semibold transition">
+                3 · Solid
               </button>
               <button onclick="gradeActiveTransition(5)"
-                class="py-2 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/90 border border-emerald-600/50 text-emerald-200 text-xs font-semibold transition">
-                5 • Nailed (+14%)
+                class="py-2 px-3 rounded-xl bg-[#81C995]/14 hover:bg-[#81C995]/24 border border-[#81C995]/30 text-[#CEEAD6] text-xs font-semibold transition">
+                5 · Nailed
               </button>
             </div>
             <div id="srs-feedback"
-              class="text-[11px] mono text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
-              Select any card or transition and grade your delivery to update the Force-Graph heatmap.
+              class="text-[11px] mono text-[#9AA0A6] bg-[#131822] p-2.5 rounded-xl border border-white/[0.08]">
+              Select any card transition and grade your delivery to update FSRS mastery.
             </div>
           </div>
 
           <!-- Idiom & Etymology Spotlight -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="m3-card p-5">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Idiom & Etymology Spotlight</span>
-              <span class="text-[11px] text-slate-500">Click dashed terms</span>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#FDD663]">Idiom &amp; Etymology</span>
+              <span class="text-[11px] text-[#9AA0A6]">Click underlined terms</span>
             </div>
             <div id="idiom-spotlight-content" class="space-y-3 text-sm">
-              <p class="text-slate-400 text-xs italic">Click any <span class="slang-token">highlighted regional
-                  idiom</span> inside the 4-C cards to inspect its acoustic delivery, literal meaning, and
-                cross-language etymological cousins.</p>
+              <p class="text-[#9AA0A6] text-xs leading-relaxed">Click any <span class="slang-token">highlighted regional idiom</span> inside a card to inspect its vocal delivery, literal meaning, and cross-language cousins.</p>
             </div>
           </div>
 
           <!-- Cross-Language Roulette Trigger -->
-          <div class="bg-gradient-to-br from-indigo-950/60 to-slate-900 border border-indigo-500/30 rounded-2xl p-5">
+          <div class="m3-card p-5">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-bold text-white">Polyglot Chameleon Roulette</h3>
+              <h3 class="text-sm font-semibold text-[#E8EAED]">Chameleon Roulette</h3>
               <button onclick="spinRoulette()"
-                class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow transition">
-                🎲 Spin 4-C Mashup
+                class="px-3.5 py-1.5 rounded-full bg-[#1A73E8] hover:brightness-110 text-xs font-semibold text-white transition">
+                Spin 4-C Mashup
               </button>
             </div>
-            <p class="text-xs text-slate-300 mb-3">Traverses `:PIVOTS_VIA` bridge nodes across all 5 languages so you
-              can drill mid-sentence code-switching.</p>
+            <p class="text-xs text-[#9AA0A6] mb-3">Drills mid-sentence code-switching bridges across all 5 regional personas.</p>
             <div id="roulette-output" class="space-y-2 text-xs"></div>
           </div>
         </div>
@@ -1320,6 +1324,70 @@
 
     </section>
 
+    <!-- MERGED FOCUS LOUNGE TELEPROMPTER MODAL (Replaces Legacy Lounge v1.0) -->
+    <div id="focus-lounge-modal"
+      class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8 overflow-y-auto"
+      onclick="if(event.target===this) closeFocusLounge()">
+      <div class="max-w-3xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="fl-persona-flag" class="text-2xl">🇨🇿</span>
+          <div>
+            <div id="fl-persona-title" class="text-sm sm:text-base font-bold text-white">Ostravian Czech</div>
+            <div id="fl-arena-subtitle" class="text-[11px] mono text-amber-300">🥃 Late-Night Terrace</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleFocusLoungeGloss()" id="fl-gloss-btn"
+            class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs mono text-slate-200 transition">
+            👁️ Gloss: On
+          </button>
+          <button type="button" onclick="closeFocusLounge()" id="fl-close-btn"
+            class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-xs font-semibold text-rose-200 transition">
+            ✕ Exit Lounge
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-3xl w-full mx-auto my-auto py-6 space-y-5">
+        <div id="fl-stage-pills" class="grid grid-cols-4 gap-2"></div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mono">
+            <span id="fl-stage-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-bold">1. COMPLIMENT</span>
+            <span id="fl-delivery-cue" class="text-amber-300 text-[11px]"></span>
+          </div>
+          <div id="fl-card-text" class="text-xl sm:text-3xl font-medium text-white leading-relaxed tracking-tight"></div>
+          <div id="fl-card-gloss" class="text-sm text-slate-400 italic border-t border-slate-800/80 pt-3"></div>
+          <div id="fl-slang-panel" class="hidden bg-slate-950/90 border border-amber-500/30 rounded-2xl p-4 text-xs space-y-1"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepFocusLounge(-1)"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+              ← Prev Stage
+            </button>
+            <button type="button" onclick="stepFocusLounge(1)"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+              Next Stage →
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button type="button" onclick="gradeFocusLounge(1)"
+              class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-600/40 text-rose-200 font-semibold transition">1 • Rusty</button>
+            <button type="button" onclick="gradeFocusLounge(3)"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">3 • Solid</button>
+            <button type="button" onclick="gradeFocusLounge(5)"
+              class="px-3 py-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-600/40 text-emerald-200 font-semibold transition">5 • Nailed</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-3xl w-full mx-auto text-center text-[11px] mono text-slate-500 border-t border-slate-800/70 pt-3">
+        Click any dashed regional idiom to inspect cultural subtext • ← / → switch stage • Esc exits
+      </div>
+    </div>
+
   </main>
 
   <script>
@@ -1327,9 +1395,11 @@
     // 1. ATELIER GRAPH STATE (5 PERSONAS, :State RESOLVER, :FalseFriend & FSRS)
     // =========================================================================
     const STORAGE_KEY = 'POLYGLOT_NEO4J_RIFF_STATE_V3_1';
+    const STATE_SCHEMA_VERSION = '4.2';
     let localFileHandle = null;
 
     const DEFAULT_STATE = {
+      schemaVersion: STATE_SCHEMA_VERSION,
       activeLang: 'CZ_OVA',
       activeArena: 'terrace',
       selectedEdgeId: 'E_CZ_1',
@@ -1519,6 +1589,7 @@
     };
 
     let state = loadState();
+    window.getAtelierState = () => state;
     let currentExportFormat = 'cypher';
     let graphFilterLang = 'ALL';
     let graphRustyOnly = false;
@@ -1527,16 +1598,72 @@
     let currentBlitzIdx = 0;
 
     function loadState() {
+      const freshDefault = JSON.parse(JSON.stringify(DEFAULT_STATE));
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (!parsed.roomStates) parsed.roomStates = DEFAULT_STATE.roomStates;
-          if (!parsed.falseFriends) parsed.falseFriends = DEFAULT_STATE.falseFriends;
-          return parsed;
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.schemaVersion !== STATE_SCHEMA_VERSION) {
+              // Refresh built-in personas, cards, idioms, roomStates, falseFriends, bridges
+              // while preserving custom user cards, wetwork progress, and edge mastery
+              const defaultCardMap = new Map(freshDefault.cards.map(c => [c.uid, c]));
+              const customCards = Array.isArray(parsed.cards)
+                ? parsed.cards.filter(c => c && c.uid && !defaultCardMap.has(c.uid))
+                : [];
+              const mergedCards = [...freshDefault.cards, ...customCards];
+
+              const oldEdgeMap = new Map((Array.isArray(parsed.edges) ? parsed.edges : []).map(e => [e.id, e]));
+              const defaultEdgeIds = new Set(freshDefault.edges.map(e => e.id));
+              const customEdges = (Array.isArray(parsed.edges) ? parsed.edges : []).filter(e => e && e.id && !defaultEdgeIds.has(e.id));
+              const mergedEdges = freshDefault.edges.map(de => {
+                const old = oldEdgeMap.get(de.id);
+                return old
+                  ? {
+                      ...de,
+                      weight: typeof old.weight === 'number' ? old.weight : de.weight,
+                      stability: typeof old.stability === 'number' ? old.stability : de.stability,
+                      drills: typeof old.drills === 'number' ? old.drills : de.drills,
+                      daysAgo: typeof old.daysAgo === 'number' ? old.daysAgo : de.daysAgo
+                    }
+                  : de;
+              }).concat(customEdges);
+
+              const migrated = {
+                ...freshDefault,
+                activeLang: parsed.activeLang || freshDefault.activeLang,
+                activeArena: parsed.activeArena || freshDefault.activeArena,
+                selectedEdgeId: parsed.selectedEdgeId || freshDefault.selectedEdgeId,
+                useFsrsMode: parsed.useFsrsMode !== undefined ? parsed.useFsrsMode : freshDefault.useFsrsMode,
+                idioms: { ...freshDefault.idioms, ...(parsed.idioms || {}) },
+                cards: mergedCards,
+                edges: mergedEdges,
+                stagedWebhooks: Array.isArray(parsed.stagedWebhooks) && parsed.stagedWebhooks.length ? parsed.stagedWebhooks : freshDefault.stagedWebhooks,
+                ...(parsed.lotusDrilled ? { lotusDrilled: parsed.lotusDrilled } : {}),
+                ...(parsed.wetworkChecks ? { wetworkChecks: parsed.wetworkChecks } : {}),
+                ...(parsed.wbsChecks ? { wbsChecks: parsed.wbsChecks } : {}),
+                ...(parsed.wetwork ? { wetwork: parsed.wetwork } : {}),
+                schemaVersion: STATE_SCHEMA_VERSION
+              };
+              if (window.PolyglotFSRS) {
+                window.PolyglotFSRS.overlayEdges(migrated.edges);
+              }
+              return migrated;
+            }
+            if (!parsed.roomStates) parsed.roomStates = freshDefault.roomStates;
+            if (!parsed.falseFriends) parsed.falseFriends = freshDefault.falseFriends;
+            if (!parsed.bridges) parsed.bridges = freshDefault.bridges;
+            if (window.PolyglotFSRS && Array.isArray(parsed.edges)) {
+              window.PolyglotFSRS.overlayEdges(parsed.edges);
+            }
+            return parsed;
+          }
         }
       } catch (e) { }
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (window.PolyglotFSRS) {
+        window.PolyglotFSRS.overlayEdges(freshDefault.edges);
+      }
+      return freshDefault;
     }
 
     function saveState() {
@@ -1606,12 +1733,26 @@
       document.getElementById('stat-mastery').textContent = `Avg Mastery: ${Math.round(avgWeight * 100)}%`;
     }
 
+    function toggleMobileFrictionDrawer() {
+      const box = document.getElementById('friction-hotkeys');
+      const btn = document.getElementById('mobile-friction-toggle');
+      if (!box) return;
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !isHidden);
+      box.classList.toggle('flex', isHidden);
+      if (isHidden) {
+        box.classList.add('flex-wrap');
+      }
+      if (btn) btn.textContent = isHidden ? 'Hide Triggers ▴' : '4 Triggers ▾';
+    }
+
     function renderFrictionHotkeys() {
       const container = document.getElementById('friction-hotkeys');
+      if (!container) return;
       container.innerHTML = state.roomStates.map(st => `
-        <button onclick="resolveCounteractByRoomState('${st.id}')" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-rose-950/80 border border-rose-500/40 text-rose-200 text-xs font-semibold transition flex items-center gap-1.5 shadow">
+        <button onclick="resolveCounteractByRoomState('${st.id}')" class="px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#F28B82]/14 border border-white/[0.08] hover:border-[#F28B82]/40 text-[#E8EAED] text-[11px] font-medium transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
           <span>${st.label}</span>
-          <span class="text-[10px] mono text-rose-400">(${Math.round(st.effectiveness * 100)}%)</span>
+          <span class="text-[10px] mono text-[#F28B82]">${Math.round(st.effectiveness * 100)}%</span>
         </button>
       `).join('');
     }
@@ -1998,32 +2139,33 @@
 
     function renderMechanicsBanner() {
       const p = state.personas[state.activeLang];
+      const regCode = (window.PolyglotSyncBus && window.PolyglotSyncBus.normalizeCulture(state.activeLang)?.shortCode) || state.activeLang.slice(0, 2);
       document.getElementById('mechanics-banner').innerHTML = `
-        <details class="group">
-          <summary class="list-none cursor-pointer px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 select-none hover:bg-slate-800/40 rounded-xl transition">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <span class="text-xs font-bold text-white whitespace-nowrap">${p.flag} ${p.name}</span>
-              <span class="text-[11px] mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">${p.family}</span>
-              <span class="text-xs text-slate-400 truncate max-w-md hidden md:inline">${p.rhythm}</span>
+        <details class="group w-full">
+          <summary class="list-none cursor-pointer px-3.5 py-2 flex items-center justify-between gap-2 select-none hover:bg-[#202838]/60 rounded-2xl transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="m3-badge-code shrink-0">${escHtml(regCode)}</span>
+              <span class="text-xs font-semibold text-[#E8EAED] truncate">${p.name}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#181E2B] text-[#9AA0A6] border border-white/[0.08] whitespace-nowrap hidden sm:inline">${p.family}</span>
             </div>
-            <span class="text-[11px] mono text-amber-300 flex items-center gap-1 whitespace-nowrap">
-              <span>Linguistic Mechanics</span>
+            <span class="text-[11px] font-medium text-[#8AB4F8] flex items-center gap-1 whitespace-nowrap shrink-0">
+              <span>Mechanics</span>
               <span class="transition-transform group-open:rotate-180">▾</span>
             </span>
           </summary>
-          <div class="px-4 pb-3.5 pt-2.5 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="px-4 pb-3.5 pt-2.5 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">Linguistic Family</div>
-              <div class="text-xs font-semibold text-white mt-0.5">${p.family}</div>
-              <div class="text-xs text-slate-400 mt-1">${p.rhythm}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#8AB4F8]">Linguistic Family</div>
+              <div class="text-xs font-semibold text-[#E8EAED] mt-0.5">${p.family}</div>
+              <div class="text-xs text-[#9AA0A6] mt-1">${p.rhythm}</div>
             </div>
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Grammatical &amp; Lexical Intimacy Trick</div>
-              <div class="text-xs text-slate-200 mt-1">${p.trick}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#FDD663]">Intimacy &amp; Lexical Trigger</div>
+              <div class="text-xs text-[#E8EAED] mt-1">${p.trick}</div>
             </div>
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Posture &amp; Acoustic Resonance</div>
-              <div class="text-xs text-slate-200 mt-1">${p.posture}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#81C995]">Posture &amp; Acoustic Resonance</div>
+              <div class="text-xs text-[#E8EAED] mt-1">${p.posture}</div>
             </div>
           </div>
         </details>
@@ -2638,11 +2780,10 @@
         pillsEl.innerHTML = Object.values(UNIFIED_ARENAS).map(a => {
           const isAct = a.id === activeKey;
           return `
-            <button onclick="changeArena('${a.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${isAct
-              ? 'bg-amber-500 text-slate-950 border-amber-400 shadow shadow-amber-950/40'
-              : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+            <button onclick="changeArena('${a.id}')" class="px-3 py-1 rounded-full text-xs font-medium border transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${isAct
+              ? 'bg-[#8AB4F8]/18 text-[#D2E3FC] border-[#8AB4F8]/45 font-semibold'
+              : 'bg-[#181E2B] text-[#9AA0A6] border-white/[0.08] hover:bg-[#202838] hover:text-[#E8EAED]'
             }">
-              <span>${a.icon}</span>
               <span>${a.shortLabel}</span>
             </button>
           `;
@@ -2654,10 +2795,10 @@
       const effectiveCards = getEffectiveCardsForArena(state.activeArena);
       const langCards = effectiveCards.filter(c => c.lang === state.activeLang);
       const stageColors = {
-        COMPLIMENT: 'border-emerald-500/40 bg-emerald-950/15 text-emerald-300',
-        CHAMELEON: 'border-sky-500/40 bg-sky-950/15 text-sky-300',
-        COUNTERACT: 'border-amber-500/40 bg-amber-950/15 text-amber-300',
-        CURIOSITY: 'border-fuchsia-500/40 bg-fuchsia-950/15 text-fuchsia-300'
+        COMPLIMENT: 'border-[#81C995]/30 bg-[#81C995]/12 text-[#CEEAD6]',
+        CHAMELEON: 'border-[#8AB4F8]/30 bg-[#8AB4F8]/14 text-[#D2E3FC]',
+        COUNTERACT: 'border-[#FDD663]/30 bg-[#FDD663]/12 text-[#FEF0C3]',
+        CURIOSITY: 'border-white/[0.14] bg-[#202838] text-[#E8EAED]'
       };
 
       const container = document.getElementById('cards-container');
@@ -2671,45 +2812,45 @@
         const bridgeHelp = c._arenaBridge || STUDIO_CARD_BRIDGES[c.uid];
 
         return `
-          <div onclick="selectEdgeForCard('${c.uid}')" class="bg-slate-900 border ${isCounterSpotlight
-            ? 'border-rose-500 ring-2 ring-rose-500/60 counter-spotlight'
+          <div onclick="selectEdgeForCard('${c.uid}')" class="bg-[#181E2B] border ${isCounterSpotlight
+            ? 'border-[#F28B82] ring-1 ring-[#F28B82]/50 counter-spotlight'
             : edge && state.selectedEdgeId === edge.id
-              ? 'border-indigo-500 ring-1 ring-indigo-500/50'
-              : 'border-slate-800'
-          } rounded-2xl p-5 flex flex-col justify-between hover:border-slate-700 transition cursor-pointer">
+              ? 'border-[#8AB4F8]/60 ring-1 ring-[#8AB4F8]/35'
+              : 'border-white/[0.08]'
+          } rounded-2xl p-5 flex flex-col justify-between hover:border-white/[0.18] transition cursor-pointer">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${stageColors[c.stage] || ''}">
+                <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${stageColors[c.stage] || ''}">
                   ${idx + 1}. ${c.stage}
                 </span>
-                <span class="text-[11px] mono text-slate-500">${c.uid}</span>
+                <span class="text-[10px] mono text-[#9AA0A6]/70">${c.uid}</span>
               </div>
-              <p class="text-sm leading-relaxed text-slate-100 font-medium">${c.text}</p>
+              <p class="text-[15px] leading-relaxed text-[#E8EAED] font-medium">${c.text}</p>
               ${bridgeHelp && c.lang === 'CZ_OVA'
-            ? `<div class="mt-3 p-2.5 rounded-xl bg-slate-950/90 border border-indigo-500/30 space-y-1 text-[11px]">
-                       <div class="text-amber-300 mono">🔊 <strong>Say it:</strong> ${bridgeHelp.phonetics}</div>
-                       <div class="text-indigo-300">🔗 <strong>DE/RU Bridge:</strong> ${bridgeHelp.cognates}</div>
-                       <div class="text-slate-300 italic">🇬🇧 "${bridgeHelp.english}"</div>
+            ? `<div class="mt-3.5 p-3 rounded-xl bg-[#131822] border border-white/[0.08] space-y-1.5 text-[11px]">
+                       <div class="text-[#FDD663] mono">Say it: ${bridgeHelp.phonetics}</div>
+                       <div class="text-[#D2E3FC]">DE/RU Bridge: ${bridgeHelp.cognates}</div>
+                       <div class="text-[#9AA0A6] italic">EN: "${bridgeHelp.english}"</div>
                      </div>`
             : bridgeHelp
-              ? `<div class="mt-2.5 text-[11px] text-slate-400 italic">🇬🇧 ${bridgeHelp.english}</div>`
+              ? `<div class="mt-3 text-xs text-[#9AA0A6] italic">EN: ${bridgeHelp.english}</div>`
               : ''
           }
               ${counterState
-            ? `<div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-rose-950/50 border border-rose-500/30 text-[10px] mono text-rose-300">
-                       ⚡ :COUNTERS_STATE → ${counterState.id} (${Math.round(counterState.effectiveness * 100)}%)
+            ? `<div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F28B82]/12 border border-[#F28B82]/30 text-[10px] font-medium text-[#FAD2CF]">
+                       Counters: ${counterState.label} · ${Math.round(counterState.effectiveness * 100)}%
                      </div>`
             : ''
           }
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+            <div class="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11px]">
               ${edge
-            ? `<span class="mono ${rusty ? 'text-amber-400 font-semibold' : 'text-emerald-400'}">
-                      ${rusty ? '⚠️ Rusty' : '✓ Mastered'}: ${Math.round(edge.weight * 100)}% • R:${R}% (${edge.daysAgo}d)
+            ? `<span class="mono ${rusty ? 'text-[#FDD663] font-semibold' : 'text-[#81C995]'}">
+                      ${rusty ? 'Due' : 'Mastered'}: ${Math.round(edge.weight * 100)}% • R:${R}% (${edge.daysAgo}d)
                      </span>`
-            : `<span class="mono text-indigo-400">⚡ Open Loop Hook</span>`
+            : `<span class="mono text-[#8AB4F8]">Open Loop Hook</span>`
           }
-              <span class="text-slate-400 hover:text-white">Drill Transition →</span>
+              <span class="text-[#9AA0A6] hover:text-[#E8EAED]">Drill →</span>
             </div>
           </div>
         `;
@@ -2729,17 +2870,17 @@
       if (!info) return;
       const cousinInfo = info.cousin ? state.idioms[info.cousin] : null;
       document.getElementById('idiom-spotlight-content').innerHTML = `
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-base font-bold text-amber-300">${info.term}</span>
-            <span class="text-[11px] mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${info.lang}</span>
+        <div class="p-3.5 rounded-xl bg-[#131822] border border-white/[0.08] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base font-semibold text-[#FDD663]">${info.term}</span>
+            <span class="m3-badge-code">${info.lang}</span>
           </div>
-          <div class="text-xs text-slate-400"><strong class="text-slate-200">Root / Origin:</strong> ${info.origin}</div>
-          <div class="text-xs text-slate-300"><strong class="text-slate-200">Interpersonal Subtext:</strong> ${info.meaning}</div>
-          <div class="text-xs text-emerald-300"><strong class="text-white">Vocal Delivery:</strong> ${info.delivery}</div>
+          <div class="text-xs text-[#9AA0A6]"><strong class="text-[#E8EAED]">Origin:</strong> ${info.origin}</div>
+          <div class="text-xs text-[#E8EAED]"><strong class="text-[#E8EAED]">Subtext:</strong> ${info.meaning}</div>
+          <div class="text-xs text-[#81C995]"><strong>Delivery:</strong> ${info.delivery}</div>
           ${cousinInfo
-          ? `<div class="pt-2 mt-2 border-t border-slate-800 text-xs text-fuchsia-300">
-                   🔗 <strong>Etymological / Vibe Cousin:</strong>
+          ? `<div class="pt-2 mt-2 border-t border-white/[0.08] text-xs text-[#D2E3FC]">
+                   Cousin:
                    <button onclick="showIdiomSpotlight('${cousinInfo.term}')" class="underline hover:text-white ml-1">${cousinInfo.term} (${cousinInfo.lang})</button>
                  </div>`
           : ''
@@ -2749,9 +2890,11 @@
     }
 
     function selectPersona(langId) {
-      state.activeLang = langId;
+      const normalizedId = (window.PolyglotSyncBus && window.PolyglotSyncBus.normalizeCulture(langId)?.registerId) || langId;
+      const resolvedId = state.personas[normalizedId] ? normalizedId : 'CZ_OVA';
+      state.activeLang = resolvedId;
       highlightedCardUid = null;
-      const firstEdge = state.edges.find(e => e.source.startsWith(langId));
+      const firstEdge = state.edges.find(e => e.source.startsWith(resolvedId));
       if (firstEdge) state.selectedEdgeId = firstEdge.id;
       saveState();
       renderPersonaTabs();
@@ -2760,9 +2903,13 @@
       updateActiveEdgeBadge();
       if (typeof renderHauteSection === 'function') renderHauteSection();
       if (typeof renderLangDbPills === 'function') renderLangDbPills();
+      const flModal = document.getElementById('focus-lounge-modal');
+      if (flModal && !flModal.classList.contains('hidden') && typeof renderFocusLounge === 'function') {
+        renderFocusLounge();
+      }
       const wetworkView = document.getElementById('view-wetwork');
       if (wetworkView && !wetworkView.classList.contains('hidden') && typeof PERSONA_TO_LOTUS_THEME !== 'undefined' && typeof selectLotusTheme === 'function') {
-        const themeNum = PERSONA_TO_LOTUS_THEME[langId];
+        const themeNum = PERSONA_TO_LOTUS_THEME[resolvedId];
         if (themeNum) selectLotusTheme(themeNum);
       }
     }
@@ -2831,6 +2978,18 @@
       }
 
       const newR = Math.round(computeRetrievability(edge) * 100);
+      if (window.PolyglotFSRS) {
+        window.PolyglotFSRS.recordGrade({
+          edgeId: edge.id,
+          cardUid: edge.target,
+          score,
+          weight: edge.weight,
+          stability: edge.stability,
+          retrievability: newR,
+          drills: edge.drills,
+          daysAgo: edge.daysAgo || 0
+        });
+      }
       document.getElementById('srs-feedback').innerHTML = `
         Updated <span class="text-white font-semibold">${edge.source} → ${edge.target}</span>:
         Weight <span class="text-slate-300">${Math.round(oldW * 100)}%</span> →
@@ -2862,22 +3021,28 @@
       const stages = ['COMPLIMENT', 'CHAMELEON', 'COUNTERACT', 'CURIOSITY'];
       const effectiveCards = getEffectiveCardsForArena(state.activeArena);
       const picks = stages.map(st => {
-        const pool = effectiveCards.filter(c => c.stage === st);
+        const pool = effectiveCards.filter(c => c && c.stage === st);
+        if (!pool.length) return null;
         return pool[Math.floor(Math.random() * pool.length)];
-      });
-      const bridge = state.bridges[Math.floor(Math.random() * state.bridges.length)];
+      }).filter(Boolean);
+      const bridgePool = Array.isArray(state.bridges) ? state.bridges : [];
+      const bridge = bridgePool.length ? bridgePool[Math.floor(Math.random() * bridgePool.length)] : null;
 
       const outEl = document.getElementById('roulette-output');
-      outEl.innerHTML = picks.map((p, i) => `
-        <div class="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800">
-          <div class="flex justify-between text-[10px] mono text-indigo-300 mb-1">
+      if (!outEl) return;
+      outEl.innerHTML = picks.map((p, i) => {
+        const regCode = (window.PolyglotSyncBus && window.PolyglotSyncBus.normalizeCulture(p.lang)?.shortCode) || p.lang.slice(0, 2);
+        return `
+        <div class="p-3 rounded-xl bg-[#131822] border border-white/[0.08]">
+          <div class="flex justify-between items-center text-[10px] mono text-[#8AB4F8] mb-1.5">
             <span>${i + 1}. ${p.stage}</span>
-            <span>${state.personas[p.lang].flag} ${p.lang}</span>
+            <span class="m3-badge-code">${regCode}</span>
           </div>
-          ${i === 2 ? `<div class="text-[11px] italic text-amber-300 mb-1">↳ Bridge: "${bridge.text}"</div>` : ''}
-          <div class="text-slate-200">${p.text}</div>
+          ${i === 2 && bridge ? `<div class="text-[11px] italic text-[#FDD663] mb-1.5">Bridge: "${bridge.text}"</div>` : ''}
+          <div class="text-[#E8EAED] leading-relaxed">${p.text}</div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       outEl.querySelectorAll('.slang-token').forEach(el => {
         el.addEventListener('click', (ev) => {
@@ -6524,15 +6689,20 @@
     // 9. NAVIGATION & INITIALIZATION
     // =========================================================================
     const MODE_IDLE_TEXT_CLASS = {
-      studio: 'text-slate-300',
-      graph: 'text-slate-300',
-      haute: 'text-amber-300',
-      shield: 'text-slate-300',
-      builder: 'text-emerald-300',
+      studio: 'text-[#9AA0A6]',
+      graph: 'text-[#9AA0A6]',
+      haute: 'text-[#9AA0A6]',
+      shield: 'text-[#9AA0A6]',
+      builder: 'text-[#9AA0A6]',
       wetwork: 'text-rose-300'
     };
 
     function switchMode(mode) {
+      if (mode === 'lounge') {
+        switchMode('studio');
+        openFocusLounge();
+        return;
+      }
       const targetView = document.getElementById(`view-${mode}`);
       const wasHidden = Boolean(targetView && targetView.classList.contains('hidden'));
       ['studio', 'graph', 'haute', 'shield', 'builder', 'wetwork'].forEach(m => {
@@ -6540,10 +6710,10 @@
         const btnEl = document.getElementById(`btn-mode-${m}`);
         if (viewEl) viewEl.classList.toggle('hidden', m !== mode);
         if (btnEl) {
-          const idleTone = MODE_IDLE_TEXT_CLASS[m] || 'text-slate-300';
+          const idleTone = MODE_IDLE_TEXT_CLASS[m] || 'text-[#9AA0A6]';
           btnEl.className = m === mode
-            ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white whitespace-nowrap'
-            : `px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${idleTone} hover:text-white whitespace-nowrap`;
+            ? 'px-3 py-1 rounded-full text-xs font-semibold transition bg-[#8AB4F8]/20 text-[#D2E3FC] whitespace-nowrap shrink-0'
+            : `px-3 py-1 rounded-full text-xs font-medium transition ${idleTone} hover:text-[#E8EAED] whitespace-nowrap shrink-0`;
         }
       });
       if (wasHidden && window.scrollY > 120) {
@@ -6812,6 +6982,9 @@
             }
           });
         }
+        if (window.PolyglotFSRS) {
+          window.PolyglotFSRS.overlayEdges(state.edges);
+        }
         if (Array.isArray(full.stagedWebhooks) && full.stagedWebhooks.length) {
           const localWhIds = new Set(state.stagedWebhooks.map(w => w.id));
           full.stagedWebhooks.forEach(w => {
@@ -6857,6 +7030,135 @@
       setupAtelierDialScrollMorph();
       hydrateBackendState();
     }
+
+    // =========================================================================
+    // MERGED FOCUS LOUNGE MONOLOGUE TELEPROMPTER
+    // =========================================================================
+    const FOCUS_STAGES = ['COMPLIMENT', 'CHAMELEON', 'COUNTERACT', 'CURIOSITY'];
+    let focusLoungeStageIdx = 0;
+    let focusLoungeShowGloss = true;
+
+    function openFocusLounge(stageIdx = null) {
+      const modal = document.getElementById('focus-lounge-modal');
+      if (!modal) return;
+      if (typeof stageIdx === 'number' && stageIdx >= 0 && stageIdx < FOCUS_STAGES.length) {
+        focusLoungeStageIdx = stageIdx;
+      }
+      modal.classList.remove('hidden');
+      renderFocusLounge();
+    }
+
+    function closeFocusLounge() {
+      const modal = document.getElementById('focus-lounge-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function setFocusLoungeStage(idx) {
+      focusLoungeStageIdx = ((idx % FOCUS_STAGES.length) + FOCUS_STAGES.length) % FOCUS_STAGES.length;
+      renderFocusLounge();
+    }
+
+    function stepFocusLounge(delta) {
+      setFocusLoungeStage(focusLoungeStageIdx + delta);
+    }
+
+    function toggleFocusLoungeGloss() {
+      focusLoungeShowGloss = !focusLoungeShowGloss;
+      const btn = document.getElementById('fl-gloss-btn');
+      if (btn) btn.textContent = `👁️ Gloss: ${focusLoungeShowGloss ? 'On' : 'Off'}`;
+      renderFocusLounge();
+    }
+
+    function gradeFocusLounge(score) {
+      const stageName = FOCUS_STAGES[focusLoungeStageIdx];
+      const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+      const card = effectiveCards.find(c => c.lang === state.activeLang && c.stage === stageName);
+      if (card) selectEdgeForCard(card.uid);
+      gradeActiveTransition(score);
+      stepFocusLounge(1);
+    }
+
+    function renderFocusLounge() {
+      const persona = state.personas[state.activeLang] || {};
+      const arena = UNIFIED_ARENAS[state.activeArena] || UNIFIED_ARENAS.terrace;
+      const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+      const stageName = FOCUS_STAGES[focusLoungeStageIdx];
+      const card = effectiveCards.find(c => c.lang === state.activeLang && c.stage === stageName) || effectiveCards[0];
+
+      const flagEl = document.getElementById('fl-persona-flag');
+      const titleEl = document.getElementById('fl-persona-title');
+      const arenaEl = document.getElementById('fl-arena-subtitle');
+      if (flagEl) flagEl.textContent = persona.flag || '🌐';
+      if (titleEl) titleEl.textContent = `${persona.name || state.activeLang} — ${persona.subtitle || ''}`;
+      if (arenaEl) arenaEl.textContent = `${arena.icon} ${arena.label}`;
+
+      const pillsEl = document.getElementById('fl-stage-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = FOCUS_STAGES.map((st, idx) => `
+          <button type="button" onclick="setFocusLoungeStage(${idx})"
+            class="px-2 py-1.5 rounded-xl text-[11px] mono font-semibold transition border ${idx === focusLoungeStageIdx
+              ? 'bg-indigo-600 border-indigo-400 text-white'
+              : 'bg-slate-900/90 border-slate-800 text-slate-400 hover:text-white'
+            }">
+            ${idx + 1}. ${st}
+          </button>
+        `).join('');
+      }
+
+      const stageBadge = document.getElementById('fl-stage-badge');
+      const deliveryEl = document.getElementById('fl-delivery-cue');
+      const textEl = document.getElementById('fl-card-text');
+      const glossEl = document.getElementById('fl-card-gloss');
+      const slangPanel = document.getElementById('fl-slang-panel');
+
+      if (stageBadge) stageBadge.textContent = `${focusLoungeStageIdx + 1}. ${stageName}`;
+      if (deliveryEl) deliveryEl.textContent = (card && card.delivery) || persona.trick || '';
+      if (textEl) {
+        textEl.innerHTML = (card && card.text) || '<span class="text-slate-400">No card for this stage.</span>';
+        textEl.querySelectorAll('.slang-token').forEach(el => {
+          el.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const term = el.getAttribute('data-term');
+            const idm = state.idioms[term];
+            if (slangPanel && idm) {
+              slangPanel.classList.remove('hidden');
+              slangPanel.innerHTML = `
+                <div class="font-bold text-amber-300">${escHtml(term)} <span class="text-slate-400 font-normal">(${escHtml(idm.origin || '')})</span></div>
+                <div class="text-slate-200">${escHtml(idm.meaning || '')}</div>
+                <div class="text-cyan-300 mono">🎙️ ${escHtml(idm.delivery || '')}</div>
+              `;
+            }
+          });
+        });
+      }
+      if (glossEl) {
+        const glossText = (card && (card._arenaBridge?.english || card.english)) || '';
+        glossEl.textContent = glossText;
+        glossEl.classList.toggle('hidden', !focusLoungeShowGloss || !glossText);
+      }
+      if (slangPanel) slangPanel.classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('focus-lounge-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeFocusLounge();
+      if (e.key === 'ArrowRight') stepFocusLounge(1);
+      if (e.key === 'ArrowLeft') stepFocusLounge(-1);
+    });
+
+    window.addEventListener('polyglot:fsrs-updated', () => {
+      if (window.PolyglotFSRS && Array.isArray(state.edges)) {
+        window.PolyglotFSRS.overlayEdges(state.edges);
+        updateHeaderStats();
+        updateActiveEdgeBadge();
+        renderCards();
+        const graphEl = document.getElementById('view-graph');
+        if (graphEl && !graphEl.classList.contains('hidden')) {
+          renderForceGraph();
+        }
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>

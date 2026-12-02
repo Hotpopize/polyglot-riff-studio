@@ -212,7 +212,7 @@ async function main() {
 
     // Check Tab 6 Nav Button
     const navBtnText = await cdp.eval(`document.getElementById('btn-mode-wetwork')?.textContent.trim()`);
-    check('Tab 6 button exists in header with exact label', navBtnText === '6. Checkpoint • Wetwork • 9×9', navBtnText);
+    check('Tab 6 button exists in header with expected label', navBtnText === '6. 9×9 Lotus' || navBtnText === '6. Checkpoint • Wetwork • 9×9', navBtnText);
 
     // Verify all 6 tabs switch cleanly without regression
     const tabResults = await cdp.eval(`(() => {

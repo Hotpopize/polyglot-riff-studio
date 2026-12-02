@@ -13,12 +13,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/tone@14.9.17/build/Tone.js"></script>
+  <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
   <style>
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #080911;
-      color: #f1f5f9;
+      background-color: #0E1117;
+      color: #E8EAED;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -30,21 +30,16 @@
     h2,
     h3,
     .font-headline {
-      font-family: 'Sora', sans-serif;
-    }
-
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Plus Jakarta Sans', 'Sora', sans-serif;
     }
 
     .neon-panel {
-      background: radial-gradient(ellipse at 50% 50%, rgba(26, 32, 53, 0.95) 0%, rgba(10, 12, 22, 0.98) 90%);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      background-color: #181E2B;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .neon-panel-subtle {
-      background: rgba(15, 19, 32, 0.85);
+      background-color: #131822;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
@@ -76,48 +71,50 @@
 
   <!-- TOP HEADER -->
   <header
-    class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-30 px-4 py-2 embed-no-sticky-brand">
+    class="border-b border-white/[0.08] bg-[#0E1117]/95 backdrop-blur sticky top-0 z-30 px-3 sm:px-4 py-2 embed-no-sticky-brand">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div data-embed-hide="true" class="flex items-center gap-3">
         <div
-          class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center font-bold text-white shadow-lg shadow-amber-500/20">
+          class="w-9 h-9 rounded-xl bg-[#8AB4F8]/18 border border-[#8AB4F8]/35 flex items-center justify-center font-bold text-[#8AB4F8]">
           <i data-lucide="music-2" class="w-5 h-5"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">REGIONAL ANTHEMS & 4-C PIVOT STUDIO
+            <h1 class="text-sm sm:text-base font-semibold text-[#E8EAED] tracking-tight">Regional Anthems &amp; 4-C Studio
             </h1>
             <span
-              class="text-[10px] mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold uppercase">6
-              Anthems Loaded</span>
+              class="text-[10px] px-2.5 py-0.5 rounded-full bg-[#181E2B] text-[#8AB4F8] border border-white/[0.08] font-medium">6
+              Anthems</span>
           </div>
-          <p class="text-[11px] text-slate-400">Jaromír Nohavica • Falco • A-Studio • Loverboy • Camarón de la Isla •
-            The Weeknd</p>
+          <p class="text-[11px] text-[#9AA0A6]">Jaromír Nohavica • Falco • A-Studio • Loverboy • Camarón • The Weeknd</p>
         </div>
       </div>
 
-      <!-- Audio Rhythm Player Trigger + Cross-Tab Workflow Handoffs -->
+      <!-- Audio Rhythm Player Trigger + Beat Lab + Teleprompter -->
       <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto sm:ml-auto">
         <div class="flex items-center gap-1.5">
           <button id="masterAudioBtn" onclick="toggleAudio()"
-            class="min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition flex items-center gap-1.5 shadow-md">
+            class="min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1A73E8] hover:brightness-110 text-white transition flex items-center gap-1.5">
             <i data-lucide="play" id="audioIcon" class="w-3.5 h-3.5 fill-current"></i>
             <span id="audioLabel">Play Cadence Beat</span>
           </button>
           <span id="bpmBadge"
-            class="text-xs mono px-2 py-1.5 rounded bg-slate-900 border border-slate-800 text-amber-300 font-semibold">130
+            class="text-xs mono px-2.5 py-1.5 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC] font-medium">130
             BPM</span>
         </div>
-        <div class="flex items-center gap-1.5 text-[11px] mono">
-          <button
+        <div class="flex items-center gap-1.5 text-xs">
+          <button data-embed-hide="true"
             onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: ANTHEMS[currentIdx]?.id === 'WEEKND' ? 'EN_YYC' : ANTHEMS[currentIdx]?.id })"
-            class="min-h-[32px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 transition whitespace-nowrap">
-            ★ Drill 4-C →
+            class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition whitespace-nowrap font-medium">
+            Drill 4-C →
           </button>
-          <button
-            onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_audio_rhythm_studio_v4_5.html', { registerId: ANTHEMS[currentIdx]?.id === 'WEEKND' ? 'EN_YYC' : ANTHEMS[currentIdx]?.id, subview: 'weeknd' })"
-            class="min-h-[32px] px-2.5 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/35 text-fuchsia-300 transition whitespace-nowrap">
-            🎛️ Rhythm Lab →
+          <button type="button" id="beatLabToggleBtn" onclick="toggleBeatLabDrawer()"
+            class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] transition whitespace-nowrap font-medium">
+            Beat Lab
+          </button>
+          <button type="button" id="teleprompterOpenBtn" onclick="openRhythmTeleprompter()"
+            class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] transition whitespace-nowrap font-medium">
+            Teleprompter
           </button>
         </div>
       </div>
@@ -126,6 +123,30 @@
 
   <!-- MAIN UNIFIED SPOTLIGHT INTERFACE -->
   <main class="embed-compact-main max-w-6xl w-full mx-auto p-3 sm:p-4 space-y-3.5 flex-1">
+
+    <!-- COLLAPSIBLE 16-STEP BEAT LAB SEQUENCER (Merged from Rhythm v4.5) -->
+    <section id="beatLabDrawer"
+      class="hidden neon-panel rounded-2xl p-3.5 sm:p-4 border border-fuchsia-500/40 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-300 mono">🎛️ 16-Step Cadence Beat Lab</span>
+          <span id="beatLabPatternLabel" class="text-[10px] mono px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">Ostrava 130 BPM</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] mono">
+          <label class="flex items-center gap-1.5 text-slate-300">
+            <span>BPM:</span>
+            <input id="beatLabBpmSlider" type="range" min="70" max="150" value="130" oninput="setBeatLabBpm(this.value)"
+              class="w-24 accent-amber-400" />
+            <span id="beatLabBpmVal" class="text-amber-300 font-bold w-8">130</span>
+          </label>
+          <button type="button" onclick="resetBeatLabPreset()"
+            class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">↺ Preset</button>
+          <button type="button" onclick="toggleBeatLabDrawer(false)"
+            class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">✕ Hide</button>
+        </div>
+      </div>
+      <div id="beatLabGrid" class="space-y-1.5 overflow-x-auto no-scrollbar"></div>
+    </section>
 
     <!-- ROW 1: TRACK SELECTOR TABS (6 ANTHEMS) -->
     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="trackTabs"></div>
@@ -148,24 +169,23 @@
       <!-- LEFT 7 COLS: DUAL-MODE 3D ARENA & CODE-SWITCH FLASHCARD -->
       <div class="lg:col-span-7 space-y-2.5 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-xs font-semibold text-slate-400 uppercase tracking-wider min-w-0">
-            <i data-lucide="layers" class="w-4 h-4 text-amber-400 shrink-0"></i>
-            <span class="truncate">3D Arena &amp; Code-Switch Card</span>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#E8EAED] uppercase tracking-wider min-w-0">
+            <i data-lucide="layers" class="w-4 h-4 text-[#8AB4F8] shrink-0"></i>
+            <span class="truncate">Arena &amp; Code-Switch Card</span>
           </div>
           <div class="flex items-center gap-2 ml-auto">
             <div
-              class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[10px] sm:text-[11px] mono">
+              class="inline-flex items-center m3-segmented text-[11px]">
               <button type="button" id="recallModeActiveBtn" onclick="setRecallMode('recall')"
-                class="min-h-[32px] px-2.5 py-1.5 rounded-md bg-amber-500 text-slate-950 font-bold transition whitespace-nowrap">
-                🧠 Recall Cue
+                class="px-2.5 py-1 rounded-full bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold transition whitespace-nowrap">
+                Recall Cue
               </button>
               <button type="button" id="recallModeReadBtn" onclick="setRecallMode('read')"
-                class="min-h-[32px] px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white transition whitespace-nowrap">
-                📖 Read Riff
+                class="px-2.5 py-1 rounded-full text-[#9AA0A6] hover:text-[#E8EAED] transition whitespace-nowrap">
+                Read Riff
               </button>
             </div>
-            <span class="hidden sm:inline text-[11px] text-slate-400 italic whitespace-nowrap">Tap to flip • Swipe
-              ⇄</span>
+            <span class="hidden sm:inline text-[11px] text-[#9AA0A6] whitespace-nowrap">Tap to flip</span>
           </div>
         </div>
 
@@ -200,7 +220,7 @@
 
                 <!-- Dynamic Primary Prompt / Native Riff Slot -->
                 <div id="cardFrontPrimaryBox" class="space-y-2">
-                  <p id="cardLyric"
+                  <p data-card-lyric="placeholder"
                     class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed italic bg-slate-950/65 p-3 sm:p-3.5 rounded-xl border border-slate-800/80">
                     „Ostrava, Ostrava, město mezi městy…“
                   </p>
@@ -220,21 +240,21 @@
 
             <!-- BACK: NATIVE ANSWER + 4 PARALLEL LANGUAGE CODE-SWITCHES -->
             <div id="flashcardBack"
-              class="card-face card-back absolute inset-0 w-full h-full p-4 sm:p-6 flex flex-col justify-between bg-slate-950 rounded-2xl border border-amber-500/30 overflow-hidden">
+              class="card-face card-back absolute inset-0 w-full h-full p-4 sm:p-6 flex flex-col justify-between bg-[#131822] rounded-2xl border border-white/[0.12] overflow-hidden">
               <div class="flex flex-col flex-1 min-h-0 space-y-2.5">
                 <div
-                  class="flex flex-wrap items-center justify-between gap-2 text-xs mono border-b border-slate-800 pb-2 shrink-0">
-                  <span id="backHeaderTitle" class="text-amber-300 font-bold uppercase truncate">Cross-Lingual
+                  class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-white/[0.08] pb-2 shrink-0">
+                  <span id="backHeaderTitle" class="text-[#8AB4F8] font-semibold uppercase tracking-wide truncate">Cross-Lingual
                     Code-Switching</span>
-                  <span class="text-slate-400 whitespace-nowrap">Flip back [↺]</span>
+                  <span class="text-[#9AA0A6] whitespace-nowrap">Flip back</span>
                 </div>
                 <div id="backNativeAnswerBox" class="hidden shrink-0"></div>
                 <div id="translationsBox" class="flex-1 min-h-0 space-y-2 text-xs leading-relaxed overflow-y-auto pr-1">
                 </div>
               </div>
               <div
-                class="text-[10px] sm:text-[11px] text-slate-400 italic pt-2 border-t border-slate-800 shrink-0 truncate">
-                Tap any language row to lock target code-switch • Rhythm &amp; 4-C stage preserved.
+                class="text-[11px] text-[#9AA0A6] pt-2 border-t border-white/[0.08] shrink-0 truncate">
+                Tap any language row to lock target code-switch.
               </div>
             </div>
 
@@ -245,47 +265,46 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="flipCard()"
-              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 hover:text-white transition flex items-center gap-1.5">
+              class="px-4 py-2 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.12] text-xs font-semibold text-[#E8EAED] transition flex items-center gap-1.5">
               <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
               <span>Flip Card</span>
             </button>
             <button type="button" onclick="stepStage(-1)" title="Previous 4-C Stage"
-              class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center transition">
+              class="w-9 h-9 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED] flex items-center justify-center transition">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
             <button type="button" onclick="stepStage(1)" title="Next 4-C Stage"
-              class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center justify-center transition">
+              class="w-9 h-9 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED] flex items-center justify-center transition">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
           </div>
-          <div id="spotlightHandoffBtns" class="flex items-center gap-1.5 text-[11px] mono"></div>
+          <div id="spotlightHandoffBtns" data-embed-hide="true" class="flex items-center gap-1.5 text-xs"></div>
         </div>
       </div>
 
       <!-- RIGHT 5 COLS: TARGET LOCK + 3-STEP SWITCH CHAIN + PER-CARD FSRS -->
       <div class="lg:col-span-5 space-y-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-400 uppercase tracking-wider">
-            <i data-lucide="zap" class="w-4 h-4 shrink-0"></i>
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-[#E8EAED] uppercase tracking-wider">
+            <i data-lucide="zap" class="w-4 h-4 text-[#8AB4F8] shrink-0"></i>
             <span>Live Switch Chain &amp; FSRS</span>
           </div>
           <span id="pivotDropBadge"
-            class="text-[10px] mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300 truncate max-w-[55%]">Native
-            → :Bridge → Target</span>
+            class="text-[11px] mono px-2.5 py-0.5 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC] truncate max-w-[55%]">CZ → ES</span>
         </div>
 
         <div id="pivotChainCard"
-          class="neon-panel-subtle rounded-2xl p-3.5 sm:p-4 space-y-3 border border-amber-500/25">
+          class="m3-card p-4 space-y-3">
           <!-- Target Language Focus Lock -->
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-[10px] mono text-slate-400 uppercase">
-              <span>Code-Switch Target Lock</span>
-              <span id="pivotStageBadge" class="text-rose-300 font-bold truncate">COUNTERACT</span>
+            <div class="flex items-center justify-between text-[11px] text-[#9AA0A6]">
+              <span class="font-medium">Code-Switch Target</span>
+              <span id="pivotStageBadge" class="text-[#8AB4F8] font-semibold truncate">COUNTERACT</span>
             </div>
-            <div id="switchTargetPills" class="grid grid-cols-4 gap-1 sm:gap-1.5"></div>
+            <div id="switchTargetPills" class="grid grid-cols-4 gap-1.5"></div>
           </div>
 
-          <!-- 3-Step Chain: 1 Native Riff -> 2 :Bridge -> 3 Target Riff -->
+          <!-- 3-Step Chain: 1 Native Riff -> 2 Bridge -> 3 Target Riff -->
           <div id="switchChainStepsBox" class="space-y-2">
             <!-- Populated dynamically by renderPivotAndFSRS() -->
           </div>
@@ -293,56 +312,56 @@
           <!-- Chain Audio + Metronome Chime -->
           <div class="flex items-center gap-2">
             <button type="button" id="switchChainBtn" onclick="toggleSwitchChain()"
-              class="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500/25 to-emerald-500/20 hover:from-amber-500/35 hover:to-emerald-500/30 border border-amber-500/40 text-amber-200 text-xs font-semibold mono transition flex items-center justify-center gap-2">
+              class="flex-1 min-h-[42px] py-2 px-4 rounded-full bg-[#1A73E8] hover:brightness-110 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
               <i data-lucide="volume-2" class="w-4 h-4 shrink-0"></i>
-              <span id="switchChainBtnLabel">▶ Play Full Switch Chain</span>
+              <span id="switchChainBtnLabel">Play Full Switch Chain</span>
             </button>
             <button type="button" onclick="speakCadenceGuide()" title="Tone.js Pitch-Drop Chime"
-              class="min-h-[44px] px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-amber-300 text-xs font-semibold mono transition whitespace-nowrap">
-              🔔 Chime
+              class="min-h-[42px] px-3.5 rounded-full bg-[#131822] hover:bg-[#202838] border border-white/[0.12] text-[#E8EAED] text-xs font-medium transition whitespace-nowrap">
+              Chime
             </button>
           </div>
 
           <!-- PER-CARD FSRS 1-5 GRADING BAR + AUTO-NEXT -->
-          <div class="pt-2.5 border-t border-slate-800/90 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-[11px] mono">
+          <div class="pt-3 border-t border-white/[0.08] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] mono">
               <span id="fsrsTelemetryPill"
-                class="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 truncate">
-                R(t)=94% • S=6.5d • E_CZ_3
+                class="px-2.5 py-0.5 rounded-full bg-[#81C995]/14 border border-[#81C995]/30 text-[#CEEAD6] truncate">
+                R(t)=94% • S=6.5d
               </span>
               <button type="button" id="autoNextToggleBtn" onclick="toggleAutoNextGrade()"
-                class="px-2 py-0.5 rounded border text-[10px] font-semibold transition whitespace-nowrap bg-emerald-500/15 border-emerald-500/35 text-emerald-300">
-                ⏭ Auto-Next: ON
+                class="px-2.5 py-0.5 rounded-full border text-[11px] font-medium transition whitespace-nowrap bg-[#8AB4F8]/14 border-[#8AB4F8]/30 text-[#D2E3FC]">
+                Auto-Next: ON
               </button>
             </div>
-            <div class="grid grid-cols-5 gap-1 sm:gap-1.5">
+            <div class="grid grid-cols-5 gap-1.5">
               <button type="button" onclick="gradeAnthemPivot(1)"
-                class="min-h-[44px] py-1.5 px-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/30 text-rose-300 font-bold mono transition flex flex-col items-center justify-center leading-tight">
-                <span class="text-xs">1</span>
-                <span class="text-[9px] sm:text-[10px] opacity-85">Freeze</span>
+                class="min-h-[44px] py-1.5 px-1 rounded-xl bg-[#131822] hover:bg-[#F28B82]/16 border border-white/[0.08] hover:border-[#F28B82]/40 text-[#FAD2CF] font-semibold transition flex flex-col items-center justify-center leading-tight">
+                <span class="text-xs mono">1</span>
+                <span class="text-[10px] opacity-80">Freeze</span>
               </button>
               <button type="button" onclick="gradeAnthemPivot(2)"
-                class="min-h-[44px] py-1.5 px-1 rounded-lg bg-orange-950/60 hover:bg-orange-900/80 border border-orange-500/30 text-orange-300 font-bold mono transition flex flex-col items-center justify-center leading-tight">
-                <span class="text-xs">2</span>
-                <span class="text-[9px] sm:text-[10px] opacity-85">Stiff</span>
+                class="min-h-[44px] py-1.5 px-1 rounded-xl bg-[#131822] hover:bg-[#FDD663]/14 border border-white/[0.08] hover:border-[#FDD663]/35 text-[#FEF0C3] font-semibold transition flex flex-col items-center justify-center leading-tight">
+                <span class="text-xs mono">2</span>
+                <span class="text-[10px] opacity-80">Stiff</span>
               </button>
               <button type="button" onclick="gradeAnthemPivot(3)"
-                class="min-h-[44px] py-1.5 px-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/80 border border-amber-500/30 text-amber-300 font-bold mono transition flex flex-col items-center justify-center leading-tight">
-                <span class="text-xs">3</span>
-                <span class="text-[9px] sm:text-[10px] opacity-85">Pass</span>
+                class="min-h-[44px] py-1.5 px-1 rounded-xl bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] font-semibold transition flex flex-col items-center justify-center leading-tight">
+                <span class="text-xs mono">3</span>
+                <span class="text-[10px] opacity-80">Pass</span>
               </button>
               <button type="button" onclick="gradeAnthemPivot(4)"
-                class="min-h-[44px] py-1.5 px-1 rounded-lg bg-teal-950/60 hover:bg-teal-900/80 border border-teal-500/30 text-teal-300 font-bold mono transition flex flex-col items-center justify-center leading-tight">
-                <span class="text-xs">4</span>
-                <span class="text-[9px] sm:text-[10px] opacity-85">Smooth</span>
+                class="min-h-[44px] py-1.5 px-1 rounded-xl bg-[#131822] hover:bg-[#8AB4F8]/16 border border-white/[0.08] hover:border-[#8AB4F8]/40 text-[#D2E3FC] font-semibold transition flex flex-col items-center justify-center leading-tight">
+                <span class="text-xs mono">4</span>
+                <span class="text-[10px] opacity-80">Smooth</span>
               </button>
               <button type="button" onclick="gradeAnthemPivot(5)"
-                class="min-h-[44px] py-1.5 px-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/90 border border-emerald-500/40 text-emerald-300 font-bold mono transition flex flex-col items-center justify-center leading-tight">
-                <span class="text-xs">5</span>
-                <span class="text-[9px] sm:text-[10px] opacity-85">Groove</span>
+                class="min-h-[44px] py-1.5 px-1 rounded-xl bg-[#131822] hover:bg-[#81C995]/18 border border-white/[0.08] hover:border-[#81C995]/45 text-[#CEEAD6] font-semibold transition flex flex-col items-center justify-center leading-tight">
+                <span class="text-xs mono">5</span>
+                <span class="text-[10px] opacity-80">Groove</span>
               </button>
             </div>
-            <div id="fsrsFeedbackMsg" class="text-[11px] mono text-slate-400 text-center min-h-[16px]"></div>
+            <div id="fsrsFeedbackMsg" class="text-[11px] mono text-[#9AA0A6] text-center min-h-[16px]"></div>
           </div>
         </div>
       </div>
@@ -372,12 +391,14 @@
         <!-- Left 5 Cols: Live Arena Lyric Remix + Clickable Stanzas -->
         <div id="mobileLyricsCol" class="hidden lg:block lg:col-span-5 space-y-2.5 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 mono min-w-0">
+            <div
+              class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 mono min-w-0">
               <i data-lucide="music" class="w-4 h-4 shrink-0"></i>
               <span id="lyricsHeaderTitle" class="truncate">🎛️ Arena Remix Lyrics</span>
             </div>
             <div class="flex items-center gap-1.5 ml-auto">
-              <div class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[10px] mono">
+              <div
+                class="inline-flex items-center rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[10px] mono">
                 <button type="button" id="lyricsModeRemixBtn" onclick="setLyricsRemixMode('remix')"
                   class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-bold transition whitespace-nowrap">
                   🎛️ Remix
@@ -388,7 +409,8 @@
                 </button>
               </div>
               <span id="stanzaStatsBadge"
-                class="text-[10px] mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300 whitespace-nowrap">4 stanzas</span>
+                class="text-[10px] mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300 whitespace-nowrap">4
+                stanzas</span>
             </div>
           </div>
           <div id="lyricTokenPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -405,6 +427,64 @@
         </div>
       </div>
     </section>
+
+    <!-- FULLSCREEN RHYTHM TELEPROMPTER MODAL (Merged from Rhythm v4.5) -->
+    <div id="rhythmTeleprompterModal"
+      class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-8 overflow-y-auto"
+      onclick="if(event.target===this) closeRhythmTeleprompter()">
+      <div class="max-w-3xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="tpSongFlag" class="text-2xl">🇨🇿</span>
+          <div>
+            <div id="tpSongTitle" class="text-sm sm:text-base font-bold text-white">Ostrava — Jaromír Nohavica</div>
+            <div id="tpArenaStage" class="text-[11px] mono text-amber-300">TERRACE • COUNTERACT • 130 BPM</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleAudio()" id="tpAudioBtn"
+            class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+            ▶ Beat
+          </button>
+          <button type="button" onclick="closeRhythmTeleprompter()" id="tpCloseBtn"
+            class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-xs font-semibold text-rose-200 transition">
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-3xl w-full mx-auto my-auto py-6 space-y-5">
+        <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 text-sm sm:text-base text-amber-200 italic" id="tpLyricHook"></div>
+        <div class="p-6 sm:p-8 rounded-3xl bg-slate-900 border border-cyan-500/35 shadow-2xl space-y-3">
+          <div id="tpDeliveryCue" class="text-xs mono text-cyan-300"></div>
+          <div id="tpRiffText" class="text-xl sm:text-3xl font-semibold text-white leading-relaxed"></div>
+          <div id="tpEnglishGloss" class="text-sm text-slate-400 italic pt-2 border-t border-slate-800"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepStage(-1); renderRhythmTeleprompter();"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+              ← Prev Stage
+            </button>
+            <button type="button" onclick="stepStage(1); renderRhythmTeleprompter();"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+              Next Stage →
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button type="button" onclick="gradeAnthemPivot(1); renderRhythmTeleprompter();"
+              class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-600/40 text-rose-200 font-semibold">1 • Rusty</button>
+            <button type="button" onclick="gradeAnthemPivot(3); renderRhythmTeleprompter();"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold">3 • Solid</button>
+            <button type="button" onclick="gradeAnthemPivot(5); renderRhythmTeleprompter();"
+              class="px-3 py-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-600/40 text-emerald-200 font-semibold">5 • Nailed</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-3xl w-full mx-auto text-center text-[11px] mono text-slate-500 border-t border-slate-800/70 pt-3">
+        Shadow the cadence on the beat • Esc closes teleprompter
+      </div>
+    </div>
 
   </main>
 
@@ -561,6 +641,7 @@
     let isAudioPlaying = false;
     let synths = null;
     let autoNextTimerId = null;
+    window.getAnthemState = () => ({ currentIdx, activeArenaId, activeStage, isFlipped });
 
     const STAGE_ORDER = ['COMPLIMENT', 'CHAMELEON', 'COUNTERACT', 'CURIOSITY'];
     const STAGE_SHORT_LABEL = {
@@ -694,6 +775,9 @@
     };
 
     function readLocalFsrsMap() {
+      if (window.PolyglotFSRS) {
+        return window.PolyglotFSRS.readAll().byCardUid || {};
+      }
       try {
         const raw = localStorage.getItem(FSRS_LOCAL_KEY);
         return raw ? (JSON.parse(raw) || {}) : {};
@@ -704,6 +788,19 @@
 
     function writeLocalFsrsEntry(cardUid, entry) {
       if (!cardUid) return;
+      if (window.PolyglotFSRS) {
+        window.PolyglotFSRS.recordGrade({
+          edgeId: entry.edgeId,
+          cardUid,
+          score: entry.lastGrade || 3,
+          weight: entry.weight,
+          stability: entry.stability,
+          retrievability: entry.retrievability,
+          drills: entry.drills,
+          daysAgo: 0
+        });
+        return;
+      }
       try {
         const map = readLocalFsrsMap();
         map[cardUid] = entry;
@@ -713,12 +810,13 @@
 
     function getCardFsrsRecord(cardUid) {
       const a = ANTHEMS[currentIdx];
+      const unified = window.PolyglotFSRS ? window.PolyglotFSRS.getRecord({ cardUid }) : null;
       const local = readLocalFsrsMap();
       const liveEdge = (studioState.edges || []).find(e => e.target === cardUid || e.source === cardUid);
       const fallback = ANTHEM_EDGE_MAP[a?.id] || { edgeId: 'E_CZ_3', stability: 5.5, retrievability: 92, drills: 2 };
-      const saved = cardUid ? local[cardUid] : null;
+      const saved = unified || (cardUid ? local[cardUid] : null);
       return {
-        edgeId: liveEdge?.id || saved?.edgeId || (fallback.cardUid === cardUid ? fallback.edgeId : fallback.edgeId),
+        edgeId: liveEdge?.id || saved?.edgeId || fallback.edgeId,
         stability: Number(saved?.stability || liveEdge?.stability || fallback.stability || 5.5),
         retrievability: Number(saved?.retrievability || liveEdge?.retrievability || fallback.retrievability || 92),
         drills: Number(saved?.drills || liveEdge?.drills || fallback.drills || 2),
@@ -766,9 +864,13 @@
         .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
       let regex;
       try {
-        regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+        regex = new RegExp(`(?<![\\p{L}\\p{N}_])(${escapedTerms.join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
       } catch (_) {
-        return escHtml(text).replace(/\n/g, '<br>');
+        try {
+          regex = new RegExp(`(^|\\W)(${escapedTerms.join('|')})(?=$|\\W)`, 'gi');
+        } catch (__) {
+          return escHtml(text).replace(/\n/g, '<br>');
+        }
       }
 
       const activeLower = activeTerm ? String(activeTerm).toLowerCase() : '';
@@ -803,12 +905,12 @@
 
     function getStageBadgeClass(stage, active = true) {
       const s = String(stage || '').toUpperCase();
-      if (!active) return 'bg-slate-950 hover:bg-slate-900 text-slate-300 border-slate-800';
-      if (s.includes('COMPLIMENT')) return 'bg-amber-500/25 text-amber-200 border-amber-400/70';
-      if (s.includes('CHAMELEON')) return 'bg-fuchsia-500/25 text-fuchsia-200 border-fuchsia-400/70';
-      if (s.includes('COUNTERACT')) return 'bg-rose-500/25 text-rose-200 border-rose-400/70';
-      if (s.includes('CURIOSITY')) return 'bg-cyan-500/25 text-cyan-200 border-cyan-400/70';
-      return 'bg-slate-800 text-slate-200 border-slate-600';
+      if (!active) return 'bg-[#181E2B] hover:bg-[#202838] text-[#9AA0A6] border-white/[0.08]';
+      if (s.includes('COMPLIMENT')) return 'bg-[#81C995]/16 text-[#CEEAD6] border-[#81C995]/40';
+      if (s.includes('CHAMELEON')) return 'bg-[#8AB4F8]/18 text-[#D2E3FC] border-[#8AB4F8]/45';
+      if (s.includes('COUNTERACT')) return 'bg-[#FDD663]/16 text-[#FEF0C3] border-[#FDD663]/40';
+      if (s.includes('CURIOSITY')) return 'bg-[#8AB4F8]/16 text-[#D2E3FC] border-[#8AB4F8]/40';
+      return 'bg-[#202838] text-[#E8EAED] border-white/[0.14]';
     }
 
     function getSongRegisterId(songObj) {
@@ -996,23 +1098,25 @@
 
     function findMatchingBridge(sourceLang, targetLang) {
       const bridges = studioState.bridges || [];
-      if (!bridges.length) return null;
       const src = String(sourceLang || '').toUpperCase();
       const tgt = String(targetLang || '').toUpperCase();
-      if (tgt) {
+      if (bridges.length && tgt) {
         const direct = bridges.find(b => b.from_register === src && b.to_register === tgt);
         if (direct) return direct;
         const reverse = bridges.find(b => b.from_register === tgt && b.to_register === src);
         if (reverse) return reverse;
-        const incoming = bridges.find(b => b.to_register === tgt && b.bridge_type === 'CODE_SWITCH');
-        if (incoming) return incoming;
       }
-      return (
-        bridges.find(b => b.from_register === src && b.bridge_type === 'CODE_SWITCH') ||
-        bridges.find(b => b.to_register === src && b.bridge_type === 'CODE_SWITCH') ||
-        bridges.find(b => b.to_register === src || b.from_register === src) ||
-        bridges[0]
-      );
+      if (!tgt || src === tgt) {
+        return bridges.find(b => b.from_register === src && b.bridge_type === 'CODE_SWITCH') || bridges[0] || null;
+      }
+      return {
+        uid: `SYN_${src}_${tgt}`,
+        from_register: src,
+        to_register: tgt,
+        bridge_type: 'CODE_SWITCH',
+        text: `Direct cadence pivot (${src} → ${tgt}) — hold rhythm and drop into target idiom.`,
+        vocal_cue: 'Pause 0.5s at clause boundary, match target prosody.'
+      };
     }
 
     function speakLangText(text, regId) {
@@ -1226,7 +1330,7 @@
       if (window.PolyglotMobile) window.PolyglotMobile.haptic(8);
       cancelAutoNext();
       stopSwitchChain(false);
-      activeArenaId = arenaId || 'terrace';
+      activeArenaId = (window.PolyglotSyncBus && window.PolyglotSyncBus.normalizeArenaId(arenaId)) || arenaId || 'terrace';
       spinOffOffset = 0;
       remixInTargetLang = false;
       showCustomSpinOffComposer = false;
@@ -1533,18 +1637,18 @@
           const isAct = ar.id === ctx.activeCard.arena;
           return `
             <button type="button" data-arena-id="${escHtml(ar.id)}" onclick="selectLyricArena('${escHtml(ar.id)}')"
-              class="px-2.5 py-1 rounded-lg text-[11px] mono whitespace-nowrap transition shrink-0 flex items-center gap-1.5 ${isAct
-              ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-              : 'bg-slate-950 hover:bg-slate-900 text-slate-300 border border-slate-800'
+              class="px-3 py-1 rounded-full text-xs whitespace-nowrap transition shrink-0 flex items-center gap-1.5 border ${isAct
+              ? 'bg-[#8AB4F8]/18 text-[#D2E3FC] border-[#8AB4F8]/45 font-semibold'
+              : 'bg-[#181E2B] hover:bg-[#202838] text-[#9AA0A6] hover:text-[#E8EAED] border-white/[0.08]'
             }">
-              <span>${escHtml(ar.icon || '🎙️')}</span>
               <span>${escHtml(ar.short_label || ar.label || ar.id)}</span>
-              ${ar.linkCount > 0 ? `<span class="text-[9px] px-1 rounded ${isAct ? 'bg-slate-950/20 text-slate-950' : 'bg-amber-500/15 text-amber-300'}">✨${ar.linkCount}</span>` : ''}
+              ${ar.linkCount > 0 ? `<span class="text-[10px] mono px-1.5 rounded-full ${isAct ? 'bg-[#8AB4F8]/20 text-[#D2E3FC]' : 'bg-[#202838] text-[#9AA0A6]'}">${ar.linkCount}</span>` : ''}
             </button>
           `;
         }).join('');
       }
       if (stepperBar) {
+        const mobileShort = { COMPLIMENT: 'Comp', CHAMELEON: 'Cham', COUNTERACT: 'Count', CURIOSITY: 'Cur' };
         stepperBar.innerHTML = STAGE_ORDER.map((stage, idx) => {
           const isAct = stage === ctx.activeCard.stage;
           const isMotifBoosted = Boolean(ctx.motifHitsInArena[stage]);
@@ -1552,13 +1656,14 @@
             c.lang === ctx.nativeReg && !c.lens_id && (c.arena || 'terrace') === ctx.activeCard.arena && c.stage === stage
           );
           const rec = stageCard ? getCardFsrsRecord(stageCard.uid) : null;
-          const dotColor = !rec ? 'bg-slate-600' : rec.retrievability >= 85 ? 'bg-emerald-400' : rec.retrievability >= 70 ? 'bg-amber-400' : 'bg-rose-400';
+          const dotColor = !rec ? 'bg-[#9AA0A6]' : rec.retrievability >= 85 ? 'bg-[#81C995]' : rec.retrievability >= 70 ? 'bg-[#FDD663]' : 'bg-[#F28B82]';
           return `
             <button type="button" data-stage="${stage}" onclick="selectStage('${stage}')"
-              class="min-h-[42px] px-1.5 sm:px-2.5 py-1.5 rounded-xl border text-[10px] sm:text-[11px] mono transition flex items-center justify-center gap-1 min-w-0 ${getStageBadgeClass(stage, isAct)} ${isAct ? 'font-bold shadow-sm' : ''}">
+              class="min-h-[40px] px-1 sm:px-3 py-1.5 rounded-xl border text-[11px] transition flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${getStageBadgeClass(stage, isAct)} ${isAct ? 'font-semibold' : 'font-medium'}">
               <span class="w-1.5 h-1.5 rounded-full ${dotColor} shrink-0"></span>
-              <span class="truncate">${idx + 1}. ${STAGE_SHORT_LABEL[stage]}</span>
-              ${isMotifBoosted ? '<span class="text-[10px] shrink-0" title="Lyric-Boosted Stage">✨</span>' : ''}
+              <span class="hidden sm:inline truncate">${idx + 1}. ${STAGE_SHORT_LABEL[stage]}</span>
+              <span class="sm:hidden truncate">${idx + 1}·${mobileShort[stage] || STAGE_SHORT_LABEL[stage]}</span>
+              ${isMotifBoosted ? '<span class="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-[#FDD663] shrink-0" title="Lyric-Boosted Stage"></span>' : ''}
             </button>
           `;
         }).join('');
@@ -1568,19 +1673,19 @@
     function renderSpotlightCard(ctx) {
       const a = ctx.song;
       const card = ctx.activeCard;
-      const regMeta = LANGUAGE_REG_META[card.lang] || { flag: a.flag, langName: a.city, city: a.city };
+      const regMeta = LANGUAGE_REG_META[card.lang] || { shortCode: a.id === 'WEEKND' ? 'EN' : a.id, langName: a.city, city: a.city };
       const recallBtn = document.getElementById('recallModeActiveBtn');
       const readBtn = document.getElementById('recallModeReadBtn');
       if (recallBtn && readBtn) {
         recallBtn.className = recallMode === 'recall'
-          ? 'px-2 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition whitespace-nowrap'
-          : 'px-2 py-1 rounded-md text-slate-300 hover:text-white transition whitespace-nowrap';
+          ? 'px-2.5 py-1 rounded-full bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold transition whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-full text-[#9AA0A6] hover:text-[#E8EAED] transition whitespace-nowrap';
         readBtn.className = recallMode === 'read'
-          ? 'px-2 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition whitespace-nowrap'
-          : 'px-2 py-1 rounded-md text-slate-300 hover:text-white transition whitespace-nowrap';
+          ? 'px-2.5 py-1 rounded-full bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold transition whitespace-nowrap'
+          : 'px-2.5 py-1 rounded-full text-[#9AA0A6] hover:text-[#E8EAED] transition whitespace-nowrap';
       }
 
-      document.getElementById('cardBadge').textContent = `${regMeta.flag} ${regMeta.city.toUpperCase()} · ${ctx.activeArenaMeta.icon || '🎙️'} ${(ctx.activeArenaMeta.short_label || card.arena).toUpperCase()}`;
+      document.getElementById('cardBadge').textContent = `${regMeta.shortCode || ''} · ${regMeta.city.toUpperCase()} · ${(ctx.activeArenaMeta.short_label || card.arena).toUpperCase()}`;
       const stageTag = document.getElementById('cardStageTag');
       if (stageTag) {
         stageTag.textContent = card.stage;
@@ -1612,38 +1717,38 @@
       if (frontBox) {
         if (recallMode === 'recall') {
           frontBox.innerHTML = `
-            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 space-y-1">
-              <div class="text-[10px] mono uppercase text-amber-400/90 flex items-center justify-between gap-2">
+            <div class="bg-[#131822] p-3.5 rounded-xl border border-white/[0.08] space-y-1.5">
+              <div class="text-[11px] text-[#FDD663] flex items-center justify-between gap-2 font-medium">
                 <span>Stanza ${ctx.hookStanzaIdx + 1} Hook</span>
-                <span class="text-slate-400">Active Recall</span>
+                <span class="text-[#9AA0A6] text-[10px]">Active Recall</span>
               </div>
-              <p id="cardLyric" class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed italic">${hookHtml}</p>
+              <p id="cardLyric" class="text-sm sm:text-base font-medium text-[#E8EAED] leading-relaxed italic">${hookHtml}</p>
             </div>
-            <div class="p-3 sm:p-3.5 rounded-xl bg-gradient-to-br from-amber-500/12 via-slate-950/90 to-fuchsia-500/10 border border-amber-500/35 space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] mono font-bold text-amber-300 uppercase">
-                <span>🎯 Your Move — ${escHtml(card.stage)} in ${escHtml(ctx.activeArenaMeta.short_label || card.arena)}</span>
-                <span class="text-emerald-300">Speak &amp; Switch → Flip</span>
+            <div class="p-3.5 rounded-xl bg-[#131822] border border-[#8AB4F8]/30 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-semibold text-[#8AB4F8]">
+                <span>Your Move — ${escHtml(card.stage)} in ${escHtml(ctx.activeArenaMeta.short_label || card.arena)}</span>
+                <span class="text-[#81C995] font-medium">Speak &amp; Flip</span>
               </div>
-              <p class="text-xs sm:text-sm text-white font-medium leading-relaxed">
+              <p class="text-xs sm:text-sm text-[#E8EAED] font-medium leading-relaxed">
                 ${escHtml(card.english || 'Drop stiffness and deliver this Arena pivot peer-to-peer.')}
               </p>
             </div>
           `;
         } else {
           frontBox.innerHTML = `
-            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950/80 border border-amber-500/35 space-y-2">
-              <div class="flex items-center justify-between gap-2 text-[10px] mono text-amber-300 uppercase font-bold">
-                <span>🎙️ Native Arena Riff (${escHtml(regMeta.langName)})</span>
+            <div class="p-4 rounded-xl bg-[#131822] border border-[#8AB4F8]/30 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-[#8AB4F8] font-semibold">
+                <span>Native Arena Riff (${escHtml(regMeta.langName)})</span>
                 <button type="button" onclick="event.stopPropagation(); speakTtsByIdx(${frontTtsIdx})"
-                  class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 transition">
-                  🔊 Listen
+                  class="px-2.5 py-0.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.12] text-[#D2E3FC] transition text-[11px]">
+                  Listen
                 </button>
               </div>
-              <p id="cardLyric" class="text-base sm:text-lg font-medium text-white leading-relaxed">${riffHtml}</p>
-              ${card.english ? `<div class="text-[11px] text-slate-400 italic">${escHtml(card.english)}</div>` : ''}
+              <p data-card-lyric="read" class="text-base sm:text-lg font-medium text-[#E8EAED] leading-relaxed">${riffHtml}</p>
+              ${card.english ? `<div class="text-xs text-[#9AA0A6] italic">${escHtml(card.english)}</div>` : ''}
             </div>
-            <div class="px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[11px] text-slate-300 italic line-clamp-2">
-              <span class="mono not-italic text-[10px] text-amber-400 mr-1">Lyric Hook:</span>${hookHtml}
+            <div class="px-3.5 py-2.5 rounded-xl bg-[#131822] border border-white/[0.08] text-[11px] text-[#9AA0A6] italic line-clamp-2">
+              <span class="not-italic text-[#FDD663] font-medium mr-1">Lyric Hook:</span>${hookHtml}
             </div>
           `;
         }
@@ -1652,7 +1757,7 @@
       // Back face: optional Native Answer + 4 parallel language rows
       const backHeader = document.getElementById('backHeaderTitle');
       if (backHeader) {
-        backHeader.textContent = `${ctx.activeArenaMeta.icon || '🎙️'} ${(ctx.activeArenaMeta.short_label || card.arena).toUpperCase()} • ${card.stage}`;
+        backHeader.textContent = `${(ctx.activeArenaMeta.short_label || card.arena).toUpperCase()} • ${card.stage}`;
       }
       const backAnswerBox = document.getElementById('backNativeAnswerBox');
       if (backAnswerBox) {
@@ -1660,15 +1765,15 @@
           const backTtsIdx = registerTtsPayload(cardPlain, card.lang);
           backAnswerBox.classList.remove('hidden');
           backAnswerBox.innerHTML = `
-            <div class="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/40 space-y-1">
-              <div class="flex items-center justify-between gap-2 text-[10px] mono text-amber-300 font-bold uppercase">
-                <span>✓ Native Riff (${escHtml(regMeta.flag)} ${escHtml(regMeta.langName)})</span>
+            <div class="p-3 rounded-xl bg-[#181E2B] border border-[#FDD663]/35 space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-[#FDD663] font-semibold">
+                <span>Native Riff (${escHtml(regMeta.langName)})</span>
                 <button type="button" onclick="event.stopPropagation(); speakTtsByIdx(${backTtsIdx})"
-                  class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200">
-                  🔊
+                  class="px-2 py-0.5 rounded-full bg-[#131822] hover:bg-[#202838] border border-white/[0.1] text-[#E8EAED] text-[10px]">
+                  Speak
                 </button>
               </div>
-              <div class="text-xs sm:text-sm text-white font-medium leading-relaxed">${riffHtml}</div>
+              <div class="text-xs sm:text-sm text-[#E8EAED] font-medium leading-relaxed">${riffHtml}</div>
             </div>
           `;
         } else {
@@ -1680,23 +1785,27 @@
       const tb = document.getElementById('translationsBox');
       if (tb) {
         tb.innerHTML = ctx.parallelCards.map(pc => {
-          const pMeta = LANGUAGE_REG_META[pc.lang] || { flag: '🌐', langName: pc.lang, city: '' };
+          const pMeta = LANGUAGE_REG_META[pc.lang] || { shortCode: pc.lang.slice(0, 2), langName: pc.lang, city: '' };
           const pPlain = stripHtmlToText(pc.text);
           const pTtsIdx = registerTtsPayload(pPlain, pc.lang);
           const isLocked = pc.lang === activeSwitchTargetReg;
           return `
             <div role="button" tabindex="0" onclick="event.stopPropagation(); selectSwitchTarget('${escHtml(pc.lang)}')"
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();selectSwitchTarget('${escHtml(pc.lang)}');}"
-              class="p-2 rounded-lg bg-slate-900/90 hover:bg-slate-900 border ${isLocked ? 'border-amber-400/75 ring-1 ring-amber-400/30' : 'border-slate-800/90'} transition cursor-pointer">
-              <div class="flex items-center justify-between gap-2 mb-0.5">
-                <span class="text-[10px] mono font-bold text-amber-300">${escHtml(pMeta.flag)} ${escHtml(pMeta.langName)} • ${escHtml(pMeta.city)} ${isLocked ? '· LOCKED' : ''}</span>
+              class="p-2.5 rounded-xl bg-[#181E2B] hover:bg-[#202838] border ${isLocked ? 'border-[#8AB4F8]/55 ring-1 ring-[#8AB4F8]/30' : 'border-white/[0.08]'} transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-semibold text-[#D2E3FC] flex items-center gap-1.5">
+                  <span class="m3-badge-code">${escHtml(pMeta.shortCode || pc.lang.slice(0, 2))}</span>
+                  <span>${escHtml(pMeta.langName)} · ${escHtml(pMeta.city)}</span>
+                  ${isLocked ? '<span class="text-[#8AB4F8] text-[10px]">· Locked</span>' : ''}
+                </span>
                 <button type="button" onclick="event.stopPropagation(); speakTtsByIdx(${pTtsIdx})"
                   aria-label="Speak ${escHtml(pMeta.langName)}"
-                  class="px-1.5 py-0.5 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[10px] mono text-slate-300">
-                  🔊
+                  class="px-2 py-0.5 rounded-full bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-[10px] text-[#9AA0A6] hover:text-white">
+                  Speak
                 </button>
               </div>
-              <div class="text-slate-200 leading-snug">${escHtml(pPlain)}</div>
+              <div class="text-[#E8EAED] leading-snug">${escHtml(pPlain)}</div>
             </div>
           `;
         }).join('');
@@ -1709,9 +1818,9 @@
             class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 transition whitespace-nowrap">
             ★ Atelier →
           </button>
-          <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v1_zero_corporate.html', { registerId: '${escHtml(card.lang)}', arena: '${escHtml(card.arena || 'terrace')}' })"
+          <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: '${escHtml(card.lang)}', arena: '${escHtml(card.arena || 'terrace')}', subview: 'lounge' })"
             class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 transition whitespace-nowrap">
-            🎙️ Lounge →
+            🍷 Lounge →
           </button>
         `;
       }
@@ -1731,22 +1840,22 @@
       }
       const dropBadge = document.getElementById('pivotDropBadge');
       if (dropBadge) {
-        dropBadge.textContent = `${srcMeta.flag} ${srcMeta.shortCode} → ${tgtMeta.flag} ${tgtMeta.shortCode} • ${ctx.song.bpm} BPM`;
+        dropBadge.textContent = `${srcMeta.shortCode} → ${tgtMeta.shortCode} • ${ctx.song.bpm} BPM`;
       }
 
       const targetPillsEl = document.getElementById('switchTargetPills');
       if (targetPillsEl) {
         targetPillsEl.innerHTML = ctx.targetOrder.map(reg => {
-          const m = LANGUAGE_REG_META[reg] || { flag: '🌐', shortCode: reg };
+          const m = LANGUAGE_REG_META[reg] || { shortCode: reg, langName: reg };
           const isSel = reg === (tgtCard?.lang || activeSwitchTargetReg);
           return `
             <button type="button" data-target-reg="${escHtml(reg)}" onclick="selectSwitchTarget('${escHtml(reg)}')"
-              class="min-h-[34px] px-1.5 py-1 rounded-lg text-[11px] mono transition flex items-center justify-center gap-1 ${isSel
-              ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-              : 'bg-slate-950 hover:bg-slate-900 text-slate-300 border border-slate-800'
+              class="min-h-[36px] px-2 py-1 rounded-full text-xs transition flex items-center justify-center gap-1 border ${isSel
+              ? 'bg-[#8AB4F8]/20 border-[#8AB4F8]/50 text-[#D2E3FC] font-semibold'
+              : 'bg-[#131822] hover:bg-[#202838] text-[#9AA0A6] hover:text-[#E8EAED] border-white/[0.08]'
             }">
-              <span>${escHtml(m.flag)}</span>
-              <span>${escHtml(m.shortCode)}</span>
+              <span class="mono font-semibold">${escHtml(m.shortCode)}</span>
+              <span class="hidden sm:inline text-[11px] opacity-80">${escHtml(m.langName || '')}</span>
             </button>
           `;
         }).join('');
@@ -1767,41 +1876,41 @@
 
         stepsBox.innerHTML = `
           <!-- Step 1: Native Arena Riff -->
-          <div id="chainStepCard_1" class="p-2.5 sm:p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-1 transition">
-            <div class="flex items-center justify-between gap-2 text-[10px] mono">
-              <span class="font-bold text-amber-300 uppercase">1. Native Riff (${escHtml(srcMeta.flag)} ${escHtml(srcMeta.langName)})</span>
+          <div id="chainStepCard_1" class="p-3 rounded-xl bg-[#131822] border border-white/[0.08] space-y-1.5 transition">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-[#FDD663]">1. Native Riff · ${escHtml(srcMeta.langName)}</span>
               <div class="flex items-center gap-1">
-                ${hideNative ? `<button type="button" onclick="revealNativeStep()" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200">👁️ Peek</button>` : ''}
-                <button type="button" onclick="speakTtsByIdx(${nativeTtsIdx})" class="px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">🔊</button>
+                ${hideNative ? `<button type="button" onclick="revealNativeStep()" class="px-2 py-0.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.12] text-[#D2E3FC] text-[10px]">Peek</button>` : ''}
+                <button type="button" onclick="speakTtsByIdx(${nativeTtsIdx})" class="px-2 py-0.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-white text-[10px]">Speak</button>
               </div>
             </div>
-            <div class="text-xs sm:text-[13px] text-slate-100 leading-relaxed transition ${hideNative ? 'blur-[4px] select-none opacity-65' : ''}">
+            <div class="text-xs sm:text-[13px] text-[#E8EAED] leading-relaxed transition ${hideNative ? 'blur-[4px] select-none opacity-65' : ''}">
               ${nativeBodyHtml}
             </div>
           </div>
 
-          <!-- Step 2: Neo4j :Bridge Pivot + Vocal Rule -->
-          <div id="chainStepCard_2" class="p-2.5 sm:p-3 rounded-xl bg-gradient-to-r from-indigo-950/60 via-slate-900 to-amber-950/35 border border-indigo-500/30 space-y-1 transition">
-            <div class="flex items-center justify-between gap-2 text-[10px] mono">
-              <span class="font-bold text-indigo-300 uppercase truncate">
-                2. ${ctx.bridge ? `${escHtml(ctx.bridge.bridge_type || 'CODE_SWITCH')} (${escHtml(ctx.bridge.from_register)} → ${escHtml(ctx.bridge.to_register)})` : 'Vocal Pivot Bridge'}
+          <!-- Step 2: Pivot Bridge + Vocal Rule -->
+          <div id="chainStepCard_2" class="p-3 rounded-xl bg-[#131822] border border-[#8AB4F8]/25 space-y-1.5 transition">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-[#8AB4F8] truncate">
+                2. Pivot (${escHtml(ctx.bridge ? `${ctx.bridge.from_register} → ${ctx.bridge.to_register}` : 'Cadence')})
               </span>
-              ${bridgeTtsIdx >= 0 ? `<button type="button" onclick="speakTtsByIdx(${bridgeTtsIdx})" class="px-1.5 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 shrink-0">🔊</button>` : ''}
+              ${bridgeTtsIdx >= 0 ? `<button type="button" onclick="speakTtsByIdx(${bridgeTtsIdx})" class="px-2 py-0.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-white text-[10px] shrink-0">Speak</button>` : ''}
             </div>
-            ${bridgePlain ? `<div class="text-xs font-medium text-white leading-snug">"${escHtml(bridgePlain)}"</div>` : ''}
-            <div class="text-[11px] text-amber-200/90 leading-snug">
-              <span class="font-semibold">🎙️ Delivery:</span> ${escHtml(deliveryRule)}
+            ${bridgePlain ? `<div class="text-xs font-medium text-[#E8EAED] leading-snug">"${escHtml(bridgePlain)}"</div>` : ''}
+            <div class="text-[11px] text-[#9AA0A6] leading-snug">
+              <span class="text-[#D2E3FC] font-medium">Delivery:</span> ${escHtml(deliveryRule)}
             </div>
           </div>
 
           <!-- Step 3: Target Language Parallel Riff -->
-          <div id="chainStepCard_3" class="p-2.5 sm:p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-1 transition">
-            <div class="flex items-center justify-between gap-2 text-[10px] mono">
-              <span class="font-bold text-emerald-300 uppercase">3. Switch Target (${escHtml(tgtMeta.flag)} ${escHtml(tgtMeta.langName)})</span>
-              ${targetTtsIdx >= 0 ? `<button type="button" onclick="speakTtsByIdx(${targetTtsIdx})" class="px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-200">🔊</button>` : ''}
+          <div id="chainStepCard_3" class="p-3 rounded-xl bg-[#131822] border border-[#81C995]/25 space-y-1.5 transition">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-[#81C995]">3. Switch Target · ${escHtml(tgtMeta.langName)}</span>
+              ${targetTtsIdx >= 0 ? `<button type="button" onclick="speakTtsByIdx(${targetTtsIdx})" class="px-2 py-0.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] hover:text-white text-[10px]">Speak</button>` : ''}
             </div>
-            <div class="text-xs sm:text-[13px] text-slate-100 leading-relaxed">
-              ${targetPlain ? escHtml(targetPlain) : '<span class="text-slate-400 italic">Parallel target card hydrating…</span>'}
+            <div class="text-xs sm:text-[13px] text-[#E8EAED] leading-relaxed">
+              ${targetPlain ? escHtml(targetPlain) : '<span class="text-[#9AA0A6] italic">Parallel target card hydrating…</span>'}
             </div>
           </div>
         `;
@@ -1814,10 +1923,10 @@
       }
       const autoBtn = document.getElementById('autoNextToggleBtn');
       if (autoBtn) {
-        autoBtn.textContent = autoNextAfterGrade ? '⏭ Auto-Next: ON' : '⏭ Auto-Next: OFF';
+        autoBtn.textContent = autoNextAfterGrade ? 'Auto-Next: ON' : 'Auto-Next: OFF';
         autoBtn.className = autoNextAfterGrade
-          ? 'px-2 py-0.5 rounded border text-[10px] font-semibold transition whitespace-nowrap bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
-          : 'px-2 py-0.5 rounded border text-[10px] font-semibold transition whitespace-nowrap bg-slate-900 border-slate-700 text-slate-400';
+          ? 'px-2.5 py-0.5 rounded-full border text-[11px] font-medium transition whitespace-nowrap bg-[#8AB4F8]/14 border-[#8AB4F8]/30 text-[#D2E3FC]'
+          : 'px-2.5 py-0.5 rounded-full border text-[11px] font-medium transition whitespace-nowrap bg-[#131822] border-white/[0.08] text-[#9AA0A6]';
       }
       updateSwitchChainUi();
     }
@@ -2057,9 +2166,9 @@
                       class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-200 transition whitespace-nowrap">
                       ★ Atelier
                     </button>
-                    <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v1_zero_corporate.html', { registerId: '${escHtml(ld.reg)}', arena: '${escHtml(arenaNow)}' })"
+                    <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: '${escHtml(ld.reg)}', arena: '${escHtml(arenaNow)}', subview: 'lounge' })"
                       class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-200 transition whitespace-nowrap">
-                      🎙️ Lounge
+                      🍷 Lounge
                     </button>
                   </div>
                 </div>
@@ -2203,24 +2312,24 @@
             <div class="space-y-2">${spinOffCardsHtml || `<div class="text-xs text-slate-400 italic">Loading room spin-offs…</div>`}</div>
           </div>
 
-          <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] mono">
+          <div data-embed-hide="true" class="pt-2 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] mono">
             <span class="text-slate-400 text-[10px]">Open <span class="text-amber-300 font-semibold">${escHtml(curArena.label || arenaNow)}</span> in:</span>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: '${escHtml(ctx.nativeReg)}', arena: '${escHtml(arenaNow)}' })"
                 class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 transition whitespace-nowrap">
-                ★ Atelier v3.1 →
+                ★ Atelier →
               </button>
-              <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v1_zero_corporate.html', { registerId: '${escHtml(ctx.nativeReg)}', arena: '${escHtml(arenaNow)}' })"
+              <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: '${escHtml(ctx.nativeReg)}', arena: '${escHtml(arenaNow)}', subview: 'lounge' })"
                 class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 transition whitespace-nowrap">
-                🎙️ Lounge v1.0 →
+                🍷 Focus Lounge →
               </button>
-              <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html', { registerId: '${escHtml(ctx.nativeReg)}', arena: '${escHtml(arenaNow)}' })"
+              <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: '${escHtml(ctx.nativeReg)}', arena: '${escHtml(arenaNow)}', subview: 'graph' })"
                 class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/35 text-indigo-300 transition whitespace-nowrap">
-                🗺️ SRS Heatmap →
+                🔥 SRS Graph →
               </button>
-              <button type="button" onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_audio_rhythm_studio_v4_5.html', { registerId: '${escHtml(ctx.nativeReg)}', arena: '${escHtml(arenaNow)}' })"
+              <button type="button" onclick="toggleBeatLabDrawer(true)"
                 class="px-2.5 py-1 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/35 text-fuchsia-300 transition whitespace-nowrap">
-                🎛️ Rhythm Lab →
+                🎛️ Beat Lab
               </button>
             </div>
           </div>
@@ -2419,16 +2528,21 @@
 
     function renderTabs() {
       const tabs = document.getElementById('trackTabs');
-      tabs.innerHTML = ANTHEMS.map((a, i) => `
-        <button type="button" onclick="selectTrack(${i})" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${i === currentIdx
-          ? 'bg-amber-500 text-slate-950 shadow-md font-bold'
-          : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800'
+      const codeMap = { CZ_OVA: 'CZ', AT_VIE: 'AT', RU_ALA: 'KZ', EN_YYC: 'CA', ES_SOT: 'ES', WEEKND: '★' };
+      tabs.innerHTML = ANTHEMS.map((a, i) => {
+        const badge = codeMap[a.id] || a.id.slice(0, 2);
+        const showCity = a.city && a.title.toLowerCase() !== a.city.toLowerCase();
+        return `
+        <button type="button" onclick="selectTrack(${i})" class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition flex items-center gap-2 border ${i === currentIdx
+          ? 'bg-[#8AB4F8]/18 border-[#8AB4F8]/45 text-[#D2E3FC] font-semibold'
+          : 'bg-[#181E2B] hover:bg-[#202838] text-[#9AA0A6] hover:text-[#E8EAED] border-white/[0.08] font-medium'
         }">
-          <span>${a.flag}</span>
-          <span>${a.title}</span>
-          <span class="opacity-60 text-[10px] mono">(${a.city})</span>
+          <span class="m3-badge-code">${escHtml(badge)}</span>
+          <span>${escHtml(a.title)}</span>
+          ${showCity ? `<span class="opacity-70 text-[11px]">· ${escHtml(a.city)}</span>` : ''}
         </button>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderCurrent() {
@@ -2442,8 +2556,13 @@
       if (typeof Tone !== 'undefined' && Tone.Transport && Tone.Transport.bpm) {
         Tone.Transport.bpm.value = a.bpm;
       }
+      renderBeatLabGrid();
       renderUnifiedStudio();
       ensureTrackLyricsLoaded(currentIdx, false);
+      const tpModal = document.getElementById('rhythmTeleprompterModal');
+      if (tpModal && !tpModal.classList.contains('hidden')) {
+        renderRhythmTeleprompter();
+      }
     }
 
     function flipCard() {
@@ -2456,7 +2575,7 @@
       }
     }
 
-    function resetDrillContext() {
+    function resetDrillContext(opts = {}) {
       cancelAutoNext();
       stopSwitchChain(false);
       activeLyricToken = null;
@@ -2467,80 +2586,293 @@
       showCustomSpinOffComposer = false;
       expandedSpinOffKeys = new Set();
       const song = ANTHEMS[currentIdx];
-      const counts = getSongArenaCounts(song);
-      const topArena = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
-      if (topArena) activeArenaId = topArena;
+      if (!opts.preserveArena) {
+        const counts = getSongArenaCounts(song);
+        const topArena = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+        if (topArena) activeArenaId = topArena;
+      }
       activeStage = song?.pivotStage?.split('•')[0]?.trim() || 'COUNTERACT';
       if (!STAGE_ORDER.includes(activeStage)) activeStage = 'COUNTERACT';
     }
 
-    function selectTrack(i) {
+    function selectTrack(i, opts = {}) {
       currentIdx = Math.max(0, Math.min(ANTHEMS.length - 1, Number(i) || 0));
-      resetDrillContext();
+      resetDrillContext(opts);
       renderTabs();
       renderCurrent();
     }
 
     function nextTrack() {
-      currentIdx = (currentIdx + 1) % ANTHEMS.length;
-      resetDrillContext();
-      renderTabs();
-      renderCurrent();
+      selectTrack((currentIdx + 1) % ANTHEMS.length);
     }
 
     function prevTrack() {
-      currentIdx = (currentIdx - 1 + ANTHEMS.length) % ANTHEMS.length;
-      resetDrillContext();
-      renderTabs();
-      renderCurrent();
+      selectTrack((currentIdx - 1 + ANTHEMS.length) % ANTHEMS.length);
     }
 
-    // Audio beat loop via Tone.js
+    // =========================================================================
+    // MERGED 16-STEP BEAT LAB & TELEPROMPTER (Replaces Legacy Rhythm v4.5)
+    // =========================================================================
+    const BEAT_PRESETS = {
+      CZ_OVA: {
+        kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+        hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,1,1,0]
+      },
+      AT_VIE: {
+        kick:  [1,0,0,0, 0,0,1,0, 0,0,0,0, 1,0,0,0],
+        snare: [0,0,0,0, 1,0,0,0, 0,0,1,0, 0,0,0,0],
+        hat:   [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,1,0]
+      },
+      RU_ALA: {
+        kick:  [1,0,0,1, 0,0,1,0, 1,0,0,0, 0,1,0,0],
+        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        hat:   [1,1,1,0, 1,1,1,0, 1,1,1,0, 1,1,1,1]
+      },
+      EN_YYC: {
+        kick:  [1,0,0,0, 0,0,1,0, 1,0,1,0, 0,0,0,0],
+        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0]
+      },
+      ES_SOT: {
+        kick:  [1,0,0,1, 0,0,1,0, 0,0,1,0, 1,0,0,0],
+        snare: [0,0,1,0, 0,1,0,0, 1,0,0,1, 0,0,1,0],
+        hat:   [1,0,1,1, 0,1,1,0, 1,1,0,1, 1,0,1,1]
+      },
+      WEEKND: {
+        kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+        snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,0,1]
+      }
+    };
+    const beatPatternState = {};
+    let currentBeatStep = -1;
+
+    function getActiveBeatPattern() {
+      const a = ANTHEMS[currentIdx] || ANTHEMS[0];
+      const key = a.id || 'CZ_OVA';
+      if (!beatPatternState[key]) {
+        const preset = BEAT_PRESETS[key] || BEAT_PRESETS.CZ_OVA;
+        beatPatternState[key] = {
+          kick: [...preset.kick],
+          snare: [...preset.snare],
+          hat: [...preset.hat]
+        };
+      }
+      return beatPatternState[key];
+    }
+
+    function toggleBeatLabDrawer(forceOpen = null) {
+      const drawer = document.getElementById('beatLabDrawer');
+      const btn = document.getElementById('beatLabToggleBtn');
+      if (!drawer) return;
+      const shouldOpen = forceOpen !== null ? Boolean(forceOpen) : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !shouldOpen);
+      if (btn) {
+        btn.className = shouldOpen
+          ? 'min-h-[36px] px-3 py-1.5 rounded-full bg-[#8AB4F8]/20 border border-[#8AB4F8]/45 text-[#D2E3FC] font-semibold transition whitespace-nowrap'
+          : 'min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] font-medium transition whitespace-nowrap';
+      }
+      if (shouldOpen) renderBeatLabGrid();
+    }
+
+    function toggleBeatStep(trackKey, stepIdx) {
+      const pat = getActiveBeatPattern();
+      if (!pat[trackKey]) return;
+      pat[trackKey][stepIdx] = pat[trackKey][stepIdx] ? 0 : 1;
+      renderBeatLabGrid();
+    }
+
+    function setBeatLabBpm(val) {
+      const bpm = Math.max(70, Math.min(150, Number(val) || 130));
+      const a = ANTHEMS[currentIdx];
+      if (a) a.bpm = bpm;
+      const valEl = document.getElementById('beatLabBpmVal');
+      const badgeEl = document.getElementById('bpmBadge');
+      const labelEl = document.getElementById('beatLabPatternLabel');
+      if (valEl) valEl.textContent = String(bpm);
+      if (badgeEl) badgeEl.textContent = `${bpm} BPM`;
+      if (labelEl && a) labelEl.textContent = `${a.city} ${bpm} BPM`;
+      if (typeof Tone !== 'undefined' && Tone.Transport && Tone.Transport.bpm) {
+        Tone.Transport.bpm.value = bpm;
+      }
+    }
+
+    function resetBeatLabPreset() {
+      const a = ANTHEMS[currentIdx] || ANTHEMS[0];
+      const key = a.id || 'CZ_OVA';
+      const preset = BEAT_PRESETS[key] || BEAT_PRESETS.CZ_OVA;
+      beatPatternState[key] = {
+        kick: [...preset.kick],
+        snare: [...preset.snare],
+        hat: [...preset.hat]
+      };
+      renderBeatLabGrid();
+    }
+
+    function renderBeatLabGrid() {
+      const grid = document.getElementById('beatLabGrid');
+      if (!grid) return;
+      const a = ANTHEMS[currentIdx] || ANTHEMS[0];
+      const pat = getActiveBeatPattern();
+      const labelEl = document.getElementById('beatLabPatternLabel');
+      const sliderEl = document.getElementById('beatLabBpmSlider');
+      const valEl = document.getElementById('beatLabBpmVal');
+      if (labelEl) labelEl.textContent = `${a.city} ${a.bpm} BPM`;
+      if (sliderEl) sliderEl.value = String(a.bpm);
+      if (valEl) valEl.textContent = String(a.bpm);
+
+      const tracks = [
+        { key: 'kick', label: 'KICK', onClass: 'bg-amber-400 border-amber-300 text-slate-950' },
+        { key: 'snare', label: 'SNARE', onClass: 'bg-fuchsia-400 border-fuchsia-300 text-slate-950' },
+        { key: 'hat', label: 'HI-HAT', onClass: 'bg-cyan-400 border-cyan-300 text-slate-950' }
+      ];
+      grid.innerHTML = tracks.map(tr => `
+        <div class="flex items-center gap-1.5 min-w-[460px]">
+          <span class="w-14 text-[10px] mono font-bold text-slate-400 shrink-0">${tr.label}</span>
+          <div class="grid grid-cols-16 gap-1 flex-1" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+            ${pat[tr.key].map((on, idx) => {
+              const isPlayhead = idx === currentBeatStep;
+              return `
+                <button type="button" data-beat-track="${tr.key}" data-beat-step="${idx}" onclick="toggleBeatStep('${tr.key}', ${idx})"
+                  class="h-7 rounded text-[9px] mono font-bold border transition ${on ? tr.onClass : 'bg-slate-950 border-slate-800 text-slate-600 hover:border-slate-600'} ${isPlayhead ? 'ring-2 ring-white' : ''}">
+                  ${idx + 1}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openRhythmTeleprompter() {
+      const modal = document.getElementById('rhythmTeleprompterModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderRhythmTeleprompter();
+    }
+
+    function closeRhythmTeleprompter() {
+      const modal = document.getElementById('rhythmTeleprompterModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderRhythmTeleprompter() {
+      const ctx = getActiveDrillContext();
+      const song = ctx.song;
+      const card = ctx.activeCard;
+      const flagEl = document.getElementById('tpSongFlag');
+      const titleEl = document.getElementById('tpSongTitle');
+      const metaEl = document.getElementById('tpArenaStage');
+      const hookEl = document.getElementById('tpLyricHook');
+      const cueEl = document.getElementById('tpDeliveryCue');
+      const riffEl = document.getElementById('tpRiffText');
+      const glossEl = document.getElementById('tpEnglishGloss');
+      const audioBtn = document.getElementById('tpAudioBtn');
+      if (flagEl) flagEl.textContent = song.flag || '🎵';
+      if (titleEl) titleEl.textContent = `${song.title} — ${song.artist}`;
+      if (metaEl) metaEl.textContent = `${(ctx.activeArenaMeta.short_label || card.arena).toUpperCase()} • ${card.stage} • ${song.bpm} BPM`;
+      if (hookEl) hookEl.textContent = ctx.hookStanzaText || song.lyric;
+      if (cueEl) cueEl.textContent = `🎙️ ${card.delivery || song.deliveryRule}`;
+      if (riffEl) riffEl.textContent = stripHtmlToText(card.text);
+      if (glossEl) glossEl.textContent = card.english || '';
+      if (audioBtn) audioBtn.textContent = isAudioPlaying ? '⏸ Stop Beat' : '▶ Beat';
+    }
+
+    window.setStudioMode = function setStudioMode(subview) {
+      if (subview === 'rhythm') {
+        toggleBeatLabDrawer(true);
+      } else if (subview === 'teleprompter') {
+        openRhythmTeleprompter();
+      }
+    };
+
+    // Audio beat loop via Tone.js (offline-safe & memory-safe)
     async function toggleAudio() {
+      const labelEl = document.getElementById('audioLabel');
+      if (typeof Tone === 'undefined') {
+        if (labelEl) labelEl.textContent = 'Beat Offline (Tone.js unavailable)';
+        return;
+      }
       await Tone.start();
       if (!synths) {
         synths = {
           kick: new Tone.MembraneSynth().toDestination(),
-          hat: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.05 } }).toDestination()
+          snare: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.002, decay: 0.12, sustain: 0 } }).toDestination(),
+          hat: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.05 } }).toDestination(),
+          chime: null
         };
         synths.kick.volume.value = -4;
+        synths.snare.volume.value = -12;
         synths.hat.volume.value = -16;
 
         let step = 0;
         Tone.Transport.scheduleRepeat((time) => {
-          if (step % 4 === 0) synths.kick.triggerAttackRelease('C1', '8n', time);
-          if (step % 2 === 0) synths.hat.triggerAttackRelease('32n', time, 0.2);
+          const pat = getActiveBeatPattern();
+          if (pat.kick[step]) synths.kick.triggerAttackRelease('C1', '8n', time);
+          if (pat.snare[step]) synths.snare.triggerAttackRelease('16n', time);
+          if (pat.hat[step]) synths.hat.triggerAttackRelease('32n', time, 0.25);
+          currentBeatStep = step;
+          if (!document.getElementById('beatLabDrawer')?.classList.contains('hidden')) {
+            requestAnimationFrame(renderBeatLabGrid);
+          }
           step = (step + 1) % 16;
         }, '16n');
       }
 
       if (Tone.Transport.state === 'started') {
         Tone.Transport.stop();
+        currentBeatStep = -1;
         isAudioPlaying = false;
-        document.getElementById('audioLabel').textContent = 'Play Cadence Beat';
-        document.getElementById('audioIcon').setAttribute('data-lucide', 'play');
+        if (labelEl) labelEl.textContent = 'Play Cadence Beat';
+        document.getElementById('audioIcon')?.setAttribute('data-lucide', 'play');
       } else {
         Tone.Transport.bpm.value = ANTHEMS[currentIdx].bpm;
         Tone.Transport.start();
         isAudioPlaying = true;
-        document.getElementById('audioLabel').textContent = 'Stop Beat';
-        document.getElementById('audioIcon').setAttribute('data-lucide', 'pause');
+        if (labelEl) labelEl.textContent = 'Stop Beat';
+        document.getElementById('audioIcon')?.setAttribute('data-lucide', 'pause');
       }
-      lucide.createIcons();
+      const tpAudioBtn = document.getElementById('tpAudioBtn');
+      if (tpAudioBtn) tpAudioBtn.textContent = isAudioPlaying ? '⏸ Stop Beat' : '▶ Beat';
+      if (window.lucide) lucide.createIcons();
     }
 
-    function speakCadenceGuide() {
-      if (!synths) toggleAudio();
+    async function speakCadenceGuide() {
+      if (typeof Tone === 'undefined') return;
+      await Tone.start();
+      if (!synths) {
+        synths = {
+          kick: new Tone.MembraneSynth().toDestination(),
+          snare: new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.002, decay: 0.12, sustain: 0 } }).toDestination(),
+          hat: new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.05 } }).toDestination(),
+          chime: null
+        };
+        synths.kick.volume.value = -4;
+        synths.snare.volume.value = -12;
+        synths.hat.volume.value = -16;
+      }
+      if (!synths.chime) {
+        synths.chime = new Tone.Synth().toDestination();
+        synths.chime.volume.value = -6;
+      }
       const now = Tone.now();
-      const chime = new Tone.Synth().toDestination();
-      chime.volume.value = -6;
-      chime.triggerAttackRelease('A4', '16n', now);
-      chime.triggerAttackRelease('E5', '16n', now + 0.3);
-      chime.triggerAttackRelease('A5', '8n', now + 0.6);
+      synths.chime.triggerAttackRelease('A4', '16n', now);
+      synths.chime.triggerAttackRelease('E5', '16n', now + 0.3);
+      synths.chime.triggerAttackRelease('A5', '8n', now + 0.6);
     }
+
+    window.addEventListener('polyglot:fsrs-updated', () => {
+      renderControlDock(getActiveDrillContext());
+      renderPivotAndFSRS(getActiveDrillContext());
+    });
 
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'Escape') {
+        closeRhythmTeleprompter();
+        return;
+      }
       if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
         flipCard();
