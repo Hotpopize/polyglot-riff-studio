@@ -15,6 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/tone@14.9.17/build/Tone.js"></script>
   <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
+  <script src="stanza_studio_engine.js"></script>
   <style>
     body {
       background-color: #0E1117;
@@ -151,19 +152,36 @@
     <!-- ROW 1: TRACK SELECTOR TABS (6 ANTHEMS) -->
     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="trackTabs"></div>
 
-    <!-- ROW 2: COMPACT ARENA ROOM STRIP + 4-C STAGE STEPPER -->
+    <!-- ROW 2: SONG HERO & SOCIAL ARENA VIBE BAR (Anthems owns Lyrics, Twins & Dialect Verbosity; 4-C lives in Atelier) -->
     <section id="arenaAndStageDock"
-      class="neon-panel-subtle rounded-2xl p-2.5 sm:p-3 space-y-2 border border-slate-800/90">
-      <div class="flex items-center justify-between gap-2 text-[10px] mono uppercase text-slate-400">
-        <span class="truncate font-semibold text-cyan-300">8 Arenas × 4-C Drill Loop</span>
-        <span id="dockMotifSummary" class="text-amber-300 truncate text-right">Motif Syncing…</span>
+      class="neon-panel-subtle rounded-2xl p-3 sm:p-4 space-y-2.5 border border-white/[0.08]">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div class="flex flex-wrap items-baseline gap-2 min-w-0">
+          <h2 id="cardTitle" class="text-base sm:text-lg font-semibold text-[#E8EAED] tracking-tight truncate">Ostrava</h2>
+          <span id="cardArtist" class="text-xs text-[#9AA0A6] truncate">Jaromír Nohavica · 130 BPM</span>
+        </div>
+        <span id="dockMotifSummary" class="text-[11px] mono text-[#FDD663] truncate">Motif Syncing…</span>
       </div>
-      <div id="lyricArenaBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
-        aria-label="Choose Arena Room"></div>
-      <div id="stageStepperBar" class="grid grid-cols-4 gap-1 sm:gap-1.5" aria-label="Choose 4-C Stage"></div>
+      <div class="space-y-1.5">
+        <div class="text-[10px] mono uppercase tracking-wider text-[#8AB4F8]">Social Arena Vibe (for Dialect Remix)</div>
+        <div id="lyricArenaBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+          aria-label="Choose Arena Room"></div>
+      </div>
     </section>
 
-    <!-- UNIFIED SPOTLIGHT STAGE ABOVE THE FOLD -->
+    <!-- PRIMARY WORKSPACE ABOVE THE FOLD: STANZA-TO-STREET STUDIO (Comprehension Map -> MLF Switch -> Dialect Remix) -->
+    <section id="stanzaStudioSection" class="scroll-mt-24 neon-panel-subtle rounded-2xl p-3.5 sm:p-5 border border-white/[0.08]"></section>
+
+    <!-- COLLAPSED LEGACY DRAWER: Quick-Flip Card & Classic Lyric View (4-C Mastery moved exclusively to Atelier) -->
+    <details id="legacyAnthemDrawer" class="rounded-2xl border border-white/[0.08] bg-[#131822]/60 p-3 sm:p-4 space-y-4">
+      <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-medium text-[#9AA0A6] hover:text-[#E8EAED]">
+        <span>Legacy Quick-Flip Card &amp; Classic Lyric Drawer (Deep 4-C Drills moved to Atelier)</span>
+        <span class="text-[10px] mono px-2 py-0.5 rounded-full bg-[#181E2B] border border-white/[0.08]">Expand</span>
+      </summary>
+
+      <div id="stageStepperBar" class="grid grid-cols-4 gap-1 sm:gap-1.5 mt-3" aria-label="Choose 4-C Stage"></div>
+
+    <!-- LEGACY QUICK-FLIP CARD STAGE -->
     <section id="spotlightStageSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
 
       <!-- LEFT 7 COLS: DUAL-MODE 3D ARENA & CODE-SWITCH FLASHCARD -->
@@ -212,9 +230,9 @@
                 </div>
 
                 <div class="flex flex-wrap items-baseline justify-between gap-1.5">
-                  <h2 id="cardTitle" class="text-lg sm:text-xl font-bold text-white tracking-tight truncate">Ostrava
+                  <h2 id="legacyCardTitle" class="text-lg sm:text-xl font-bold text-white tracking-tight truncate">Ostrava
                   </h2>
-                  <div id="cardArtist" class="text-[11px] sm:text-xs font-semibold text-amber-400 truncate">Jaromír
+                  <div id="legacyCardArtist" class="text-[11px] sm:text-xs font-semibold text-amber-400 truncate">Jaromír
                     Nohavica</div>
                 </div>
 
@@ -368,8 +386,8 @@
 
     </section>
 
-    <!-- BELOW THE FOLD: INTERACTIVE LYRICS + 5 LANGUAGES & 8 SOCIAL ARENAS HUB -->
-    <section class="neon-panel-subtle rounded-2xl p-3 sm:p-5 space-y-3 border border-amber-500/20">
+    <!-- CLASSIC LYRICS + 5 LANGUAGES & 8 SOCIAL ARENAS HUB (Inside Collapsed Legacy Drawer) -->
+    <section class="neon-panel-subtle rounded-2xl p-3 sm:p-5 space-y-3 border border-white/[0.08]">
       <!-- Mobile Section Switcher (Compresses 3,776px scroll into focused 1-tap tabs on phones; hidden on Desktop) -->
       <div id="mobileHubTabs"
         class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 lg:hidden text-[11px] mono">
@@ -427,6 +445,7 @@
         </div>
       </div>
     </section>
+    </details>
 
     <!-- FULLSCREEN RHYTHM TELEPROMPTER MODAL (Merged from Rhythm v4.5) -->
     <div id="rhythmTeleprompterModal"
@@ -641,7 +660,13 @@
     let isAudioPlaying = false;
     let synths = null;
     let autoNextTimerId = null;
-    window.getAnthemState = () => ({ currentIdx, activeArenaId, activeStage, isFlipped });
+    window.getAnthemState = () => ({
+      currentIdx,
+      activeArenaId,
+      activeStage,
+      isFlipped,
+      stanzaStudio: window.StanzaStudioEngine ? window.StanzaStudioEngine.getState() : null
+    });
 
     const STAGE_ORDER = ['COMPLIMENT', 'CHAMELEON', 'COUNTERACT', 'CURIOSITY'];
     const STAGE_SHORT_LABEL = {
@@ -1702,7 +1727,11 @@
       }
 
       document.getElementById('cardTitle').textContent = a.title;
-      document.getElementById('cardArtist').textContent = `${a.artist} • ${a.bpm} BPM`;
+      document.getElementById('cardArtist').textContent = `${a.artist} · ${a.bpm} BPM`;
+      const legTitle = document.getElementById('legacyCardTitle');
+      if (legTitle) legTitle.textContent = a.title;
+      const legArtist = document.getElementById('legacyCardArtist');
+      if (legArtist) legArtist.textContent = `${a.artist} • ${a.bpm} BPM`;
       document.getElementById('bpmBadge').textContent = `${a.bpm} BPM`;
 
       const anchorsList = (card.idioms && card.idioms.length ? card.idioms.join(' • ') : a.slang);
@@ -2347,6 +2376,26 @@
       renderSpotlightCard(ctx);
       renderPivotAndFSRS(ctx);
       renderLyricDrawer(ctx);
+      const stanzaMount = document.getElementById('stanzaStudioSection');
+      if (stanzaMount && window.StanzaStudioEngine) {
+        window.StanzaStudioEngine.render({
+          ...ctx,
+          studioState,
+          allAnthems: ANTHEMS,
+          currentIdx,
+          activeArenaId,
+          activeSwitchTargetReg,
+          helpers: {
+            selectTrack,
+            selectSwitchTarget,
+            findMatchingBridge,
+            speakLangText,
+            saveCustomSpinOff,
+            renderUnifiedStudio,
+            LANGUAGE_REG_META
+          }
+        }, stanzaMount);
+      }
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         lucide.createIcons();
       }
@@ -2355,7 +2404,7 @@
     async function ensureTrackLyricsLoaded(idx = currentIdx, forceRefresh = false) {
       const a = ANTHEMS[idx];
       if (!a || !window.PolyglotAPI || typeof window.PolyglotAPI.fetchSongFrequency !== 'function') return;
-      if (!forceRefresh && Array.isArray(a.lyric_tokens) && a.lyric_tokens.length && Array.isArray(a.lyric_stanzas) && a.lyric_stanzas.length) {
+      if (!forceRefresh && Array.isArray(a.lyric_tokens) && a.lyric_tokens.length && Array.isArray(a.lyric_stanzas) && a.lyric_stanzas.length && Number(a.stanza_schema_v) === 2) {
         return;
       }
       a._loadingLyrics = true;
@@ -2365,6 +2414,15 @@
         const liveSong = (res && res.song) || {};
         if (Array.isArray(liveSong.lyric_stanzas) && liveSong.lyric_stanzas.length) {
           a.lyric_stanzas = liveSong.lyric_stanzas;
+        }
+        if (liveSong.stanza_schema_v) {
+          a.stanza_schema_v = Number(liveSong.stanza_schema_v);
+        }
+        if (Array.isArray(liveSong.stanza_units)) {
+          a.stanza_units = liveSong.stanza_units;
+        }
+        if (Array.isArray(liveSong.stanza_twins)) {
+          a.stanza_twins = liveSong.stanza_twins;
         }
         if (res && Array.isArray(res.lyric_tokens)) {
           a.lyric_tokens = res.lyric_tokens;
@@ -2442,6 +2500,15 @@
               }
               if (Array.isArray(liveSong.lyric_stanzas) && liveSong.lyric_stanzas.length) {
                 match.lyric_stanzas = liveSong.lyric_stanzas;
+              }
+              if (liveSong.stanza_schema_v) {
+                match.stanza_schema_v = Number(liveSong.stanza_schema_v);
+              }
+              if (Array.isArray(liveSong.stanza_units)) {
+                match.stanza_units = liveSong.stanza_units;
+              }
+              if (Array.isArray(liveSong.stanza_twins)) {
+                match.stanza_twins = liveSong.stanza_twins;
               }
               if (Array.isArray(liveSong.lyric_tokens) && liveSong.lyric_tokens.length) {
                 match.lyric_tokens = liveSong.lyric_tokens;

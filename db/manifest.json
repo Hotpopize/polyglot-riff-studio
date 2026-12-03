@@ -1,0 +1,63 @@
+{
+  "schema_version": "3.5.0",
+  "stanza_schema_v": 2,
+  "generated_from": "content/",
+  "content_summary": {
+    "song_count": 6,
+    "stanza_unit_count": 14,
+    "chunk_count": 14,
+    "twin_edge_count": 10
+  },
+  "file_count": 12,
+  "total_bytes": 308555,
+  "files": {
+    "at_vie.db.json": {
+      "sha256": "399dd38f57c98b5cc2e2a0bfdcabefee9d27a272335d806dcff9efee45dcae9b",
+      "bytes": 28086
+    },
+    "cz_ova.db.json": {
+      "sha256": "ae490e892da75ccb13c044f81f86e6f1ae7c1f94ee631c08569cd6e58749aa45",
+      "bytes": 42682
+    },
+    "en_yyc.db.json": {
+      "sha256": "52286f9b32511d82fb90c013669475cc6eb7ee7037f9eaf8e76b63c6adb1f9a8",
+      "bytes": 25918
+    },
+    "es_sot.db.json": {
+      "sha256": "688210d867208ff7fd55a7b9bf6f09f26545820887e84573aa1682a0ecf4502a",
+      "bytes": 26611
+    },
+    "lyrics/song_at_vie_falco.lyrics.json": {
+      "sha256": "4640ce78b4b6443a4c87345ddc719676283c0ab16a4a212fb5d6883d53d7d48f",
+      "bytes": 18004
+    },
+    "lyrics/song_cz_ova_nohavica.lyrics.json": {
+      "sha256": "778cf1e47d8f4865cfbe6417499b687dface26a32b2672e9de1fb405b6d27895",
+      "bytes": 29981
+    },
+    "lyrics/song_en_yyc_loverboy.lyrics.json": {
+      "sha256": "d8f0cdc742a1bf1b27beb7cf51c66deedae9f08afaca95b96bb333ef22f0e364",
+      "bytes": 17299
+    },
+    "lyrics/song_es_sot_camaron.lyrics.json": {
+      "sha256": "60123475c504fbce9e009a618d8d82463b1c8596dbbb70f5f5675e8d089a0b08",
+      "bytes": 17743
+    },
+    "lyrics/song_ru_ala_astudio.lyrics.json": {
+      "sha256": "6a5d363c531b781a5faeb1cfc776f2cfaaf44f17a7de40369ab7e87cbf9f8ce1",
+      "bytes": 22051
+    },
+    "lyrics/song_weeknd_ootg.lyrics.json": {
+      "sha256": "09f29f9498f0670a27e79324c555e4032087bb77f1c5cbeaf4d1bd0871cbad79",
+      "bytes": 16672
+    },
+    "polyglot_fabric.db.json": {
+      "sha256": "9c6b533134b1e6df97bbeb1b4c8ebd4ca089de16d6519d16ef27e366fb300579",
+      "bytes": 32107
+    },
+    "ru_ala.db.json": {
+      "sha256": "90463945021ffc075ac30b34ac72ee4789eefbcdac5336525a10345e33a04000",
+      "bytes": 31401
+    }
+  }
+}

@@ -509,11 +509,27 @@
     <!-- VIEW 1: 4-C STUDIO, ROOM-FRICTION RESOLVER & SRS TELEPROMPTER -->
     <section id="view-studio" class="space-y-3">
 
-      <!-- UNIFIED 8 SOCIAL ARENAS SINGLE-ROW FILTER CHIPS -->
-      <div class="m3-surface-low rounded-2xl px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA0A6] whitespace-nowrap shrink-0">Arena</span>
-        <div id="studio-arena-pills" class="flex items-center gap-1.5 shrink-0"></div>
-        <span id="studio-arena-desc" class="text-[11px] text-[#9AA0A6] hidden xl:inline ml-auto whitespace-nowrap"></span>
+      <!-- UNIFIED 8 SOCIAL ARENAS SINGLE-ROW FILTER CHIPS + FORMAL/INFORMAL REGISTER SWITCH -->
+      <div class="m3-surface-low rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA0A6] whitespace-nowrap shrink-0">Arena</span>
+          <div id="studio-arena-pills" class="flex items-center gap-1.5 shrink-0"></div>
+          <span id="studio-arena-desc" class="text-[11px] text-[#9AA0A6] hidden 2xl:inline ml-2 truncate"></span>
+        </div>
+        <div class="inline-flex items-center m3-segmented text-[11px] shrink-0 ml-auto" role="group" aria-label="Register Mode">
+          <button type="button" id="atelier-reg-local" onclick="setAtelierRegisterMode('local')"
+            class="px-2.5 py-1 rounded-full transition whitespace-nowrap bg-[#FDD663]/20 text-[#FEF0C3] font-semibold">
+            Local Dialect
+          </button>
+          <button type="button" id="atelier-reg-formal" onclick="setAtelierRegisterMode('formal')"
+            class="px-2.5 py-1 rounded-full transition whitespace-nowrap text-[#9AA0A6] hover:text-[#E8EAED]">
+            Formal Std
+          </button>
+          <button type="button" id="atelier-reg-compare" onclick="setAtelierRegisterMode('compare')"
+            class="px-2.5 py-1 rounded-full transition whitespace-nowrap text-[#9AA0A6] hover:text-[#E8EAED]">
+            Compare Both
+          </button>
+        </div>
       </div>
 
       <!-- COMPACT CONTEXT STRIP: OBJECTION INTERCEPTS + LINGUISTIC MECHANICS -->
@@ -543,6 +559,10 @@
         <button onclick="document.getElementById('friction-resolution-banner').classList.add('hidden')"
           class="text-xs text-[#9AA0A6] hover:text-white px-2.5 py-1 rounded-full bg-[#181E2B]">Dismiss</button>
       </div>
+
+      <!-- Promoted Lyric Phrase -> Deep 4-C Remix Banner (from Anthems) -->
+      <div id="atelier-promoted-phrase-banner"
+        class="hidden m3-card border border-[#8AB4F8]/40 bg-[#181E2B] p-4 space-y-3"></div>
 
       <!-- 4-C Cards Grid + Idiom Spotlight Sidebar -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -1402,6 +1422,7 @@
       schemaVersion: STATE_SCHEMA_VERSION,
       activeLang: 'CZ_OVA',
       activeArena: 'terrace',
+      registerMode: 'local',
       selectedEdgeId: 'E_CZ_1',
       useFsrsMode: true,
       personas: {
@@ -1633,6 +1654,7 @@
                 ...freshDefault,
                 activeLang: parsed.activeLang || freshDefault.activeLang,
                 activeArena: parsed.activeArena || freshDefault.activeArena,
+                registerMode: ['local', 'formal', 'compare'].includes(parsed.registerMode) ? parsed.registerMode : 'local',
                 selectedEdgeId: parsed.selectedEdgeId || freshDefault.selectedEdgeId,
                 useFsrsMode: parsed.useFsrsMode !== undefined ? parsed.useFsrsMode : freshDefault.useFsrsMode,
                 idioms: { ...freshDefault.idioms, ...(parsed.idioms || {}) },
@@ -1653,6 +1675,7 @@
             if (!parsed.roomStates) parsed.roomStates = freshDefault.roomStates;
             if (!parsed.falseFriends) parsed.falseFriends = freshDefault.falseFriends;
             if (!parsed.bridges) parsed.bridges = freshDefault.bridges;
+            if (!['local', 'formal', 'compare'].includes(parsed.registerMode)) parsed.registerMode = 'local';
             if (window.PolyglotFSRS && Array.isArray(parsed.edges)) {
               window.PolyglotFSRS.overlayEdges(parsed.edges);
             }
@@ -1782,6 +1805,7 @@
 
       renderPersonaTabs();
       renderMechanicsBanner();
+      if (typeof renderPromotedPhraseBanner === 'function') renderPromotedPhraseBanner();
       renderCards();
       selectEdgeForCard(st.targetCardUid);
     }
@@ -2791,9 +2815,237 @@
       }
     }
 
+    const FORMAL_REGISTER_MAP = {
+      CZ_OVA: 'CZ_STD',
+      AT_VIE: 'DE_STD',
+      RU_ALA: 'RU_STD',
+      EN_YYC: 'EN_EXEC',
+      ES_SOT: 'ES_STD'
+    };
+
+    const FORMAL_STAGE_FALLBACKS = {
+      CZ_OVA: {
+        COMPLIMENT: 'Vážený pane inženýre, vaše dosavadní architektura má skutečně pevný základ a promyšlenou strukturu.',
+        CHAMELEON: 'Pokud si dovolím přejít k praktické rovině, klíčové je, aby řešení spolehlivě fungovalo bez zbytečné administrativy.',
+        COUNTERACT: 'Rozumím vaší opatrnosti vůči novým změnám, avšak udržování manuálního procesu představuje zbytečnou pracovní zátěž.',
+        CURIOSITY: 'Která část stávajícího pracovního postupu vyžaduje podle vás v současnosti nejvíce ruční koordinace?'
+      },
+      AT_VIE: {
+        COMPLIMENT: 'Ich schätze die Klarheit und Substanz Ihrer bisherigen Ausarbeitung außerordentlich.',
+        CHAMELEON: 'Wenn wir es ganz pragmatisch betrachten, zählt am Ende eine verlässliche Umsetzung im Alltag.',
+        COUNTERACT: 'Ihre Zurückhaltung ist verständlich, jedoch kostet zu viel Vorsicht im entscheidenden Moment wertvolles Tempo.',
+        CURIOSITY: 'Welcher Punkt in Ihrem aktuellen Ablauf verdient aus Ihrer Sicht die erste Optimierung?'
+      },
+      RU_ALA: {
+        COMPLIMENT: 'Позвольте отметить системность и высокий уровень вашей текущей архитектуры.',
+        CHAMELEON: 'Если перейти к практической сути, важнее всего, чтобы система стабильно работала без ручного контроля.',
+        COUNTERACT: 'Понимаю стремление к осторожности, но излишняя ручная проверка тормозит развитие всего процесса.',
+        CURIOSITY: 'Какое звено в текущем процессе сегодня требует от команды наибольших ручных усилий?'
+      },
+      EN_YYC: {
+        COMPLIMENT: 'Your team has built a remarkably disciplined operational foundation with clear governance.',
+        CHAMELEON: 'To speak candidly in practical terms, execution quality matters far more than surface presentation.',
+        COUNTERACT: 'Caution has its place, yet maintaining manual bottlenecks reduces long-term velocity across the organization.',
+        CURIOSITY: 'Which operational bottleneck is currently consuming the largest share of your engineering bandwidth?'
+      },
+      ES_SOT: {
+        COMPLIMENT: 'Es admirable la solidez técnica y el criterio con los que han planteado esta estructura.',
+        CHAMELEON: 'Hablando con total franqueza práctica, lo determinante es que el sistema responda con agilidad real.',
+        COUNTERACT: 'Comprendo la prudencia inicial, pero sostener procesos manuales limita innecesariamente la capacidad de avance.',
+        CURIOSITY: '¿Qué parte concreta del flujo actual consideran prioritaria para ganar agilidad esta semana?'
+      }
+    };
+
+    function setAtelierRegisterMode(mode) {
+      state.registerMode = ['local', 'formal', 'compare'].includes(mode) ? mode : 'local';
+      saveState();
+      renderCards();
+    }
+
+    function renderAtelierRegisterToggle() {
+      const mode = ['local', 'formal', 'compare'].includes(state.registerMode) ? state.registerMode : 'local';
+      const styles = {
+        local: 'bg-[#FDD663]/20 text-[#FEF0C3] font-semibold',
+        formal: 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold',
+        compare: 'bg-[#81C995]/20 text-[#CEEAD6] font-semibold'
+      };
+      ['local', 'formal', 'compare'].forEach(k => {
+        const btn = document.getElementById(`atelier-reg-${k}`);
+        if (!btn) return;
+        btn.className = `px-2.5 py-1 rounded-full transition whitespace-nowrap ${
+          mode === k ? styles[k] : 'text-[#9AA0A6] hover:text-[#E8EAED]'
+        }`;
+      });
+    }
+
+    function resolveFormalAndBridgeForCard(card) {
+      const formalReg = FORMAL_REGISTER_MAP[card.lang] || 'EN_EXEC';
+      let formalText = card.formalText || '';
+      if (!formalText && Array.isArray(state.allCards)) {
+        const hit = state.allCards.find(ac =>
+          ac && ac.lang === formalReg && ac.stage === card.stage && (ac.arena || 'terrace') === (state.activeArena || 'terrace')
+        ) || state.allCards.find(ac =>
+          ac && ac.lang === formalReg && ac.stage === card.stage
+        );
+        if (hit && hit.text) formalText = hit.text;
+      }
+      if (!formalText) {
+        formalText = FORMAL_STAGE_FALLBACKS[card.lang]?.[card.stage] || 'Structured formal executive counterpart.';
+      }
+      const bridgeObj = (state.bridges || []).find(b =>
+        b && b.from_register === formalReg && b.to_register === card.lang
+      ) || null;
+      return {
+        formalReg,
+        formalText,
+        bridgeText: bridgeObj ? bridgeObj.text : `Pivot (${formalReg} → ${card.lang}): drop title, keep calm tempo.`
+      };
+    }
+
+    function renderPromotedPhraseBanner() {
+      const el = document.getElementById('atelier-promoted-phrase-banner');
+      if (!el) return;
+      const promoted = window.PolyglotUserVault && typeof window.PolyglotUserVault.peekPromotedPhrase === 'function'
+        ? window.PolyglotUserVault.peekPromotedPhrase()
+        : null;
+      if (!promoted || !promoted.phrase) {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+        return;
+      }
+      const lenses = ['DEADPAN', 'SABOTEUR', 'RACONTEUR', 'FERGUSON', 'ONEAL', 'WILLIAMS'];
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="m3-badge-code">${escHtml(promoted.registerId || state.activeLang)}</span>
+            <span class="text-xs font-semibold text-[#D2E3FC]">Promoted from Anthems · ${escHtml(promoted.sourceSongTitle || 'Lyric Phrase')}</span>
+            <span class="text-[11px] mono text-[#9AA0A6]">Arena: ${escHtml(promoted.arenaId || state.activeArena)}</span>
+          </div>
+          <button type="button" onclick="dismissPromotedPhraseBanner()"
+            class="px-2.5 py-1 rounded-full bg-[#131822] hover:bg-[#202838] text-[11px] text-[#9AA0A6] hover:text-white border border-white/[0.08]">
+            Dismiss
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <label class="space-y-1">
+            <span class="text-[10px] mono uppercase text-[#9AA0A6]">4-C Stage</span>
+            <select id="promoted-stage-select" class="w-full bg-[#131822] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs text-[#E8EAED]">
+              <option value="COMPLIMENT">1. Compliment</option>
+              <option value="CHAMELEON" selected>2. Chameleon</option>
+              <option value="COUNTERACT">3. Counteract</option>
+              <option value="CURIOSITY">4. Curiosity</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] mono uppercase text-[#9AA0A6]">Register Framing</span>
+            <select id="promoted-reg-select" onchange="syncPromotedDraftByRegister(this.value)"
+              class="w-full bg-[#131822] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs text-[#E8EAED]">
+              <option value="local" selected>Informal / Local Dialect</option>
+              <option value="formal">Formal Standard</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] mono uppercase text-[#9AA0A6]">Delivery Lens</span>
+            <select id="promoted-lens-select" class="w-full bg-[#131822] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs text-[#E8EAED]">
+              ${lenses.map(l => `<option value="${l}">${l}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <textarea id="promoted-card-draft" rows="3"
+          class="w-full bg-[#131822] border border-white/[0.1] rounded-xl p-3 text-xs sm:text-sm text-[#E8EAED] leading-relaxed focus:border-[#8AB4F8]/60 focus:outline-none">${escHtml(promoted.phrase)}</textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-commit-promoted-card" onclick="commitPromotedPhraseToDeck()"
+              class="px-4 py-1.5 rounded-full bg-[#81C995]/20 hover:bg-[#81C995]/30 border border-[#81C995]/45 text-xs font-semibold text-[#CEEAD6] transition">
+              Commit to 4-C Deck
+            </button>
+            <button type="button" onclick="openPromotedInBuilder()"
+              class="px-3.5 py-1.5 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.08] text-xs text-[#D2E3FC] transition">
+              Open Full Builder
+            </button>
+          </div>
+          <span class="text-[11px] text-[#9AA0A6]">Shape this lyric riff into a formal or local 4-C move.</span>
+        </div>
+      `;
+    }
+
+    function syncPromotedDraftByRegister(regMode) {
+      const promoted = window.PolyglotUserVault?.peekPromotedPhrase();
+      const ta = document.getElementById('promoted-card-draft');
+      if (!promoted || !ta) return;
+      ta.value = regMode === 'formal'
+        ? (promoted.spokenStd || promoted.phrase)
+        : (promoted.phrase || promoted.spokenLocal || '');
+    }
+
+    function dismissPromotedPhraseBanner() {
+      if (window.PolyglotUserVault?.consumePromotedPhrase) {
+        window.PolyglotUserVault.consumePromotedPhrase();
+      }
+      renderPromotedPhraseBanner();
+    }
+
+    function commitPromotedPhraseToDeck() {
+      const promoted = window.PolyglotUserVault?.peekPromotedPhrase();
+      const stage = document.getElementById('promoted-stage-select')?.value || 'CHAMELEON';
+      const regMode = document.getElementById('promoted-reg-select')?.value || 'local';
+      const lensId = document.getElementById('promoted-lens-select')?.value || 'DEADPAN';
+      const draft = (document.getElementById('promoted-card-draft')?.value || '').trim();
+      if (!draft) return;
+
+      const lang = state.personas[promoted?.registerId] ? promoted.registerId : state.activeLang;
+      const arena = UNIFIED_ARENAS[promoted?.arenaId] ? promoted.arenaId : (state.activeArena || 'terrace');
+      const uid = `${lang}_PROM_${stage.slice(0, 4)}_${Date.now().toString(36).slice(-4)}`;
+      state.cards.push({
+        uid,
+        lang,
+        stage,
+        arena,
+        lens_id: lensId,
+        isPromotedCustom: true,
+        text: draft,
+        formalText: regMode === 'formal' ? draft : (promoted?.spokenStd || ''),
+        delivery: `${lensId} cadence · promoted from ${promoted?.sourceSongTitle || 'Anthems'}`,
+        idioms: []
+      });
+      state.activeLang = lang;
+      state.activeArena = arena;
+      highlightedCardUid = uid;
+      if (window.PolyglotUserVault?.consumePromotedPhrase) {
+        window.PolyglotUserVault.consumePromotedPhrase();
+      }
+      saveState();
+      renderPromotedPhraseBanner();
+      renderStudioArenaPills();
+      renderPersonaTabs();
+      renderCards();
+    }
+
+    function openPromotedInBuilder() {
+      const promoted = window.PolyglotUserVault?.peekPromotedPhrase();
+      const stage = document.getElementById('promoted-stage-select')?.value || 'CHAMELEON';
+      const draft = (document.getElementById('promoted-card-draft')?.value || promoted?.phrase || '').trim();
+      const langEl = document.getElementById('new-card-lang');
+      const stageEl = document.getElementById('new-card-stage');
+      const textEl = document.getElementById('new-card-text');
+      if (langEl && promoted?.registerId && state.personas[promoted.registerId]) langEl.value = promoted.registerId;
+      if (stageEl) stageEl.value = stage;
+      if (textEl) textEl.value = draft;
+      if (window.PolyglotUserVault?.consumePromotedPhrase) {
+        window.PolyglotUserVault.consumePromotedPhrase();
+      }
+      renderPromotedPhraseBanner();
+      switchMode('builder');
+    }
+
     function renderCards() {
+      renderAtelierRegisterToggle();
+      const regMode = ['local', 'formal', 'compare'].includes(state.registerMode) ? state.registerMode : 'local';
       const effectiveCards = getEffectiveCardsForArena(state.activeArena);
-      const langCards = effectiveCards.filter(c => c.lang === state.activeLang);
+      const langCards = effectiveCards.filter(c =>
+        c.lang === state.activeLang && (!c.isPromotedCustom || !c.arena || c.arena === state.activeArena)
+      );
       const stageColors = {
         COMPLIMENT: 'border-[#81C995]/30 bg-[#81C995]/12 text-[#CEEAD6]',
         CHAMELEON: 'border-[#8AB4F8]/30 bg-[#8AB4F8]/14 text-[#D2E3FC]',
@@ -2810,6 +3062,40 @@
         const isCounterSpotlight = highlightedCardUid === c.uid;
         const counterState = state.roomStates.find(s => s.targetCardUid === c.uid);
         const bridgeHelp = c._arenaBridge || STUDIO_CARD_BRIDGES[c.uid];
+        const formalBundle = regMode !== 'local' ? resolveFormalAndBridgeForCard(c) : null;
+
+        let cardBodyHtml = `<p class="text-[15px] leading-relaxed text-[#E8EAED] font-medium">${c.text}</p>`;
+        if (regMode === 'formal' && formalBundle) {
+          cardBodyHtml = `
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="m3-badge-code">${escHtml(formalBundle.formalReg)}</span>
+                <span class="text-[10px] mono uppercase text-[#8AB4F8]">Formal Executive Register</span>
+              </div>
+              <p data-atelier-formal-text="true" class="text-[15px] leading-relaxed text-[#D2E3FC] font-medium">${formalBundle.formalText}</p>
+              <div class="p-2.5 rounded-xl bg-[#131822] border border-[#FDD663]/30 text-[11px] text-[#FEF0C3]">
+                <span class="mono uppercase text-[10px] text-[#FDD663] block mb-0.5">Drop Bridge → ${escHtml(c.lang)}</span>
+                ${escHtml(formalBundle.bridgeText)}
+              </div>
+            </div>
+          `;
+        } else if (regMode === 'compare' && formalBundle) {
+          cardBodyHtml = `
+            <div data-atelier-compare="true" class="space-y-2.5">
+              <div class="p-2.5 rounded-xl bg-[#131822] border border-[#8AB4F8]/30 space-y-1">
+                <div class="text-[10px] mono uppercase text-[#8AB4F8]">Formal · ${escHtml(formalBundle.formalReg)}</div>
+                <p data-atelier-formal-text="true" class="text-xs sm:text-[13px] text-[#D2E3FC] leading-relaxed">${formalBundle.formalText}</p>
+              </div>
+              <div class="text-[11px] px-2.5 py-1 rounded-lg bg-[#202838] text-[#FDD663]">
+                Bridge: ${escHtml(formalBundle.bridgeText)}
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#131822] border border-[#81C995]/30 space-y-1">
+                <div class="text-[10px] mono uppercase text-[#81C995]">Local Street · ${escHtml(c.lang)}</div>
+                <p class="text-sm text-[#E8EAED] font-medium leading-relaxed">${c.text}</p>
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <div onclick="selectEdgeForCard('${c.uid}')" class="bg-[#181E2B] border ${isCounterSpotlight
@@ -2823,9 +3109,9 @@
                 <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${stageColors[c.stage] || ''}">
                   ${idx + 1}. ${c.stage}
                 </span>
-                <span class="text-[10px] mono text-[#9AA0A6]/70">${c.uid}</span>
+                <span class="text-[10px] mono text-[#9AA0A6]/70">${c.lens_id ? `${c.lens_id} · ` : ''}${c.uid}</span>
               </div>
-              <p class="text-[15px] leading-relaxed text-[#E8EAED] font-medium">${c.text}</p>
+              ${cardBodyHtml}
               ${bridgeHelp && c.lang === 'CZ_OVA'
             ? `<div class="mt-3.5 p-3 rounded-xl bg-[#131822] border border-white/[0.08] space-y-1.5 text-[11px]">
                        <div class="text-[#FDD663] mono">Say it: ${bridgeHelp.phonetics}</div>
@@ -2899,6 +3185,7 @@
       saveState();
       renderPersonaTabs();
       renderMechanicsBanner();
+      if (typeof renderPromotedPhraseBanner === 'function') renderPromotedPhraseBanner();
       renderCards();
       updateActiveEdgeBadge();
       if (typeof renderHauteSection === 'function') renderHauteSection();
@@ -7018,6 +7305,7 @@
       renderMechanicsBanner();
       renderStudioArenaPills();
       renderAtelierDial();
+      renderPromotedPhraseBanner();
       renderCards();
       updateActiveEdgeBadge();
       spinRoulette();
@@ -7029,6 +7317,11 @@
       renderWetworkSection();
       setupAtelierDialScrollMorph();
       hydrateBackendState();
+      window.addEventListener('focus', renderPromotedPhraseBanner);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) renderPromotedPhraseBanner();
+      });
+      window.addEventListener('polyglot:vault-updated', renderPromotedPhraseBanner);
     }
 
     // =========================================================================

@@ -142,6 +142,43 @@ def cmd_shards() -> None:
     console.print_json(json.dumps({"ok": True, "source": source, "written_shards": written}, ensure_ascii=False))
 
 
+@cli_app.command("build-data")
+def cmd_build_data() -> None:
+    """Validate declarative YAML in content/, compile db/*.json shards, and write db/manifest.json."""
+    from backend.config import settings
+    from backend.content_compiler import load_content_registry, validate_content_tree, write_db_manifest
+    from backend.services.sync_service import sync_service
+
+    try:
+        validated = validate_content_tree()
+        load_content_registry(force_reload=True)
+    except Exception as exc:
+        console.print(f"[bold red]Content validation failed:[/bold red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    source = "postgres"
+    try:
+        written = _run(sync_service.export_db_json_snapshots())
+    except Exception:
+        source = "seed_offline_fallback"
+        written = sync_service.export_offline_db_json_from_seed()
+
+    manifest = write_db_manifest(settings.db_json_dir)
+    console.print_json(
+        json.dumps(
+            {
+                "ok": True,
+                "source": source,
+                "content_summary": validated["summary"],
+                "manifest_files": manifest["file_count"],
+                "total_bytes": manifest["total_bytes"],
+                "written_shards": written,
+            },
+            ensure_ascii=False,
+        )
+    )
+
+
 @cli_app.command("stylize")
 def cmd_stylize(
     thought: str = typer.Argument(..., help="Raw thought in EN/DE/RU to transform into target regional speech"),

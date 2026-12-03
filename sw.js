@@ -1,13 +1,15 @@
-const CACHE_NAME = 'polyglot-riff-studio-v4.3';
+const CACHE_NAME = 'polyglot-riff-studio-v4.6';
 const PRECACHE_URLS = [
   './index.html',
   './manifest.webmanifest',
   './polyglot_m3.css',
   './polyglot_api_client.js',
+  './stanza_studio_engine.js',
   './polyglot-srs-cypher-migration.cypher',
   './regional_lyric_flashcards.html',
   './polyglot_riff_studio_v3_1_atelier_edition.html',
   './czech_register_switcher_widget.html',
+  './db/manifest.json',
   './db/polyglot_fabric.db.json',
   './db/cz_ova.db.json',
   './db/at_vie.db.json',

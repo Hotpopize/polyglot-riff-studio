@@ -57,6 +57,7 @@ def _write_compact_lyric_shard(target_path: Path, doc: dict[str, Any]) -> str:
     lines: list[str] = ["{"]
     scalar_keys = [
         "schema_version",
+        "stanza_schema_v",
         "uid",
         "title",
         "artist",
@@ -93,13 +94,35 @@ def _write_compact_lyric_shard(target_path: Path, doc: dict[str, Any]) -> str:
 
     tokens = doc.get("lyric_tokens") or []
     if not tokens:
-        lines.append('  "lyric_tokens": []')
+        lines.append('  "lyric_tokens": [],')
     else:
         lines.append('  "lyric_tokens": [')
         for t_idx, tok in enumerate(tokens):
             comma = "," if t_idx < len(tokens) - 1 else ""
             tok_json = json.dumps(tok, ensure_ascii=False, separators=(",", ":"), default=str)
             lines.append(f"    {tok_json}{comma}")
+        lines.append("  ],")
+
+    units = doc.get("stanza_units") or []
+    if not units:
+        lines.append('  "stanza_units": [],')
+    else:
+        lines.append('  "stanza_units": [')
+        for u_idx, unit in enumerate(units):
+            comma = "," if u_idx < len(units) - 1 else ""
+            unit_json = json.dumps(unit, ensure_ascii=False, separators=(",", ":"), default=str)
+            lines.append(f"    {unit_json}{comma}")
+        lines.append("  ],")
+
+    twins = doc.get("stanza_twins") or []
+    if not twins:
+        lines.append('  "stanza_twins": []')
+    else:
+        lines.append('  "stanza_twins": [')
+        for tw_idx, twin in enumerate(twins):
+            comma = "," if tw_idx < len(twins) - 1 else ""
+            twin_json = json.dumps(twin, ensure_ascii=False, separators=(",", ":"), default=str)
+            lines.append(f"    {twin_json}{comma}")
         lines.append("  ]")
 
     lines.append("}")
@@ -142,13 +165,17 @@ def _build_lyric_shard_doc(
     schema_version: str,
 ) -> dict[str, Any]:
     """Build per-song split lyric & token payload for db/lyrics/<uid>.lyrics.json."""
+    from backend.seed.song_lyrics_data import get_stanza_graph_for_song
+
     raw_stanzas = list(s.get("lyric_stanzas") or [])
     stanzas_lines = s.get("stanzas_lines") or [
         [ln for ln in (st if isinstance(st, list) else str(st).splitlines()) if ln != ""]
         for st in raw_stanzas
     ]
+    graph = get_stanza_graph_for_song(s["uid"])
     return {
         "schema_version": schema_version,
+        "stanza_schema_v": int(s.get("stanza_schema_v") or graph["stanza_schema_v"]),
         "uid": s["uid"],
         "title": s["title"],
         "artist": s["artist"],
@@ -161,6 +188,8 @@ def _build_lyric_shard_doc(
         "unique_token_count": int(s.get("unique_token_count") or 0),
         "stanzas_lines": stanzas_lines,
         "lyric_tokens": list(tokens or []),
+        "stanza_units": s.get("stanza_units") or graph["stanza_units"],
+        "stanza_twins": s.get("stanza_twins") or graph["stanza_twins"],
     }
 
 

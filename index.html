@@ -203,7 +203,7 @@
 
   <!-- MOBILE / LAN ACCESS, OFFLINE OUTBOX & 11-POINT STACK AUDIT MODAL -->
   <div id="mobile-sync-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeMobileSyncModal()">
-    <div class="bg-[#181E2B] border border-white/[0.12] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#181E2B] border border-white/[0.12] rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
         <div>
           <h2 class="text-sm font-semibold text-[#E8EAED]">Mobile Web &amp; Offline Sync</h2>
@@ -234,6 +234,25 @@
         <button onclick="flushOutboxFromModal()" class="w-full py-2 rounded-full bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/35 text-[#D2E3FC] font-semibold text-xs transition">
           Sync Offline Grades to Postgres + Neo4j
         </button>
+      </div>
+
+      <div class="bg-[#131822] border border-white/[0.08] rounded-2xl p-3.5 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#E8EAED] font-medium">Personal User Vault (Phone ↔ Laptop Backup)</span>
+          <span id="modal-vault-summary" class="mono text-[11px] text-[#9AA0A6]">0 events · 0 remixes</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="vault-export-btn" type="button" onclick="exportUserVaultFromModal()"
+            class="py-2 px-3 rounded-full bg-[#202838] hover:bg-[#283246] border border-white/[0.08] text-[#E8EAED] font-medium text-xs transition">
+            Export Vault JSON
+          </button>
+          <button id="vault-import-btn" type="button" onclick="document.getElementById('vault-import-file').click()"
+            class="py-2 px-3 rounded-full bg-[#81C995]/18 hover:bg-[#81C995]/28 border border-[#81C995]/40 text-[#CEEAD6] font-semibold text-xs transition">
+            Import &amp; Merge
+          </button>
+          <input id="vault-import-file" type="file" accept=".json,application/json" class="hidden" onchange="importUserVaultFromModal(this)" />
+        </div>
+        <div id="modal-vault-feedback" class="text-[11px] text-[#81C995] hidden"></div>
       </div>
 
       <div class="bg-[#131822] border border-white/[0.08] rounded-2xl p-3.5 space-y-2 text-xs">
@@ -599,15 +618,74 @@
       updateOutboxBadge();
     }
 
+    function refreshVaultSummary() {
+      const el = document.getElementById('modal-vault-summary');
+      if (!el || !window.PolyglotUserVault) return;
+      const sum = window.PolyglotUserVault.getSummary();
+      el.textContent = `${sum.reviewEventsCount} events · ${sum.lyricRemixesCount} remixes · ${sum.fsrsEdgesCount} FSRS`;
+    }
+
     async function openMobileSyncModal() {
       document.getElementById('mobile-sync-modal').classList.remove('hidden');
       updateOutboxBadge();
+      refreshVaultSummary();
       if (window.PolyglotAPI) {
         document.getElementById('custom-origin-input').value = window.PolyglotAPI.baseOrigin;
         const net = await window.PolyglotAPI.fetchNetworkInfo();
         if (net && net.primary_lan_url) {
           document.getElementById('lan-url-input').value = net.primary_lan_url;
         }
+      }
+    }
+
+    function exportUserVaultFromModal() {
+      if (!window.PolyglotUserVault) return;
+      const payload = window.PolyglotUserVault.exportVault();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `polyglot-vault-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const fb = document.getElementById('modal-vault-feedback');
+      if (fb) {
+        fb.textContent = `Exported ${payload.reviewEvents.length} review events & ${payload.lyricRemixes.length} remixes.`;
+        fb.classList.remove('hidden');
+      }
+      refreshVaultSummary();
+    }
+
+    async function importUserVaultFromModal(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      const fb = document.getElementById('modal-vault-feedback');
+      if (!file || !window.PolyglotUserVault) return;
+      try {
+        const text = await file.text();
+        const res = window.PolyglotUserVault.importVault(text);
+        refreshVaultSummary();
+        updateOutboxBadge();
+        if (fb) {
+          fb.textContent = `Merged +${res.addedEvents} events, +${res.addedRemixes} remixes (${res.mergedFsrsEdges} total FSRS edges).`;
+          fb.className = 'text-[11px] text-[#81C995]';
+          fb.classList.remove('hidden');
+        }
+        const frame = document.getElementById('suite-frame');
+        if (frame && frame.contentWindow && typeof frame.contentWindow.renderUnifiedStudio === 'function') {
+          frame.contentWindow.renderUnifiedStudio();
+        }
+      } catch (err) {
+        if (fb) {
+          fb.textContent = `Import failed: ${err && err.message ? err.message : err}`;
+          fb.className = 'text-[11px] text-[#F28B82]';
+          fb.classList.remove('hidden');
+        }
+      } finally {
+        inputEl.value = '';
       }
     }
 

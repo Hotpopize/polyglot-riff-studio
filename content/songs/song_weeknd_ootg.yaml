@@ -1,0 +1,166 @@
+uid: SONG_WEEKND_OOTG
+title: One of the Girls
+artist: The Weeknd, JENNIE, Lily-Rose Depp
+register_id: EN_YYC
+source_url: https://www.letras.com/the-weeknd/one-of-the-girls-feat-jennie-lily-rose-depp/
+reach_channel: agent-reach+jina
+stanzas:
+- - Lock me up and throw away the key
+  - He knows how to get the best out of me
+  - I'm no force for the world to see
+  - Trade my whole life just to be
+- - Tell nobody I control you
+  - I broke you just to own you
+  - They can't tell that I love you
+  - '''Cause you''re loyal, baby'
+  - I love when you're submissive
+  - You love it when I break skin
+  - You feel pain without flinchin'
+  - So say it
+- - Give me tough love
+  - Leave me with nothin' when I come down
+  - My kind of love
+  - Push me and choke me till I pass out
+- - We don't gotta be in love, no
+  - I don't gotta be the one, no
+  - I just wanna be one of your girls tonight
+  - We don't gotta be in love, no
+  - I don't gotta be the one, no
+  - I just wanna be one of your girls tonight, oh-oh-oh
+- - Push me down, hold me down
+  - Spit in my mouth while you turn me out
+  - I wanna take your light inside
+  - Tear me down, snuff me out
+  - Hands on my neck while you push it up
+  - And I'm screamin' out
+- - Give me tough love
+  - Leave me with nothin' when I come down
+  - My kind of love
+  - Force me and leave me with no breath
+- - We don't gotta be in love, no
+  - I don't gotta be the one, no
+  - I just wanna be one of your girls tonight (tonight)
+  - We don't gotta be in love, no
+  - I don't gotta be the one, no (oh)
+  - I just wanna be one of your girls tonight, oh-oh-oh
+- - Lock me up and throw away the key
+  - He knows how to get the best out of me
+  - I'm no force for the world to see
+  - Trade my whole life just to be
+  - Top of the world, but I'm still not free
+  - This is a secret that I keep
+  - Until it's gone, I can never find peace
+  - Waste my whole life just to be
+- - We don't gotta be in love, no
+  - I don't gotta be the one, no
+  - I just wanna be one of your girls tonight (tonight)
+  - We don't gotta be in love, no
+  - I don't gotta be the one, no (oh)
+  - I just wanna be one of your girls tonight (oh), oh-oh-oh
+stanza_units:
+- stanza_id: STZ_WEEKND_01
+  stanza_index: 0
+  role: VERSE
+  pragmatic_frame: FATE_AND_RETURN
+  frame_label: All-In Frequency & Zero Half-Measures
+  lines:
+  - line_no: 1
+    text: Lock me up and throw away the key / He knows how to get the best out of me
+    stress_cue: Low smoky vocal fry on 'throw away the key'.
+    literal_en: Full commitment + someone who unlocks your peak output.
+    working_meaning: No half-measures when you respect someone who brings out your edge.
+    grammar_tag: 'Idiom: ''get the best out of [someone]'''
+    false_friend_shield: null
+    mlf_gate: honestly
+  - line_no: 2
+    text: Trade my whole life just to be
+    stress_cue: Minimal pause — nocturnal tension hang.
+    literal_en: Trading safe routine for total intensity.
+    working_meaning: High-stakes devotion beats ordinary comfort.
+    grammar_tag: Compare CZ 'zpečetěný osud'
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_WEEKND_01_A
+    label: Bringing out peak edge with zero half-measures
+    spoken_std: Great partnerships challenge you to operate at your highest level.
+    spoken_local: Lock it in, throw away the key—stick with people who pull your best out.
+    register_delta: Formal 'highest level' → nocturnal intensity 'throw away the key'
+    mlf_switch:
+      gate_token: honestly
+      gate_rule: Clause boundary after 'best out of me'.
+      after_clause: best out of me
+    spoken_parallels:
+      EN_YYC:
+        std: Stay close to people who draw out your best work.
+        local: Zero half-measures—stick with whoever pulls the best out of you.
+        gate: honestly
+      CZ_OVA:
+        std: Zůstávejte u lidí, kteří z vás dostanou to nejlepší.
+        local: Žádné napůl, bo člověk patří tam, kde z něj vyrostou výsledky.
+        gate: bo
+      AT_VIE:
+        std: Bleib dort, wo man das Beste aus dir herausholt.
+        local: Keine halben Sachen — bleib dort, wo die Funken springen.
+        gate: ganz ehrlich
+      RU_ALA:
+        std: Держись тех, кто раскрывает твой лучший потенциал.
+        local: Без полумер — оставайся там, где из тебя высекают искру.
+        gate: короче
+      ES_SOT:
+        std: Rodéate de quien saca lo mejor de tu talento.
+        local: Nada a medias tintas, tío — quédate donde te sacan el duende.
+        gate: la verdad
+- stanza_id: STZ_WEEKND_04
+  stanza_index: 3
+  role: CHORUS
+  pragmatic_frame: CANDID_SELF_CHECK
+  frame_label: Dropping Labels for Present Chemistry
+  lines:
+  - line_no: 1
+    text: We don't gotta be in love, no / I don't gotta be the one, no
+    stress_cue: Flat unbothered assurance on both 'no' drops.
+    literal_en: No forced labels or stiff promises required tonight.
+    working_meaning: Remove pressure labels so authentic chemistry breathes in the moment.
+    grammar_tag: Spoken contraction 'don't gotta' = don't have to
+    false_friend_shield: null
+    mlf_gate: look
+  - line_no: 2
+    text: I just wanna be one of your girls tonight
+    stress_cue: Soft exhale — intimate frequency lock.
+    literal_en: Chosen intensity tonight over formal titles.
+    working_meaning: Presence right now > empty labels.
+    grammar_tag: 'Chameleon frame: disarming pressure before pivoting'
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_WEEKND_04_A
+    label: Removing stiff labels to let real chemistry breathe
+    spoken_std: We do not need rigid formal labels to work brilliantly right now.
+    spoken_local: Forget rigid labels tonight—let's stay on the same wavelength right now.
+    register_delta: Formal 'rigid labels' → nocturnal disarm 'no labels, just right now'
+    mlf_switch:
+      gate_token: look
+      gate_rule: Clause boundary after 'be the one, no'.
+      after_clause: be the one, no
+    spoken_parallels:
+      EN_YYC:
+        std: Let us skip stiff labels and see if the chemistry works tonight.
+        local: No stiff titles needed—let's just ride the right wavelength tonight.
+        gate: look
+      CZ_OVA:
+        std: Nepotřebujeme prázdné nálepky, stačí dobrá shoda tady a teď.
+        local: Žádné velké sliby na papíře — stačí, že to teď večer sedí.
+        gate: hele
+      AT_VIE:
+        std: Wir brauchen keine steifen Etiketten für einen guten Abend.
+        local: Braucht kein großes Etikett — Hauptsache die Wellenlänge passt heut.
+        gate: schau
+      RU_ALA:
+        std: Нам не нужны громкие ярлыки, когда есть живое взаимопонимание.
+        local: Не надо лишних ярлыков, родной — главное, что мы на одной волне сейчас.
+        gate: слушай
+      ES_SOT:
+        std: No hacen falta etiquetas rígidas para disfrutar esta sintonía.
+        local: Aquí sobran etiquetas, tío — vamos a disfrutar la noche sin guion.
+        gate: oye

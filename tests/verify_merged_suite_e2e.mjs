@@ -438,6 +438,343 @@ async function main() {
       check(r.desc, true);
     }
 
+    console.log('\n=== 7. Verifying Stanza-to-Street Phase 1 Engine ===');
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?app=regional_lyric_flashcards.html` });
+    await waitUntil(cdp, `
+      typeof document.getElementById('suite-frame')?.contentWindow?.StanzaStudioEngine?.getState === 'function' &&
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stanzaStudioSection')?.querySelector('#stzModeBtn_map'))
+    `, 12000, 'StanzaStudioEngine mounted');
+
+    await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      w.selectTrack(0);
+    })()`);
+    await waitUntil(cdp, `
+      document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('[data-stanza-id^="STZ_CZ_OVA_"]').length === 4
+    `, 12000, 'Ostrava 4 normalized stanzas loaded');
+
+    const mapCheck = await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      return {
+        stanzaCount: d.querySelectorAll('[data-stanza-id^="STZ_CZ_OVA_"]').length,
+        enGlossCount: d.querySelectorAll('[data-en-gloss="true"]').length,
+        ffCount: d.querySelectorAll('[data-false-friend-shield="true"]').length,
+        twinCount: d.querySelectorAll('[data-twin-edge]').length
+      };
+    })()`);
+    check('Ostrava Stanza Map renders 4 real stanzas, English glosses, False-Friend shield & Cross-Song twins',
+      mapCheck.stanzaCount === 4 && mapCheck.enGlossCount > 0 && mapCheck.ffCount > 0 && mapCheck.twinCount >= 2,
+      JSON.stringify(mapCheck)
+    );
+
+    // Zero-EN toggle hides English glosses cleanly
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.getElementById('stzZeroEnToggle').click();
+    })()`);
+    const zeroEnState = await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      const btn = d.getElementById('stzZeroEnToggle');
+      return {
+        active: btn?.getAttribute('data-zero-en-active') === 'true',
+        enGlossCount: d.querySelectorAll('[data-en-gloss="true"]').length
+      };
+    })()`);
+    check('Zero-EN toggle hides English gloss blocks for direct L2<->L3 immersion',
+      zeroEnState.active && zeroEnState.enGlossCount === 0,
+      JSON.stringify(zeroEnState)
+    );
+    await cdp.eval(`(() => {
+      document.getElementById('suite-frame').contentDocument.getElementById('stzZeroEnToggle').click();
+    })()`);
+
+    // Twin Drill -> Reveal -> Flip Direction -> Grade 5 into unified FSRS
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.querySelector('[data-twin-drill-edge]').click();
+    })()`);
+    const switchInit = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const d = w.document;
+      return {
+        mode: w.StanzaStudioEngine.getState().activeMode,
+        hasRevealBtn: Boolean(d.getElementById('stzRevealSwitchBtn')),
+        blurred: d.getElementById('stzSwitchTargetText')?.classList.contains('blur-sm')
+      };
+    })()`);
+    check('Clicking Cross-Song Twin Drill opens 2+2 Switch Drill with blurred Target Recall',
+      switchInit.mode === 'switch' && switchInit.hasRevealBtn && switchInit.blurred,
+      JSON.stringify(switchInit)
+    );
+
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.getElementById('stzRevealSwitchBtn').click();
+    })()`);
+    const switchRevealedState = await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      return {
+        blurredAfter: d.getElementById('stzSwitchTargetText')?.classList.contains('blur-sm'),
+        gradeBtnCount: d.querySelectorAll('[data-stz-grade]').length
+      };
+    })()`);
+    check('Revealing Target Switch unblurs target phrase and renders 1-5 FSRS grading buttons',
+      !switchRevealedState.blurredAfter && switchRevealedState.gradeBtnCount === 5,
+      JSON.stringify(switchRevealedState)
+    );
+
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.querySelector('[data-stz-grade="5"]').click();
+      d.getElementById('stzSwitchDirBtn').click();
+    })()`);
+    const switchAfterGradeAndFlip = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const storeRaw = localStorage.getItem('polyglot_unified_fsrs_v42');
+      const store = storeRaw ? JSON.parse(storeRaw) : {};
+      const stzEdgeKeys = Object.keys(store.byEdgeId || {}).filter(k => k.startsWith('STZ_SW_'));
+      return {
+        stzEdgeKeys,
+        dir: w.StanzaStudioEngine.getState().switchDirection
+      };
+    })()`);
+    check('Switch Drill grade persists STZ_SW_* stability to unified FSRS & direction flips cleanly',
+      switchAfterGradeAndFlip.stzEdgeKeys.length >= 1 && switchAfterGradeAndFlip.dir === 'tgt_to_src',
+      JSON.stringify(switchAfterGradeAndFlip)
+    );
+
+    // Street Remix mode: Local vs Std morph, Lens select, Save to Custom Deck
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.getElementById('stzModeBtn_remix').click();
+    })()`);
+    const remixLocalText = await cdp.eval(`(() => {
+      return document.getElementById('suite-frame').contentDocument.getElementById('stzRemixEditor')?.value || '';
+    })()`);
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.getElementById('stzRemixReg_std').click();
+      d.getElementById('stzLensBtn_FERGUSON').click();
+      d.getElementById('stzSaveRemixBtn').click();
+    })()`);
+    const remixAfter = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const d = w.document;
+      const savedRaw = localStorage.getItem('polyglot_stanza_remixes_v1');
+      const saved = savedRaw ? JSON.parse(savedRaw) : [];
+      return {
+        stdText: d.getElementById('stzRemixEditor')?.value || '',
+        lensId: w.StanzaStudioEngine.getState().remixLensId,
+        regMode: w.StanzaStudioEngine.getState().remixRegisterMode,
+        savedCount: Array.isArray(saved) ? saved.length : 0,
+        savedLens: saved[0]?.lensId || null
+      };
+    })()`);
+    check('Street Remix morphs text between Local and Standard, selects FERGUSON lens & saves remix',
+      Boolean(remixLocalText) && Boolean(remixAfter.stdText) && remixLocalText !== remixAfter.stdText &&
+      remixAfter.lensId === 'FERGUSON' && remixAfter.regMode === 'std' &&
+      remixAfter.savedCount >= 1 && remixAfter.savedLens === 'FERGUSON',
+      JSON.stringify({ remixLocalLen: remixLocalText.length, ...remixAfter })
+    );
+
+    // Switch to Track 1 (Vienna Calling), return to Map mode, and verify anchor stanzas hydrate cleanly
+    await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      w.selectTrack(1);
+      w.document.getElementById('stzModeBtn_map').click();
+    })()`);
+    await waitUntil(cdp, `
+      document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('[data-stanza-id^="STZ_AT_VIE_"]').length === 2
+    `, 12000, 'Vienna Calling anchor stanzas loaded');
+    check('Switching to Track 1 (Vienna Calling) loads 2 normalized anchor stanzas', true);
+
+    console.log('\n=== 8. Verifying PolyglotUserVault, Event Log & Sync Modal Backup ===');
+    const vaultCheck = await cdp.eval(`(async () => {
+      await openMobileSyncModal();
+      const summaryText = document.getElementById('modal-vault-summary')?.textContent || '';
+      const exported = window.PolyglotUserVault.exportVault();
+      closeMobileSyncModal();
+
+      const existingEvt = exported.reviewEvents[0] || {
+        eventId: 'evt_dup_fallback',
+        ts: new Date().toISOString(),
+        edgeId: 'E_CZ_3',
+        score: 5,
+        stability: 4.5,
+        retrievability: 99,
+        drills: 1
+      };
+      const phoneVault = {
+        vaultFormat: 'polyglot-user-vault',
+        schemaVersion: '1.0',
+        exportedAt: new Date().toISOString(),
+        deviceId: 'dev_phone_remote',
+        reviewEvents: [
+          existingEvt,
+          {
+            eventId: 'evt_phone_test_1',
+            ts: new Date().toISOString(),
+            deviceId: 'dev_phone_remote',
+            edgeId: 'STZ_SW_PHONE_TEST',
+            cardUid: 'CHK_PHONE_TEST',
+            score: 5,
+            stability: 6.4,
+            retrievability: 99,
+            drills: 1
+          }
+        ],
+        lyricRemixes: [
+          {
+            id: 'rem_phone_test_1',
+            songUid: 'SONG_CZ_OVA_NOHAVICA',
+            stanzaId: 'STZ_CZ_OVA_01',
+            arenaId: 'terrace',
+            registerId: 'CZ_OVA',
+            registerMode: 'local',
+            lensId: 'DEADPAN',
+            text: 'Remote phone test remix line',
+            createdAt: new Date().toISOString()
+          }
+        ],
+        customSpinOffs: {}
+      };
+      const mergeRes = window.PolyglotUserVault.importVault(phoneVault);
+      const fsrsAfter = JSON.parse(localStorage.getItem('polyglot_unified_fsrs_v42') || '{}');
+      const remixesAfter = JSON.parse(localStorage.getItem('polyglot_stanza_remixes_v1') || '[]');
+      const evtIds = window.PolyglotUserVault.readVault().reviewEvents.map(e => e.eventId);
+      const dupCount = evtIds.filter(id => id === existingEvt.eventId).length;
+
+      // Also test promotePhraseToAtelier / consumePromotedPhrase round-trip
+      window.PolyglotUserVault.promotePhraseToAtelier({
+        phrase: 'hořké moje štěstí',
+        spokenStd: 'Je to náročná práce.',
+        spokenLocal: 'Je to hořké štěstí, bo tady to fachá.',
+        registerId: 'CZ_OVA',
+        arenaId: 'b2b',
+        sourceSongTitle: 'Ostrava',
+        stanzaId: 'STZ_CZ_OVA_01'
+      });
+      const consumed1 = window.PolyglotUserVault.consumePromotedPhrase();
+      const consumed2 = window.PolyglotUserVault.consumePromotedPhrase();
+
+      return {
+        summaryText,
+        vaultFormat: exported.vaultFormat,
+        exportedEvents: exported.reviewEvents.length,
+        exportedRemixes: exported.lyricRemixes.length,
+        mergeRes,
+        hasPhoneEdge: Boolean(fsrsAfter.byEdgeId?.STZ_SW_PHONE_TEST),
+        hasPhoneRemix: remixesAfter.some(r => r.id === 'rem_phone_test_1'),
+        dupCount,
+        promotedPhrase: consumed1?.phrase || null,
+        promotedRegisterId: consumed1?.registerId || null,
+        clearedAfterConsume: consumed2 === null
+      };
+    })()`);
+    check('Hub Sync modal displays live Vault counts & exports polyglot-user-vault JSON',
+      vaultCheck.vaultFormat === 'polyglot-user-vault' &&
+      vaultCheck.exportedEvents >= 2 &&
+      vaultCheck.exportedRemixes >= 1 &&
+      /\d+\s+events/.test(vaultCheck.summaryText),
+      JSON.stringify({ summaryText: vaultCheck.summaryText, evts: vaultCheck.exportedEvents, rem: vaultCheck.exportedRemixes })
+    );
+    check('Vault importVault performs conflict-free union (dedups events & merges FSRS + remixes)',
+      vaultCheck.mergeRes?.ok === true &&
+      vaultCheck.mergeRes?.addedEvents === 1 &&
+      vaultCheck.mergeRes?.addedRemixes === 1 &&
+      vaultCheck.dupCount === 1 &&
+      vaultCheck.hasPhoneEdge &&
+      vaultCheck.hasPhoneRemix,
+      JSON.stringify(vaultCheck.mergeRes)
+    );
+    check('Vault promotePhraseToAtelier & consumePromotedPhrase round-trip & clear cleanly',
+      vaultCheck.promotedPhrase === 'hořké moje štěstí' &&
+      vaultCheck.promotedRegisterId === 'CZ_OVA' &&
+      vaultCheck.clearedAfterConsume,
+      JSON.stringify({ promotedPhrase: vaultCheck.promotedPhrase, promotedRegisterId: vaultCheck.promotedRegisterId, clearedAfterConsume: vaultCheck.clearedAfterConsume })
+    );
+
+    console.log('\n=== 9. Verifying Sprint 1 Two-Speed Boundary, Dialect Verbosity & Atelier Formal/Informal ===');
+    // Reset Track to Ostrava & inspect Anthems above-the-fold boundary
+    await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      w.selectTrack(0);
+      w.document.getElementById('stzModeBtn_remix').click();
+    })()`);
+    await new Promise(r => setTimeout(r, 300));
+    const antBoundary = await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      const drawer = d.getElementById('legacyAnthemDrawer');
+      const stzRect = d.getElementById('stanzaStudioSection')?.getBoundingClientRect();
+      const drawerRect = drawer?.getBoundingClientRect();
+      d.getElementById('stzVerbosity_punchy').click();
+      const punchyLen = (d.getElementById('stzRemixEditor')?.value || '').length;
+      d.getElementById('stzVerbosity_verbose').click();
+      const verboseLen = (d.getElementById('stzRemixEditor')?.value || '').length;
+      return {
+        drawerCollapsed: drawer && !drawer.open,
+        stzAboveDrawer: Boolean(stzRect && drawerRect && stzRect.top < drawerRect.top),
+        punchyLen,
+        verboseLen
+      };
+    })()`);
+    check('Anthems places Stanza Studio above collapsed legacy 4-C drawer & Verbosity Dial scales cleanly',
+      antBoundary.drawerCollapsed && antBoundary.stzAboveDrawer &&
+      antBoundary.verboseLen > antBoundary.punchyLen + 25,
+      JSON.stringify(antBoundary)
+    );
+
+    // Promote Dialect Remix straight into Atelier 4-C Lab
+    await cdp.eval(`(() => {
+      document.getElementById('suite-frame').contentDocument.getElementById('stzPromoteAtelierBtn').click();
+    })()`);
+    await waitUntil(cdp, `
+      document.getElementById('suite-frame')?.getAttribute('data-active-app') === 'polyglot_riff_studio_v3_1_atelier_edition.html' &&
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('atelier-promoted-phrase-banner')) &&
+      !document.getElementById('suite-frame').contentDocument.getElementById('atelier-promoted-phrase-banner').classList.contains('hidden')
+    `, 12000, 'Atelier received promoted lyric phrase banner');
+
+    const beforeCardCount = await cdp.eval(`
+      document.getElementById('suite-frame').contentDocument.getElementById('cards-container').children.length
+    `);
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.getElementById('promoted-stage-select').value = 'COUNTERACT';
+      d.getElementById('btn-commit-promoted-card').click();
+    })()`);
+    await new Promise(r => setTimeout(r, 200));
+    const afterCommit = await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      const bannerHidden = d.getElementById('atelier-promoted-phrase-banner').classList.contains('hidden');
+      const cardCount = d.getElementById('cards-container').children.length;
+      const consumed = window.PolyglotUserVault.peekPromotedPhrase();
+      return { bannerHidden, cardCount, consumedNull: consumed === null };
+    })()`);
+    check('Promoting lyric phrase to Atelier shows banner, commits custom 4-C card & clears pending queue',
+      afterCommit.bannerHidden && afterCommit.consumedNull && afterCommit.cardCount === beforeCardCount + 1,
+      JSON.stringify({ beforeCardCount, ...afterCommit })
+    );
+
+    // Test Atelier Formal Std & Compare Both 4-C Register Modes
+    const regCompare = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const d = w.document;
+      d.getElementById('atelier-reg-formal').click();
+      const formalCount = d.querySelectorAll('[data-atelier-formal-text="true"]').length;
+      d.getElementById('atelier-reg-compare').click();
+      const compareCount = d.querySelectorAll('[data-atelier-compare="true"]').length;
+      d.getElementById('atelier-reg-local').click();
+      return {
+        formalCount,
+        compareCount,
+        finalMode: w.getAtelierState().registerMode
+      };
+    })()`);
+    check('Atelier 4-C toggle switches between Local Dialect, Formal Std & Compare Both',
+      regCompare.formalCount >= 4 && regCompare.compareCount >= 4 && regCompare.finalMode === 'local',
+      JSON.stringify(regCompare)
+    );
+
     check('Zero browser console errors & zero uncaught page exceptions across merged suite',
       cdp.consoleErrors.length === 0 && cdp.pageExceptions.length === 0,
       `consoleErrors=${JSON.stringify(cdp.consoleErrors)}, exceptions=${JSON.stringify(cdp.pageExceptions)}`
@@ -449,7 +786,9 @@ async function main() {
     proc.kill();
     server.close();
     await new Promise(r => setTimeout(r, 400));
-    fs.rmSync(userDataDir, { recursive: true, force: true });
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 250 });
+    } catch (_) { }
   }
 }
 

@@ -1,0 +1,142 @@
+uid: SONG_EN_YYC_LOVERBOY
+title: Working for the Weekend
+artist: Loverboy
+register_id: EN_YYC
+source_url: https://www.letras.com/loverboy/working-for-the-weekend/
+reach_channel: agent-reach+jina
+stanzas:
+- - Everyone's watching, to see what you will do,
+  - everyone's looking at you, oh!
+  - Everyone's wondering, will you come out tonight,
+  - everyone's trying to get it right, get it right!
+- - Everybody's working for the weekend,
+  - everybody wants a little romance,
+  - everybody's goin' off the deep end,
+  - everybody needs a second chance, oh!
+- - You want a piece of my heart,
+  - you better start from the start,
+  - you wanna be in the show —
+  - come on baby, let's go!
+- - Everyone's looking to see if it was you,
+  - everyone wants you to come through,
+  - everyone's hoping it'll all work out,
+  - everyone's waiting, they're holding out!
+- - Everybody's working for the weekend,
+  - everybody wants a little romance,
+  - everybody's goin' off the deep end,
+  - everybody needs a second chance, oh!
+- - You want a piece of my heart, you better start from the start,
+  - you wanna be in the show — come on baby, let's go!
+  - You want a piece of my heart, you better start from the start,
+  - you wanna be in the show — come on baby, let's go!
+- - 'Hold on a second, bud — everybody''s working for the weekend, and this is the real deal:'
+  - stop being all hat and no cattle, zero corporate polish, crank the amp to eleven;
+  - don't leave that 69 Mustang collecting dust in the garage all summer —
+  - kick the garage doors open tonight and just give ’er!
+stanza_units:
+- stanza_id: STZ_EN_YYC_02
+  stanza_index: 1
+  role: CHORUS
+  pragmatic_frame: ANTI_GLOSS_REALISM
+  frame_label: Outworking the Clock vs. Real Drive
+  lines:
+  - line_no: 1
+    text: Everybody's working for the weekend,
+    stress_cue: Punchy Western snare downbeat on 'working'.
+    literal_en: Everybody is clocking hours waiting for Friday.
+    working_meaning: Most people just phone it in waiting for quitting time.
+    grammar_tag: Compare CZ 'dělat jen do fajrontu'
+    false_friend_shield: null
+    mlf_gate: null
+  - line_no: 2
+    text: everybody wants a little romance, everybody needs a second chance, oh!
+    stress_cue: Lift pitch slightly on 'second chance', hold steady.
+    literal_en: Everyone wants spark and a fresh shot.
+    working_meaning: Underneath cautious talk, everyone actually wants real momentum.
+    grammar_tag: 'Idiom: ''go off the deep end'' = commit boldly'
+    false_friend_shield: null
+    mlf_gate: listen bud
+  extracted_chunks:
+  - chunk_id: CHK_EN_YYC_02_A
+    label: Flipping clock-watching into real momentum
+    spoken_std: Most people merely wait for Friday instead of building something real.
+    spoken_local: Everybody's clocking hours for Friday, bud—let's actually crank it up.
+    register_delta: Boardroom 'wait for Friday' → Calgary shop-floor 'bud / crank it / give ’er'
+    mlf_switch:
+      gate_token: listen bud
+      gate_rule: Clause break after 'second chance'.
+      after_clause: needs a second chance
+    spoken_parallels:
+      EN_YYC:
+        std: Too many teams just run out the clock rather than shipping value.
+        local: Everybody's coasting to the weekend, bud—let's open the throttle.
+        gate: listen bud
+      CZ_OVA:
+        std: Většina lidí jen čeká na konec pracovní doby.
+        local: Každý jen čeká na fajront, bo chybí chuť do toho pořádně šlápnout.
+        gate: bo
+      AT_VIE:
+        std: Viele sitzen einfach nur ihre Zeit ab.
+        local: Alle warten nur aufs Wochenende — dabei könnten wir heut was anreißen.
+        gate: aber geh
+      RU_ALA:
+        std: Большинство просто отбывает часы до выходных.
+        local: Все просто тянут смену до пятницы, а по-настоящему мало кто горит.
+        gate: короче
+      ES_SOT:
+        std: Mucha gente solo espera el fin de semana sin implicarse.
+        local: Todos mirando el reloj, tío, en vez de mojarse de verdad.
+        gate: mira
+- stanza_id: STZ_EN_YYC_03
+  stanza_index: 2
+  role: VERSE
+  pragmatic_frame: CANDID_SELF_CHECK
+  frame_label: Start from Honest Ground Zero
+  lines:
+  - line_no: 1
+    text: You want a piece of my heart, you better start from the start,
+    stress_cue: Snap 'start from the start' cleanly on Beats 3–4.
+    literal_en: If you want real commitment, begin honestly from the root.
+    working_meaning: Don't ask for late-stage payoff without putting real skin in first.
+    grammar_tag: 'Direct challenge cadence: ''You better...'''
+    false_friend_shield: null
+    mlf_gate: real talk
+  - line_no: 2
+    text: you wanna be in the show — come on baby, let's go!
+    stress_cue: Drop hesitation on 'let's go!' — warm forward pull.
+    literal_en: If you want in the arena — stop stalling, let's move!
+    working_meaning: 'Clean binary close: step in or step aside.'
+    grammar_tag: Open-loop transition into Curiosity/Action
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_EN_YYC_03_A
+    label: 'No shortcuts: start honestly and move'
+    spoken_std: If we want real traction, we should align from first principles.
+    spoken_local: If you want in on the real build, quit stalling and let's give ’er.
+    register_delta: Std 'first principles' → Western directness 'start from the start / give ’er'
+    mlf_switch:
+      gate_token: real talk
+      gate_rule: Clause boundary after 'start from the start'.
+      after_clause: start from the start
+    spoken_parallels:
+      EN_YYC:
+        std: If you want serious results, begin honestly from square one.
+        local: Want a piece of the action? Start clean and let's roll.
+        gate: real talk
+      CZ_OVA:
+        std: Pokud chcete reálný výsledek, musíte začít poctivě od základu.
+        local: Chceš být u toho? Tak začni na rovinu od nuly a jedem.
+        gate: na rovinu
+      AT_VIE:
+        std: Wenn man echte Resultate will, fängt man ehrlich von vorn an.
+        local: Wennst dabei sein willst, dann gemma's von vorn an.
+        gate: gemma
+      RU_ALA:
+        std: Если хочешь реального результата, начинай честно с самого начала.
+        local: Хочешь быть в теме — начинаем с чистого листа и погнали.
+        gate: давай
+      ES_SOT:
+        std: Si quieres resultados reales, hay que empezar con honestidad.
+        local: Si quieres entrar al ruedo, empieza por el principio y mójate.
+        gate: oye

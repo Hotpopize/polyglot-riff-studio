@@ -14,6 +14,12 @@
   const CONTEXT_STORAGE_KEY = 'polyglot_active_context_v34';
   const UNIFIED_FSRS_STORAGE_KEY = 'polyglot_unified_fsrs_v42';
   const LEGACY_ANTHEM_FSRS_KEY = 'polyglot_anthem_fsrs_v37';
+  const VAULT_STORAGE_KEY = 'polyglot_user_vault_v1';
+  const VAULT_DEVICE_KEY = 'polyglot_device_id_v1';
+  const PROMOTED_PHRASE_KEY = 'polyglot_promoted_phrase_v1';
+  const LYRIC_REMIX_STORAGE_KEY = 'polyglot_stanza_remixes_v1';
+  const CUSTOM_SPINOFFS_STORAGE_KEY = 'polyglot_arena_spinoffs_v1';
+  const ATELIER_STATE_STORAGE_KEY = 'POLYGLOT_NEO4J_RIFF_STATE_V3_1';
   const LEGACY_APP_ROUTES = {
     'polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html': {
       appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html',
@@ -1618,6 +1624,15 @@
       if (rec.cardUid) store.byCardUid[rec.cardUid] = rec;
       store.updatedAt = Date.now();
       writeUnifiedFsrsStore(store);
+      appendReviewEventToVault({
+        edgeId: rec.edgeId,
+        cardUid: rec.cardUid,
+        score: rec.lastGrade,
+        stability: rec.stability,
+        retrievability: rec.retrievability,
+        drills: rec.drills,
+        ts: rec.updatedAt
+      });
       broadcastFsrsSync(store);
       return rec;
     },
@@ -1625,8 +1640,339 @@
     mergeStore: mergeFsrsStore
   };
 
+  // =========================================================================
+  // UNIFIED PORTABLE USER VAULT (PolyglotUserVault) + APPEND-ONLY EVENT LOG
+  // =========================================================================
+  function readJsonStorage(key, fallback) {
+    try {
+      if (!global.localStorage) return fallback;
+      const raw = global.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeJsonStorage(key, value) {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(key, JSON.stringify(value));
+      }
+    } catch (_) { }
+  }
+
+  function getVaultDeviceId() {
+    try {
+      if (!global.localStorage) return 'dev_ephemeral';
+      let id = global.localStorage.getItem(VAULT_DEVICE_KEY);
+      if (!id) {
+        id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        global.localStorage.setItem(VAULT_DEVICE_KEY, id);
+      }
+      return id;
+    } catch (_) {
+      return 'dev_ephemeral';
+    }
+  }
+
+  function createEmptyVault() {
+    return {
+      vaultFormat: 'polyglot-user-vault',
+      schemaVersion: '1.0',
+      deviceId: getVaultDeviceId(),
+      reviewEvents: [],
+      lyricRemixes: [],
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function readUserVault() {
+    const parsed = readJsonStorage(VAULT_STORAGE_KEY, null);
+    if (!parsed || typeof parsed !== 'object') return createEmptyVault();
+    return {
+      vaultFormat: 'polyglot-user-vault',
+      schemaVersion: '1.0',
+      deviceId: parsed.deviceId || getVaultDeviceId(),
+      reviewEvents: Array.isArray(parsed.reviewEvents) ? parsed.reviewEvents : [],
+      lyricRemixes: Array.isArray(parsed.lyricRemixes) ? parsed.lyricRemixes : [],
+      updatedAt: parsed.updatedAt || new Date().toISOString()
+    };
+  }
+
+  function writeUserVault(vault) {
+    const clean = {
+      vaultFormat: 'polyglot-user-vault',
+      schemaVersion: '1.0',
+      deviceId: vault.deviceId || getVaultDeviceId(),
+      reviewEvents: Array.isArray(vault.reviewEvents) ? vault.reviewEvents.slice(-2000) : [],
+      lyricRemixes: Array.isArray(vault.lyricRemixes) ? vault.lyricRemixes.slice(0, 60) : [],
+      updatedAt: new Date().toISOString()
+    };
+    writeJsonStorage(VAULT_STORAGE_KEY, clean);
+    return clean;
+  }
+
+  function appendReviewEventToVault(evt) {
+    const vault = readUserVault();
+    const entry = {
+      eventId: evt?.eventId || `evt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      ts: evt?.ts || new Date().toISOString(),
+      deviceId: evt?.deviceId || getVaultDeviceId(),
+      edgeId: evt?.edgeId || null,
+      cardUid: evt?.cardUid || null,
+      score: Number(evt?.score || 3),
+      stability: Number(evt?.stability || 4.0),
+      retrievability: Number(evt?.retrievability ?? 95),
+      drills: Number(evt?.drills || 1)
+    };
+    vault.reviewEvents.push(entry);
+    writeUserVault(vault);
+    try {
+      global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'review_event', entry } }));
+    } catch (_) { }
+    return entry;
+  }
+
+  function readAllLyricRemixes() {
+    const direct = readJsonStorage(LYRIC_REMIX_STORAGE_KEY, []);
+    const vault = readUserVault();
+    const byId = new Map();
+    [...(Array.isArray(direct) ? direct : []), ...(vault.lyricRemixes || [])].forEach(item => {
+      if (item && item.id && !byId.has(item.id)) byId.set(item.id, item);
+    });
+    return Array.from(byId.values())
+      .sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))
+      .slice(0, 60);
+  }
+
+  function unionById(targetArr, incomingArr, limit = 60) {
+    const seen = new Set();
+    const merged = [];
+    let added = 0;
+    (Array.isArray(targetArr) ? targetArr : []).forEach(item => {
+      if (item && item.id && !seen.has(item.id)) {
+        seen.add(item.id);
+        merged.push(item);
+      }
+    });
+    (Array.isArray(incomingArr) ? incomingArr : []).forEach(item => {
+      if (item && item.id && !seen.has(item.id)) {
+        seen.add(item.id);
+        merged.push(item);
+        added += 1;
+      }
+    });
+    merged.sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
+    return { merged: merged.slice(0, limit), added };
+  }
+
+  const userVaultHelper = {
+    STORAGE_KEY: VAULT_STORAGE_KEY,
+    PROMOTED_PHRASE_KEY,
+    getDeviceId: getVaultDeviceId,
+    readVault: readUserVault,
+    writeVault: writeUserVault,
+    appendReviewEvent: appendReviewEventToVault,
+    saveLyricRemix(entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      const normalized = {
+        id: entry.id || `rem_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: entry.createdAt || new Date().toISOString(),
+        ...entry
+      };
+      const existingDirect = readJsonStorage(LYRIC_REMIX_STORAGE_KEY, []);
+      const safeDirect = Array.isArray(existingDirect) ? existingDirect : [];
+      const nextDirect = [normalized, ...safeDirect.filter(x => x && x.id !== normalized.id)].slice(0, 60);
+      writeJsonStorage(LYRIC_REMIX_STORAGE_KEY, nextDirect);
+
+      const vault = readUserVault();
+      vault.lyricRemixes = [normalized, ...(vault.lyricRemixes || []).filter(x => x && x.id !== normalized.id)].slice(0, 60);
+      writeUserVault(vault);
+      try {
+        global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'lyric_remix', entry: normalized } }));
+      } catch (_) { }
+      return normalized;
+    },
+    getSummary() {
+      const vault = readUserVault();
+      const fsrsStore = readUnifiedFsrsStore();
+      const remixes = readAllLyricRemixes();
+      const spinoffsMap = readJsonStorage(CUSTOM_SPINOFFS_STORAGE_KEY, {}) || {};
+      const customSpinOffsCount = Object.values(spinoffsMap).reduce(
+        (acc, list) => acc + (Array.isArray(list) ? list.length : 0),
+        0
+      );
+      const atelier = readJsonStorage(ATELIER_STATE_STORAGE_KEY, null);
+      const lotusDrilledCount = atelier && atelier.lotusDrilled && typeof atelier.lotusDrilled === 'object'
+        ? Object.keys(atelier.lotusDrilled).filter(k => atelier.lotusDrilled[k]).length
+        : 0;
+      return {
+        deviceId: getVaultDeviceId(),
+        reviewEventsCount: vault.reviewEvents.length,
+        fsrsEdgesCount: Object.keys(fsrsStore.byEdgeId || {}).length,
+        lyricRemixesCount: remixes.length,
+        customSpinOffsCount,
+        lotusDrilledCount,
+        updatedAt: vault.updatedAt
+      };
+    },
+    exportVault() {
+      const vault = readUserVault();
+      return {
+        vaultFormat: 'polyglot-user-vault',
+        schemaVersion: '1.0',
+        exportedAt: new Date().toISOString(),
+        deviceId: getVaultDeviceId(),
+        reviewEvents: vault.reviewEvents,
+        fsrsStore: readUnifiedFsrsStore(),
+        lyricRemixes: readAllLyricRemixes(),
+        customSpinOffs: readJsonStorage(CUSTOM_SPINOFFS_STORAGE_KEY, {}) || {},
+        atelierState: readJsonStorage(ATELIER_STATE_STORAGE_KEY, null),
+        activeContext: getSavedContext()
+      };
+    },
+    importVault(rawJsonOrObj) {
+      let incoming = rawJsonOrObj;
+      if (typeof rawJsonOrObj === 'string') {
+        incoming = JSON.parse(rawJsonOrObj);
+      }
+      if (!incoming || typeof incoming !== 'object' || incoming.vaultFormat !== 'polyglot-user-vault') {
+        throw new Error('Invalid vault file: expected vaultFormat="polyglot-user-vault".');
+      }
+
+      // 1. Conflict-free union of append-only reviewEvents
+      const curVault = readUserVault();
+      const evtById = new Map();
+      curVault.reviewEvents.forEach(e => {
+        if (e && e.eventId) evtById.set(e.eventId, e);
+      });
+      let addedEvents = 0;
+      (Array.isArray(incoming.reviewEvents) ? incoming.reviewEvents : []).forEach(e => {
+        if (e && e.eventId && !evtById.has(e.eventId)) {
+          evtById.set(e.eventId, e);
+          addedEvents += 1;
+        }
+      });
+      const allEvents = Array.from(evtById.values()).sort(
+        (a, b) => (Date.parse(a.ts || '') || 0) - (Date.parse(b.ts || '') || 0)
+      );
+
+      // 2. Reconcile FSRS store from incoming snapshot + replayed newest events
+      let mergedFsrs = mergeFsrsStore(incoming.fsrsStore || {});
+      allEvents.forEach(ev => {
+        const rec = {
+          edgeId: ev.edgeId || null,
+          cardUid: ev.cardUid || null,
+          lastGrade: Number(ev.score || 3),
+          stability: Number(ev.stability || 4.0),
+          retrievability: Number(ev.retrievability ?? 95),
+          drills: Number(ev.drills || 1),
+          daysAgo: 0,
+          updatedAt: ev.ts || new Date().toISOString()
+        };
+        const evTs = Date.parse(rec.updatedAt) || 0;
+        if (rec.edgeId) {
+          const curTs = Date.parse(mergedFsrs.byEdgeId[rec.edgeId]?.updatedAt || '') || 0;
+          if (!mergedFsrs.byEdgeId[rec.edgeId] || evTs >= curTs) {
+            mergedFsrs.byEdgeId[rec.edgeId] = rec;
+          }
+        }
+        if (rec.cardUid) {
+          const curTs = Date.parse(mergedFsrs.byCardUid[rec.cardUid]?.updatedAt || '') || 0;
+          if (!mergedFsrs.byCardUid[rec.cardUid] || evTs >= curTs) {
+            mergedFsrs.byCardUid[rec.cardUid] = rec;
+          }
+        }
+      });
+      mergedFsrs.updatedAt = Date.now();
+      writeUnifiedFsrsStore(mergedFsrs);
+
+      // 3. Union lyricRemixes & customSpinOffs
+      const curRemixes = readAllLyricRemixes();
+      const remixUnion = unionById(curRemixes, incoming.lyricRemixes, 60);
+      writeJsonStorage(LYRIC_REMIX_STORAGE_KEY, remixUnion.merged);
+
+      const curSpinOffs = readJsonStorage(CUSTOM_SPINOFFS_STORAGE_KEY, {}) || {};
+      const incSpinOffs = (incoming.customSpinOffs && typeof incoming.customSpinOffs === 'object') ? incoming.customSpinOffs : {};
+      let addedSpinOffs = 0;
+      Object.entries(incSpinOffs).forEach(([k, list]) => {
+        const u = unionById(curSpinOffs[k] || [], list, 16);
+        curSpinOffs[k] = u.merged;
+        addedSpinOffs += u.added;
+      });
+      writeJsonStorage(CUSTOM_SPINOFFS_STORAGE_KEY, curSpinOffs);
+
+      // 4. Non-destructively merge Atelier local progress
+      if (incoming.atelierState && typeof incoming.atelierState === 'object') {
+        const curAt = readJsonStorage(ATELIER_STATE_STORAGE_KEY, null) || {};
+        const nextAt = {
+          ...curAt,
+          lotusDrilled: { ...(curAt.lotusDrilled || {}), ...(incoming.atelierState.lotusDrilled || {}) },
+          wetworkChecks: { ...(curAt.wetworkChecks || {}), ...(incoming.atelierState.wetworkChecks || {}) },
+          wbsChecks: { ...(curAt.wbsChecks || {}), ...(incoming.atelierState.wbsChecks || {}) }
+        };
+        if (Array.isArray(curAt.cards) || Array.isArray(incoming.atelierState.cards)) {
+          const byUid = new Map();
+          [...(curAt.cards || []), ...(incoming.atelierState.cards || [])].forEach(c => {
+            if (c && c.uid) byUid.set(c.uid, { ...(byUid.get(c.uid) || {}), ...c });
+          });
+          nextAt.cards = Array.from(byUid.values());
+        }
+        writeJsonStorage(ATELIER_STATE_STORAGE_KEY, nextAt);
+      }
+
+      curVault.reviewEvents = allEvents.slice(-2000);
+      curVault.lyricRemixes = remixUnion.merged;
+      writeUserVault(curVault);
+      broadcastFsrsSync(mergedFsrs);
+      try {
+        global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'import', addedEvents, addedRemixes: remixUnion.added } }));
+      } catch (_) { }
+
+      return {
+        ok: true,
+        addedEvents,
+        addedRemixes: remixUnion.added,
+        addedSpinOffs,
+        mergedFsrsEdges: Object.keys(mergedFsrs.byEdgeId || {}).length
+      };
+    },
+    promotePhraseToAtelier(payload) {
+      if (!payload || typeof payload !== 'object') return null;
+      const normalizedCulture = normalizeCulture(payload.registerId || 'CZ_OVA');
+      const item = {
+        phrase: String(payload.phrase || '').trim(),
+        spokenStd: String(payload.spokenStd || '').trim(),
+        spokenLocal: String(payload.spokenLocal || '').trim(),
+        registerId: (normalizedCulture && normalizedCulture.registerId) || 'CZ_OVA',
+        arenaId: normalizeArenaId(payload.arenaId || 'terrace'),
+        sourceSongTitle: String(payload.sourceSongTitle || '').trim(),
+        stanzaId: payload.stanzaId || null,
+        ts: Date.now()
+      };
+      writeJsonStorage(PROMOTED_PHRASE_KEY, item);
+      broadcastContext({
+        registerId: item.registerId,
+        arenaId: item.arenaId,
+        sourceApp: 'anthems-promote'
+      });
+      return item;
+    },
+    peekPromotedPhrase() {
+      return readJsonStorage(PROMOTED_PHRASE_KEY, null);
+    },
+    consumePromotedPhrase() {
+      const item = readJsonStorage(PROMOTED_PHRASE_KEY, null);
+      try {
+        if (global.localStorage) global.localStorage.removeItem(PROMOTED_PHRASE_KEY);
+      } catch (_) { }
+      return item;
+    }
+  };
+
   global.PolyglotAPI = api;
   global.PolyglotFSRS = fsrsHelper;
+  global.PolyglotUserVault = userVaultHelper;
   global.PolyglotMobile = mobileHelper;
   global.PolyglotSyncBus = {
     CULTURE_META,

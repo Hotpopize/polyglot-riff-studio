@@ -1,0 +1,152 @@
+uid: SONG_AT_VIE_FALCO
+title: Vienna Calling
+artist: Falco (Johann Hölzel)
+register_id: AT_VIE
+source_url: https://www.letras.com/falco/vienna-calling/
+reach_channel: agent-reach+jina
+stanzas:
+- - Hello, Vienna calling,
+  - Hello, hello, Vienna calling,
+  - Hello, hello, Vienna calling,
+  - Hello, oho, Vienna calling.
+- - Talking about Stella sitzt in Rio, Stella liegt in Tokyo,
+  - Männer fragen sie nach Feuer, nach dem andern sowieso.
+  - Sugar Chris, dich sehr vermisst — dein Bein und dein Gesicht,
+  - Du kannst auf mich verzichten, doch nur auf Luxus nicht.
+- - Womit spielen kleine Mädchen heute, hier und dort und da,
+  - ob in Tucson, Arizona, Toronto, Canada.
+  - Wien, nur Wien, du kennst mich up, kennst mich down, du kennst mich!
+  - Wien, Wien, nur du allein — wohin sind deine Frauen?
+- - Ohoho, operator (so alone am I),
+  - Ohoho, operator (need you to come tonight).
+  - Hello, oho, Vienna calling,
+  - Hello, oho, Vienna calling.
+- - Two, one, zero — der Alarm ist rot,
+  - Wien in Not — cha, cha, cha,
+  - Vienna calling, Vienna calling!
+- - Und plötzlich heißt Maria Marilyn und Eva heißt Yvonne,
+  - ein junger Bogart hängt ihr an den Lippen, Kleines, und sagt komm.
+  - Die Lockenpracht wird abgemacht, die Tänzer sind gestoppt,
+  - es ist 4 Uhr 45, nun wird Position geprobt.
+- - Womit spielen kleine Mädchen heute, hier und dort und da,
+  - ob in Tucson, Arizona, Toronto, Canada.
+  - Wien, nur Wien, du kennst mich up, kennst mich down, du kennst mich!
+  - Wien, Wien, nur du allein — wohin sind deine Frauen?
+- - Ohoho, operator (so alone am I),
+  - Ohoho, operator (need you to come tonight).
+  - Hello, oho, Vienna calling (na na na na),
+  - Hello, oho, Vienna calling.
+- - Two, one, zero — der Alarm ist rot, Wien in Not — cha, cha, cha,
+  - Hello, Vienna calling (hello!), Wien in Not!
+  - Vienna calling, Vienna calling!
+- - Vienna Calling, Oida! Das ist schwer in Ordnung —
+  - kein Theater, keine Pflanzerei und kein G’schichtldrucken, der Wiener Schmäh rennt eh halt von allein;
+  - musst nur die Vorsicht an der Garderobe abgeben,
+  - 'Hand aufs Herz: was ist der schönste Bledsinn, den wir als Nächstes anreißen?'
+stanza_units:
+- stanza_id: STZ_AT_VIE_02
+  stanza_index: 1
+  role: VERSE
+  pragmatic_frame: ANTI_GLOSS_REALISM
+  frame_label: Cosmopolitan Gloss vs. Real Hook
+  lines:
+  - line_no: 1
+    text: Talking about Stella sitzt in Rio, Stella liegt in Tokyo,
+    stress_cue: Dry Falco detachment — code-switch inline on 'Talking about'.
+    literal_en: Talking about Stella sits in Rio, Stella lies in Tokyo,
+    working_meaning: Everyone flexing jet-set status — same empty vanity everywhere.
+    grammar_tag: Natural DE+EN matrix switch inside Beat 1
+    false_friend_shield: null
+    mlf_gate: null
+  - line_no: 2
+    text: Du kannst auf mich verzichten, doch nur auf Luxus nicht.
+    stress_cue: Deadpan drop on 'nur auf Luxus nicht'.
+    literal_en: You can upon me do-without, yet only upon luxury not.
+    working_meaning: You chase optics more than real connection or substance.
+    grammar_tag: 'Verb-preposition frame: verzichten auf + Acc.'
+    false_friend_shield: 'CZ parallel trap: DE ''auf etw. verzichten'' = CZ ''obejít se bez''.'
+    mlf_gate: aber schau
+  extracted_chunks:
+  - chunk_id: CHK_AT_VIE_02_A
+    label: Calling out luxury optics vs. real substance
+    spoken_std: Man merkt sofort, wann jemand nur auf Außenwirkung setzt.
+    spoken_local: Geh bitte, auf jeden kannst verzichten, nur auf den Luxus-Schmäh nicht.
+    register_delta: Std 'Außenwirkung' → Viennese 'Geh bitte / Schmäh / Pflanzerei'
+    mlf_switch:
+      gate_token: aber schau
+      gate_rule: Switch at clause pause after 'nur auf Luxus nicht'.
+      after_clause: nur auf Luxus nicht
+    spoken_parallels:
+      AT_VIE:
+        std: Oberflächlicher Glanz ersetzt keine echte Qualität.
+        local: Der ganze Luxus-Schmäh blendet nur, wenn drunter nix rennt.
+        gate: aber schau
+      CZ_OVA:
+        std: Lesklá prezentace ještě neznamená skutečnou hodnotu.
+        local: Na navoněnou bídu nikdo nekouká, bo rozhoduje výsledek.
+        gate: bo
+      RU_ALA:
+        std: Внешний глянец не заменит настоящего дела.
+        local: Весь этот глянец — пустые понты, если внутри пусто.
+        gate: короче
+      EN_YYC:
+        std: Flashy optics never replace real execution.
+        local: All that gloss is just shiny distraction if it doesn't run.
+        gate: look
+      ES_SOT:
+        std: El lujo superficial no sustituye lo auténtico.
+        local: Mucho lujo y mucho postureo, pero falta duende de verdad.
+        gate: pero mira
+- stanza_id: STZ_AT_VIE_03
+  stanza_index: 2
+  role: CHORUS
+  pragmatic_frame: BITTERSWEET_LOYALTY
+  frame_label: Roots Know Every Side of You
+  lines:
+  - line_no: 1
+    text: Wien, nur Wien, du kennst mich up, kennst mich down, du kennst mich!
+    stress_cue: Lean into syncopated 'up / down' switch.
+    literal_en: Vienna, only Vienna, you know me up, know me down, you know me!
+    working_meaning: True home/circle knows both your peak wins and rough edges.
+    grammar_tag: Familiar Du-address + bilingual 'up/down' cadence
+    false_friend_shield: null
+    mlf_gate: und ehrlich gesagt
+  - line_no: 2
+    text: Wien, Wien, nur du allein — wohin sind deine Frauen?
+    stress_cue: Half-smile theatrical sigh on 'nur du allein'.
+    literal_en: Vienna, Vienna, only you alone — where-to are your women?
+    working_meaning: Nostalgic city callout mixing irony and genuine attachment.
+    grammar_tag: Compare CZ 5th-case Vocative ('Vídeň' → 'Vídni!')
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_AT_VIE_03_A
+    label: Known at both peak and low tide
+    spoken_std: Nur wer alle Höhen und Tiefen kennt, versteht den Kontext wirklich.
+    spoken_local: Geh, du kennst mich rauf und runter — da braucht's kein Theater.
+    register_delta: Std 'Höhen und Tiefen' → Viennese 'rauf und runter / kein Theater'
+    mlf_switch:
+      gate_token: ehrlich gesagt
+      gate_rule: Clause boundary after 'du kennst mich'.
+      after_clause: du kennst mich
+    spoken_parallels:
+      AT_VIE:
+        std: Du kennst sowohl meine Stärken als auch meine Ecken.
+        local: Du kennst mich rauf und runter, da müssen wir nix vorspielen.
+        gate: ganz ehrlich
+      CZ_OVA:
+        std: Znáš moje silné i slabé stránky bez příkras.
+        local: Znáš mě nahoře i dole, bo tady na nic nehrajeme.
+        gate: bo
+      RU_ALA:
+        std: Ты знаешь меня и на взлёте, и в трудную минуту.
+        local: Ты меня знаешь вдоль и поперёк — к чему лишние маски.
+        gate: короче
+      EN_YYC:
+        std: You know both my best days and my rough edges.
+        local: You've seen me up and down—zero point faking it here.
+        gate: honestly
+      ES_SOT:
+        std: Conoces mis mejores momentos y también los difíciles.
+        local: Me conoces por arriba y por abajo, tío, aquí sobra el teatro.
+        gate: la verdad

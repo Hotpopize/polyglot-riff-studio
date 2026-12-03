@@ -1,0 +1,93 @@
+stanza_twins:
+- edge_id: TWIN_CZ01_AT03
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_01
+  to_song_uid: SONG_AT_VIE_FALCO
+  to_stanza_id: STZ_AT_VIE_03
+  shared_frame: BITTERSWEET_LOYALTY
+  bridge_note: Industrial Czech city attachment ('hořké štěstí') mirrors Falco's ironic loyalty to Vienna ('kennst
+    mich up, kennst mich down').
+  mlf_gate_fwd: ale víš jak —
+  mlf_gate_rev: und ehrlich gesagt —
+- edge_id: TWIN_CZ01_ES02
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_01
+  to_song_uid: SONG_ES_SOT_CAMARON
+  to_stanza_id: STZ_ES_SOT_02
+  shared_frame: BITTERSWEET_LOYALTY
+  bridge_note: Nohavica's 'hořké moje štěstí' maps directly to Camarón's 'enamorao de la vida, aunque a veces duela'.
+  mlf_gate_fwd: ale stejně —
+  mlf_gate_rev: aunque mira —
+- edge_id: TWIN_CZ02_AT02
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_02
+  to_song_uid: SONG_AT_VIE_FALCO
+  to_stanza_id: STZ_AT_VIE_02
+  shared_frame: ANTI_GLOSS_REALISM
+  bridge_note: Steamboats & satin vanity ('dámy všité do atlasu') == Tokyo/Rio luxury flexing ('nur auf Luxus nicht').
+  mlf_gate_fwd: a bez keců —
+  mlf_gate_rev: aber geh bitte —
+- edge_id: TWIN_CZ02_EN02
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_02
+  to_song_uid: SONG_EN_YYC_LOVERBOY
+  to_stanza_id: STZ_EN_YYC_02
+  shared_frame: ANTI_GLOSS_REALISM
+  bridge_note: Gritty northern steel pride vs. surface gloss pairs with Loverboy's blue-collar weekend hustle.
+  mlf_gate_fwd: bo na rovinu —
+  mlf_gate_rev: listen bud —
+- edge_id: TWIN_CZ03_EN03
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_03
+  to_song_uid: SONG_EN_YYC_LOVERBOY
+  to_stanza_id: STZ_EN_YYC_03
+  shared_frame: CANDID_SELF_CHECK
+  bridge_note: Self-aware check ('kde jsem oči nechal') pivots straight into Loverboy's blunt 'start from the start'.
+  mlf_gate_fwd: tak vážně —
+  mlf_gate_rev: real talk —
+- edge_id: TWIN_CZ03_WK04
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_03
+  to_song_uid: SONG_WEEKND_OOTG
+  to_stanza_id: STZ_WEEKND_04
+  shared_frame: CANDID_SELF_CHECK
+  bridge_note: Dropping pretense about rushing in blindly aligns with Weeknd's disarming drop of rigid labels.
+  mlf_gate_fwd: hele —
+  mlf_gate_rev: look —
+- edge_id: TWIN_CZ04_ES01
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_04
+  to_song_uid: SONG_ES_SOT_CAMARON
+  to_stanza_id: STZ_ES_SOT_01
+  shared_frame: FATE_AND_RETURN
+  bridge_note: Birds drawing a single road ('jednu cestu kreslí') locks into Camarón's effortless 'por el camino
+    yo me entretengo'.
+  mlf_gate_fwd: a stejně —
+  mlf_gate_rev: y mira —
+- edge_id: TWIN_CZ04_RU03
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_04
+  to_song_uid: SONG_RU_ALA_ASTUDIO
+  to_stanza_id: STZ_RU_ALA_03
+  shared_frame: FATE_AND_RETURN
+  bridge_note: Pull back home regardless of distance contrasts with A-Studio's sudden departure ('далёкая страна').
+  mlf_gate_fwd: a víš co —
+  mlf_gate_rev: но слушай —
+- edge_id: TWIN_RU07_CZ01
+  from_song_uid: SONG_RU_ALA_ASTUDIO
+  from_stanza_id: STZ_RU_ALA_07
+  to_song_uid: SONG_CZ_OVA_NOHAVICA
+  to_stanza_id: STZ_CZ_OVA_01
+  shared_frame: BITTERSWEET_LOYALTY
+  bridge_note: A-Studio's bittersweet 'зачем напоминает грусть / ну и пусть' echoes Nohavica's 'hořké moje štěstí'.
+  mlf_gate_fwd: ну и пусть —
+  mlf_gate_rev: ale stejně —
+- edge_id: TWIN_CZ04_WK01
+  from_song_uid: SONG_CZ_OVA_NOHAVICA
+  from_stanza_id: STZ_CZ_OVA_04
+  to_song_uid: SONG_WEEKND_OOTG
+  to_stanza_id: STZ_WEEKND_01
+  shared_frame: FATE_AND_RETURN
+  bridge_note: Sealed fate ('zpečetěný osude') resonates with Weeknd's all-in 'lock me up and throw away the key'.
+  mlf_gate_fwd: bez půl opatření —
+  mlf_gate_rev: honestly —

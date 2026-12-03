@@ -700,6 +700,9 @@ class LyricFrequencyService:
         except Exception:
             pass
 
+        from backend.seed.song_lyrics_data import get_stanza_graph_for_song
+
+        graph = get_stanza_graph_for_song(song["uid"])
         return {
             "song": {
                 "uid": song["uid"],
@@ -716,6 +719,9 @@ class LyricFrequencyService:
                 "full_lyrics": song.get("full_lyrics", ""),
                 "lyric_stanzas": song.get("lyric_stanzas", []),
                 "reinforces_card_uid": song.get("reinforces_card_uid"),
+                "stanza_schema_v": graph["stanza_schema_v"],
+                "stanza_units": graph["stanza_units"],
+                "stanza_twins": graph["stanza_twins"],
             },
             "lyric_tokens": tokens,
             "graph_summary": neo_summary,

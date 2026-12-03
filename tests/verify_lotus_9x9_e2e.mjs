@@ -690,7 +690,9 @@ async function main() {
     proc.kill();
     server.close();
     await new Promise(r => setTimeout(r, 400));
-    fs.rmSync(userDataDir, { recursive: true, force: true });
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 250 });
+    } catch (_) { }
   }
 }
 
