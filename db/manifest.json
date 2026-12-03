@@ -4,12 +4,12 @@
   "generated_from": "content/",
   "content_summary": {
     "song_count": 6,
-    "stanza_unit_count": 14,
-    "chunk_count": 14,
-    "twin_edge_count": 10
+    "stanza_unit_count": 27,
+    "chunk_count": 27,
+    "twin_edge_count": 18
   },
   "file_count": 12,
-  "total_bytes": 308555,
+  "total_bytes": 356057,
   "files": {
     "at_vie.db.json": {
       "sha256": "399dd38f57c98b5cc2e2a0bfdcabefee9d27a272335d806dcff9efee45dcae9b",
@@ -28,28 +28,28 @@
       "bytes": 26611
     },
     "lyrics/song_at_vie_falco.lyrics.json": {
-      "sha256": "4640ce78b4b6443a4c87345ddc719676283c0ab16a4a212fb5d6883d53d7d48f",
-      "bytes": 18004
+      "sha256": "75ae890dfa5bfb179a3aedb9158ae0dab47e165b58d8f2a2dbcd5a338a4cb134",
+      "bytes": 28672
     },
     "lyrics/song_cz_ova_nohavica.lyrics.json": {
-      "sha256": "778cf1e47d8f4865cfbe6417499b687dface26a32b2672e9de1fb405b6d27895",
-      "bytes": 29981
+      "sha256": "5591c353f44e07aa094b128b53b82111332802eebb9c8730a33ce671c6e3731c",
+      "bytes": 30747
     },
     "lyrics/song_en_yyc_loverboy.lyrics.json": {
-      "sha256": "d8f0cdc742a1bf1b27beb7cf51c66deedae9f08afaca95b96bb333ef22f0e364",
-      "bytes": 17299
+      "sha256": "00551c22436e5b5341bf58efc4649dd10899f600f1ce701f55b59813e323175e",
+      "bytes": 24003
     },
     "lyrics/song_es_sot_camaron.lyrics.json": {
-      "sha256": "60123475c504fbce9e009a618d8d82463b1c8596dbbb70f5f5675e8d089a0b08",
-      "bytes": 17743
+      "sha256": "c5d383a28ea68e810a52fff0e27bc588dfc6716e208a43d1cbe7be68d56a5863",
+      "bytes": 29045
     },
     "lyrics/song_ru_ala_astudio.lyrics.json": {
-      "sha256": "6a5d363c531b781a5faeb1cfc776f2cfaaf44f17a7de40369ab7e87cbf9f8ce1",
-      "bytes": 22051
+      "sha256": "2bb34f6d22d61be2a99e2764c280e4bf46d41016cf7c00cbe2031a026534189d",
+      "bytes": 33272
     },
     "lyrics/song_weeknd_ootg.lyrics.json": {
-      "sha256": "09f29f9498f0670a27e79324c555e4032087bb77f1c5cbeaf4d1bd0871cbad79",
-      "bytes": 16672
+      "sha256": "a9efa0ead2354bf3a9d03fa6e1d2e6b83cfda52439c4809f0040866811fd63e8",
+      "bytes": 23513
     },
     "polyglot_fabric.db.json": {
       "sha256": "9c6b533134b1e6df97bbeb1b4c8ebd4ca089de16d6519d16ef27e366fb300579",

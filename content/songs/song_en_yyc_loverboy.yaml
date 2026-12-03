@@ -34,6 +34,59 @@ stanzas:
   - don't leave that 69 Mustang collecting dust in the garage all summer —
   - kick the garage doors open tonight and just give ’er!
 stanza_units:
+- stanza_id: STZ_EN_YYC_01
+  stanza_index: 0
+  role: VERSE
+  pragmatic_frame: HIGH_ENERGY_OPENING
+  frame_label: Eyes on the Room — Stepping Out Tonight
+  lines:
+  - line_no: 1
+    text: Everyone's watching, to see what you will do, everyone's looking at you, oh!
+    stress_cue: Upbeat driving intro — expectant energy in the room.
+    literal_en: The whole room is watching to see your next real move.
+    working_meaning: When all eyes are waiting for action, hesitation shows immediately.
+    grammar_tag: Continuous progressive 'watching / looking / wondering' builds tension
+    false_friend_shield: null
+    mlf_gate: null
+  - line_no: 2
+    text: Everyone's wondering, will you come out tonight, everyone's trying to get it right!
+    stress_cue: Punch 'get it right!' crisply on Beats 3–4.
+    literal_en: Will you step into the arena tonight and nail the execution?
+    working_meaning: Inviting someone out of analysis paralysis into live action.
+    grammar_tag: Spoken target idiom 'get it right' = nail it cleanly
+    false_friend_shield: null
+    mlf_gate: listen bud
+  extracted_chunks:
+  - chunk_id: CHK_EN_YYC_01_A
+    label: Breaking hesitation when everyone waits for action
+    spoken_std: People are watching closely to see whether this plan ships tonight.
+    spoken_local: Everybody's watching what you do next, bud—step out and get it right tonight.
+    register_delta: Formal 'whether this plan ships' → Western arena pull 'step out / get it right'
+    mlf_switch:
+      gate_token: listen bud
+      gate_rule: Clause break after 'get it right'.
+      after_clause: trying to get it right
+    spoken_parallels:
+      EN_YYC:
+        std: All eyes are on what happens next; let us execute cleanly.
+        local: Everybody's watching—don't sit on your hands, let's get it right tonight.
+        gate: listen bud
+      CZ_OVA:
+        std: Všichni sledují, jaký uděláte další krok a jak se to povede.
+        local: Všichni teď koukají, s čím vyrukuješ — tak to trefme na první dobrou.
+        gate: hele
+      AT_VIE:
+        std: Alle beobachten genau, ob wir heute wirklich ins Tun kommen.
+        local: Alle schauen her — gemma raus und bringen wir's gscheit auf die Bühne.
+        gate: schau
+      RU_ALA:
+        std: Все внимательно смотрят, какой шаг ты сделаешь следующим.
+        local: Все смотрят на тебя, родной — давай выходим и делаем чисто по красоте.
+        gate: слушай
+      ES_SOT:
+        std: Todo el mundo está pendiente de ver cuál va a ser tu próximo paso.
+        local: Todos mirando, tío — sal al ruedo esta noche y clávalo a la primera.
+        gate: oye
 - stanza_id: STZ_EN_YYC_02
   stanza_index: 1
   role: CHORUS
@@ -140,3 +193,56 @@ stanza_units:
         std: Si quieres resultados reales, hay que empezar con honestidad.
         local: Si quieres entrar al ruedo, empieza por el principio y mójate.
         gate: oye
+- stanza_id: STZ_EN_YYC_04
+  stanza_index: 3
+  role: VERSE
+  pragmatic_frame: ESCALATING_MOMENTUM
+  frame_label: Coming Through vs. Holding Out
+  lines:
+  - line_no: 1
+    text: Everyone's looking to see if it was you, everyone wants you to come through,
+    stress_cue: Strong beat lift on phrasal verb 'come through'.
+    literal_en: People want proof you are the one who delivers under pressure.
+    working_meaning: 'Phrasal verb ''come through'' = deliver reliably when it counts.'
+    grammar_tag: 'Phrasal contrast: ''come through'' (deliver) vs. ''hold out'' (stall)'
+    false_friend_shield: null
+    mlf_gate: look
+  - line_no: 2
+    text: everyone's hoping it'll all work out, everyone's waiting, they're holding out!
+    stress_cue: Tight snap on 'holding out!' — calling out fence-sitting.
+    literal_en: Stop waiting passively on the sidelines for luck.
+    working_meaning: Don't wait for external rescue; pull the lever yourself.
+    grammar_tag: Spoken 'hold out' = wait stubbornly / sit on reserve
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_EN_YYC_04_A
+    label: Delivering ('come through') instead of fence-sitting ('hold out')
+    spoken_std: Rather than waiting on certainty, decisive teams commit and deliver.
+    spoken_local: Quit holding out on the sidelines, bud—step in and make it work out.
+    register_delta: Formal 'waiting on certainty' → Western 'quit holding out / come through'
+    mlf_switch:
+      gate_token: look
+      gate_rule: Pivot at clause boundary after 'come through'.
+      after_clause: want you to come through
+    spoken_parallels:
+      EN_YYC:
+        std: People want reliable delivery, not endless hesitation.
+        local: Quit holding out on the bench—step in and come through on this.
+        gate: look
+      CZ_OVA:
+        std: Lidé čekají spolehlivý výsledek místo věčného váhání.
+        local: Přestaň vyčkávat v koutě — šlápni do toho a dotáhni to do fajrontu.
+        gate: bo
+      AT_VIE:
+        std: Es braucht verlässliche Umsetzung statt langem Abwarten.
+        local: Hör auf abzuwarten — gemma's an und schauen wir, dass es sauber hinhaut.
+        gate: aber schau
+      RU_ALA:
+        std: Все ждут реального результата вместо долгого ожидания у моря погоды.
+        local: Хватит отсиживаться в сторонке, родной — заходи в дело и дожимай.
+        gate: короче
+      ES_SOT:
+        std: Hace falta responder en el momento clave en lugar de esperar fuera.
+        local: Deja de aguantar desde la barrera, tío — sal y haz que funcione.
+        gate: mira

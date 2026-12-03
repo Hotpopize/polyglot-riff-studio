@@ -44,6 +44,59 @@ stanzas:
   - musst nur die Vorsicht an der Garderobe abgeben,
   - 'Hand aufs Herz: was ist der schönste Bledsinn, den wir als Nächstes anreißen?'
 stanza_units:
+- stanza_id: STZ_AT_VIE_01
+  stanza_index: 0
+  role: HOOK
+  pragmatic_frame: HIGH_ENERGY_OPENING
+  frame_label: Signal Check & Velvet Arrival
+  lines:
+  - line_no: 1
+    text: Hello, Vienna calling,
+    stress_cue: Crisp rhythmic pickup on 'Vienna' — dry Viennese cool.
+    literal_en: Hello, Vienna is calling on the line.
+    working_meaning: Setting the room's frequency cleanly — unhurried presence.
+    grammar_tag: Natural AT/EN bilingual hook without forced translation
+    false_friend_shield: null
+    mlf_gate: null
+  - line_no: 2
+    text: Hello, oho, Vienna calling.
+    stress_cue: Half-beat smirk before 'calling'.
+    literal_en: Hello, Vienna calling again.
+    working_meaning: Signaling that the main show / real conversation is live.
+    grammar_tag: 'Compare CZ pitch drop: ''Čau, tady jsme'' without corporate fluff'
+    false_friend_shield: null
+    mlf_gate: aber schau
+  extracted_chunks:
+  - chunk_id: CHK_AT_VIE_01_A
+    label: Opening the room on your own frequency
+    spoken_std: Hallo zusammen, schön dass wir direkt auf den Punkt kommen können.
+    spoken_local: Servus, Vienna calling — schauen wir mal, ob heute echte Funken fliegen.
+    register_delta: Std 'Hallo zusammen' → Viennese insider 'Servus / schauen wir mal'
+    mlf_switch:
+      gate_token: aber schau
+      gate_rule: Switch cleanly after room opener cadence settles.
+      after_clause: Vienna calling
+    spoken_parallels:
+      AT_VIE:
+        std: Guten Abend, fangen wir direkt mit dem Wesentlichen an.
+        local: Servus, da sind wir — schauen wir, was der Abend wirklich kann.
+        gate: aber schau
+      CZ_OVA:
+        std: Dobrý večer, pojďme rovnou k tomu podstatnému.
+        local: Čau, jsme tady — tak ukažme, jestli to má dneska šťávu.
+        gate: tak hele
+      RU_ALA:
+        std: Добрый вечер, давайте сразу перейдём к главному.
+        local: Салам, родной — давай сразу проверим, есть ли сегодня искра.
+        gate: короче
+      EN_YYC:
+        std: Good evening, let us cut straight to what matters tonight.
+        local: Hey bud, we are on the clock—let's see if tonight actually sparks.
+        gate: listen bud
+      ES_SOT:
+        std: Buenas noches, vayamos directo a lo que importa hoy.
+        local: Qué pasa, tío — vamos a ver si esta noche tiene duende o no.
+        gate: oye
 - stanza_id: STZ_AT_VIE_02
   stanza_index: 1
   role: VERSE
@@ -150,3 +203,109 @@ stanza_units:
         std: Conoces mis mejores momentos y también los difíciles.
         local: Me conoces por arriba y por abajo, tío, aquí sobra el teatro.
         gate: la verdad
+- stanza_id: STZ_AT_VIE_05
+  stanza_index: 4
+  role: BRIDGE
+  pragmatic_frame: ESCALATING_MOMENTUM
+  frame_label: Countdown Pressure Turned Playful
+  lines:
+  - line_no: 1
+    text: Two, one, zero — der Alarm ist rot,
+    stress_cue: Staccato countdown 2-1-0, then wry relaxation on 'rot'.
+    literal_en: Two, one, zero — the alarm is red,
+    working_meaning: Treating deadline urgency calmly with ironic poise instead of panic.
+    grammar_tag: 'EN countdown → DE state clause (''ist rot'')'
+    false_friend_shield: 'False-Friend alert: DE ''Not'' (emergency) ≠ EN ''not'' (negation)!'
+    mlf_gate: aber schau
+  - line_no: 2
+    text: Wien in Not — cha, cha, cha, Vienna calling!
+    stress_cue: Cha-cha-cha snap — smiling through pressure.
+    literal_en: Vienna in crisis — cha, cha, cha, Vienna calling!
+    working_meaning: Smiling under tight pressure disarms everyone else's stress.
+    grammar_tag: Prepositional phrase 'in Not' = in trouble / under fire
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_AT_VIE_05_A
+    label: Keeping smiling composure under red-alert deadlines
+    spoken_std: Auch unter hohem Zeitdruck behalten wir kühlen Kopf und klares Tempo.
+    spoken_local: Countdown läuft eh auf rot, aber kein Stress — cha-cha-cha, wir regeln das.
+    register_delta: Std 'kühlen Kopf' → Viennese disarm 'eh auf rot, aber kein Stress'
+    mlf_switch:
+      gate_token: aber kein Stress
+      gate_rule: Pivot cleanly after countdown clause 'ist rot'.
+      after_clause: der Alarm ist rot
+    spoken_parallels:
+      AT_VIE:
+        std: Bei aller Dringlichkeit sollten wir ruhig und präzise bleiben.
+        local: Der Alarm blinkt eh rot, aber genau da bleiben wir ganz entspannt.
+        gate: aber schau
+      CZ_OVA:
+        std: I pod časovým tlakem je potřeba zachovat chladnou hlavu.
+        local: Kontrolky sice svítí červeně, ale žádná panika — motor jede.
+        gate: ale
+      RU_ALA:
+        std: Даже в аврале важно сохранять спокойствие и ясную голову.
+        local: Сроки горят, родной, но без суеты — всё разложим по полочкам.
+        gate: но
+      EN_YYC:
+        std: Even when urgency spikes, calm execution carries the room.
+        local: Alarm's flashing red, bud—steady hands, let's get it through.
+        gate: listen
+      ES_SOT:
+        std: Incluso con el reloj encima hay que mantener el temple firme.
+        local: Aunque salten las alarmas, tío, aquí no se pierde el compás.
+        gate: pero mira
+- stanza_id: STZ_AT_VIE_06
+  stanza_index: 5
+  role: VERSE
+  pragmatic_frame: ANTI_GLOSS_REALISM
+  frame_label: Dropping Stage Masks Backstage
+  lines:
+  - line_no: 1
+    text: Und plötzlich heißt Maria Marilyn und Eva heißt Yvonne,
+    stress_cue: Dry observational nod across renamed personas.
+    literal_en: And suddenly is-called Maria Marilyn and Eva is-called Yvonne,
+    working_meaning: People putting on glamorous stage names and corporate masks late at night.
+    grammar_tag: Naming verb 'heißen' + ironic contrast
+    false_friend_shield: null
+    mlf_gate: null
+  - line_no: 2
+    text: es ist 4 Uhr 45, nun wird Position geprobt.
+    stress_cue: Dry downbeat on '4 Uhr 45' — poker-faced realism.
+    literal_en: it is 4 o'clock 45, now becomes position rehearsed.
+    working_meaning: Underneath rehearsed status poses, everyone is tired and human.
+    grammar_tag: 'German present passive: ''wird Position geprobt'' (is being rehearsed)'
+    false_friend_shield: 'CZ contrast: DE ''proben'' (rehearse) ≠ CZ ''probírat'' (discuss); CZ for probe/test is ''zkoušet''.'
+    mlf_gate: ehrlich gesagt
+  extracted_chunks:
+  - chunk_id: CHK_AT_VIE_06_A
+    label: Seeing through rehearsed late-night status theatre
+    spoken_std: Ab einem gewissen Punkt legen alle ihre einstudierten Rollen ab.
+    spoken_local: Um dreiviertel fünf fällt sowieso jede Maske — spar dir die einstudierte Pose.
+    register_delta: Std 'einstudierte Rollen' → Austropop 'dreiviertel fünf / spar dir die Pose'
+    mlf_switch:
+      gate_token: ehrlich gesagt
+      gate_rule: Switch at clause break after 'Position geprobt'.
+      after_clause: Position geprobt
+    spoken_parallels:
+      AT_VIE:
+        std: Hinter den großen Namen zählt am Ende nur die echte Substanz.
+        local: Hinter den großen Namen steckt oft viel Pose — reden wir lieber normal.
+        gate: ehrlich gesagt
+      CZ_OVA:
+        std: Za velkými tituly bývá jen nacvičená role.
+        local: Za těma velkýma jménama je stejně jen divadlo — odložme masky.
+        gate: hele
+      RU_ALA:
+        std: За громкими именами часто скрывается обычная игра на публику.
+        local: За красивыми псевдонимами обычно одни понты — давай без масок.
+        gate: короче
+      EN_YYC:
+        std: Behind all the flashy stage names sits rehearsed theatre.
+        local: Drop the stage name routine, bud—let's see what actually works.
+        gate: real talk
+      ES_SOT:
+        std: Detrás de tanto nombre brillante suele haber puro guion ensayado.
+        local: Tanto nombre elegante es puro teatro, tío — quítate el disfraz.
+        gate: oye

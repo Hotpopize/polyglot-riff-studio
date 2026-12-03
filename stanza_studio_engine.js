@@ -481,7 +481,7 @@
 
   function renderHeader(vm) {
     const coverageLabel = vm.hasRichUnits
-      ? (vm.units.length >= 4 ? `${vm.units.length}/4 Real Stanzas` : `${vm.units.length} Anchor Stanzas`)
+      ? `${vm.units.length} Real Stanzas · ${vm.twins.length} Song Twins`
       : `${vm.units.length} Stanzas (Basic)`;
 
     const modeBtn = (mode, label) => {

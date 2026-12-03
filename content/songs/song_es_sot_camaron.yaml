@@ -134,3 +134,162 @@ stanza_units:
         std: Even when the road bites back, you go spark your own heat.
         local: Tough days happen, bud—when it gets cold, we bring our own fire.
         gate: still
+- stanza_id: STZ_ES_SOT_03
+  stanza_index: 2
+  role: VERSE
+  pragmatic_frame: HIGH_ENERGY_OPENING
+  frame_label: Room Address With Andaluz Street Edge
+  lines:
+  - line_no: 1
+    text: Señoras y señores, sepan ustedes
+    stress_cue: Theatrical ceremonial pause after 'ustedes' — instant smile.
+    literal_en: Ladies and gentlemen, let-you-all [Ustedes] know
+    working_meaning: Playful formal toast right before dropping into street candor.
+    grammar_tag: 'Subjunctive formal imperative: ''sepan ustedes'' (you all know)'
+    false_friend_shield: 'Note: Formal ''ustedes'' shifts immediately in line 2 to street elision ''pa'''' (= para).'
+    mlf_gate: pues mira
+  - line_no: 2
+    text: que es la flor de la noche pa' quien la merece.
+    stress_cue: Warm flamenco drop on 'pa'' quien la merece'.
+    literal_en: that it-is the flower of the night for whoever it deserves.
+    working_meaning: High-tier moments belong strictly to people who actually earn the vibe.
+    grammar_tag: Andaluz spoken contraction 'pa'' = 'para'
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_ES_SOT_03_A
+    label: Flipping ceremonial 'ustedes' into earned street warmth
+    spoken_std: Lo mejor de este encuentro está reservado para quienes se implican de verdad.
+    spoken_local: Señoras y señores, aquí lo mejor es pa' quien se lo gana con hechos.
+    register_delta: Formal toast 'sepan ustedes' → Andaluz contraction 'pa' quien la merece'
+    mlf_switch:
+      gate_token: pues mira
+      gate_rule: Clause break after ceremonial intro 'sepan ustedes'.
+      after_clause: sepan ustedes
+    spoken_parallels:
+      ES_SOT:
+        std: Esto funciona mejor cuando todos aportan autenticidad a la mesa.
+        local: Señoras y señores, esto es pa' quien viene con duende de verdad.
+        gate: pues mira
+      CZ_OVA:
+        std: Dámy a pánové, kvalitní věci patří lidem, kteří do toho jdou naplno.
+        local: Dámy a pánové, dobrý večer patří těm, kdo do toho jdou bez keců.
+        gate: tak hele
+      AT_VIE:
+        std: Meine Damen und Herren, echte Qualität zeigt sich im direkten Austausch.
+        local: Meine Herrschaften, der Abend gehört denen, die echten Schmäh mitbringen.
+        gate: aber schau
+      RU_ALA:
+        std: Дамы и господа, лучшее всегда достаётся тем, кто вкладывается по-настоящему.
+        local: Уважаемые, лучший расклад здесь для тех, кто играет честно.
+        gate: короче
+      EN_YYC:
+        std: Ladies and gentlemen, the best nights belong to people who show up real.
+        local: Folks, the good stuff around here goes straight to whoever earns it.
+        gate: listen
+- stanza_id: STZ_ES_SOT_04
+  stanza_index: 3
+  role: VERSE
+  pragmatic_frame: CANDID_SELF_CHECK
+  frame_label: Zero Pretension About Knowing Everything
+  lines:
+  - line_no: 1
+    text: Enamorao de la vida, aunque a veces duela,
+    stress_cue: Warm unhurried pickup echoing Verse 2.
+    literal_en: In love with life, even when it bites back,
+    working_meaning: Anchoring back to optimism before making a candid admission.
+    grammar_tag: Concessive subjunctive 'aunque + duela'
+    false_friend_shield: null
+    mlf_gate: null
+  - line_no: 2
+    text: yo no sé quien soy, ni lo pretendiera.
+    stress_cue: Shrug lightly on 'ni lo pretendiera' — zero ego.
+    literal_en: I not know who I-am, nor it would-I-pretend.
+    working_meaning: 'Total disarm: I have zero interest in pretending to be an all-knowing guru.'
+    grammar_tag: 'Imperfect subjunctive modesty: ''ni lo pretendiera'' (= wouldn''t dream of faking it)'
+    false_friend_shield: 'False-Friend alert: ES ''pretender'' = aspire/try (NOT EN ''pretend'' = fake — ES for fake is ''fingir'')!'
+    mlf_gate: pero oye
+  extracted_chunks:
+  - chunk_id: CHK_ES_SOT_04_A
+    label: Disarming ego — never pretending to know it all
+    spoken_std: Prefiero admitir lo que aún exploro antes que aparentar certezas falsas.
+    spoken_local: Ni sé tener todas las respuestas ni lo pretendiera, tío — vamos a verlo juntos.
+    register_delta: Std 'aparentar certezas' → humble Andaluz subjunctive 'ni lo pretendiera, tío'
+    mlf_switch:
+      gate_token: pero oye
+      gate_rule: Clause break after 'ni lo pretendiera'.
+      after_clause: ni lo pretendiera
+    spoken_parallels:
+      ES_SOT:
+        std: No pretendo tener todas las respuestas, prefiero descubrirlas contigo.
+        local: Yo no me las doy de sabio ni lo pretendiera — prefiero verlo sobre la marcha.
+        gate: pero oye
+      CZ_OVA:
+        std: Nedělám ze sebe neomylného experta, raději se podíváme na fakta.
+        local: Žádného chytráka ze sebe dělat nebudu, bo realita ukáže hned.
+        gate: bo
+      AT_VIE:
+        std: Ich maße mir nicht an, alles im Voraus zu wissen.
+        local: Ich spiel sicher nicht den Allwissenden — schauen wir's uns direkt an.
+        gate: ganz ehrlich
+      RU_ALA:
+        std: Я не изображаю всезнайку — лучше вместе посмотрим на живую картину.
+        local: Я из себя гуру не строю, родной — давай глянем по факту.
+        gate: короче
+      EN_YYC:
+        std: I do not pretend to hold every answer upfront—let us test it.
+        local: Never claimed to be a know-it-all, bud—let's put it on the bench.
+        gate: real talk
+- stanza_id: STZ_ES_SOT_05
+  stanza_index: 4
+  role: BRIDGE
+  pragmatic_frame: WARM_NOSTALGIA
+  frame_label: Borderland Heat & Shared Rhythm
+  lines:
+  - line_no: 1
+    text: Porque a mí me va mucho la marcha tropical,
+    stress_cue: Joyful upbeat snap on 'me va mucho la marcha'.
+    literal_en: Because to me goes a-lot the lively vibe,
+    working_meaning: 'Colloquial ''me va mucho'' = ''I''m genuinely drawn to high-energy culture''.'
+    grammar_tag: 'Idiom: ''irle algo a alguien'' (= to be really into / suit one''s taste)'
+    false_friend_shield: null
+    mlf_gate: y ya sabes
+  - line_no: 2
+    text: y los cariños en la frontera me van.
+    stress_cue: Warm smile across 'en la frontera' — embracing cross-border life.
+    literal_en: and affections on the border to-me go well.
+    working_meaning: Thriving right at cultural intersections rather than staying boxed into one tribe.
+    grammar_tag: Borderland metaphor — feeling at home crossing worlds
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_ES_SOT_05_A
+    label: Feeling most alive at cross-cultural intersections
+    spoken_std: Me entusiasman los entornos dinámicos donde se cruzan distintas culturas.
+    spoken_local: A mí me va mucho esa marcha viva de frontera donde se cruza todo.
+    register_delta: Std 'entornos dinámicos' → colloquial 'me va mucho / marcha de frontera'
+    mlf_switch:
+      gate_token: y ya sabes
+      gate_rule: Switch cleanly after 'marcha tropical'.
+      after_clause: marcha tropical
+    spoken_parallels:
+      ES_SOT:
+        std: Disfruto especialmente los proyectos que cruzan fronteras y ritmos.
+        local: A mí me va mucho este cruce de mundos en la frontera, tío.
+        gate: y ya sabes
+      CZ_OVA:
+        std: Baví mě prostředí, kde se přirozeně potkává víc světů najednou.
+        local: Já miluju přesně tenhle pohyb na pomezí, kde to žije napříč jazyky.
+        gate: a víš jak
+      AT_VIE:
+        std: Mich reizen besonders Orte, an denen verschiedene Kulturen zusammenfinden.
+        local: Mir taugt genau diese Mischung an der Grenze, wo alles lebendig zamkommt.
+        gate: weißt du
+      RU_ALA:
+        std: Мне по-настоящему близки места, где пересекаются разные культуры.
+        local: Мне по кайфу этот живой замес на стыке городов и языков, родной.
+        gate: и знаешь
+      EN_YYC:
+        std: I thrive where different scenes and languages collide naturally.
+        local: I'm all about that cross-border energy where worlds overlap, bud.
+        gate: you know

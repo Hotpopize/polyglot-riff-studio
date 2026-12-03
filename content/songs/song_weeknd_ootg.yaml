@@ -111,6 +111,59 @@ stanza_units:
         std: Rodéate de quien saca lo mejor de tu talento.
         local: Nada a medias tintas, tío — quédate donde te sacan el duende.
         gate: la verdad
+- stanza_id: STZ_WEEKND_03
+  stanza_index: 2
+  role: BRIDGE
+  pragmatic_frame: ESCALATING_MOMENTUM
+  frame_label: High-Friction Honesty ('Tough Love')
+  lines:
+  - line_no: 1
+    text: Give me tough love / Leave me with nothin' when I come down
+    stress_cue: Crisp low drop on 'tough love' — zero sugarcoating.
+    literal_en: Give me unfiltered truth instead of padded compliments.
+    working_meaning: Respect sharp feedback that actually elevates you over empty flattery.
+    grammar_tag: 'Idiom: ''tough love'' = direct bracing honesty'
+    false_friend_shield: null
+    mlf_gate: honestly
+  - line_no: 2
+    text: My kind of love / Push me and choke me till I pass out
+    stress_cue: Steady controlled cadence on 'My kind of love'.
+    literal_en: Intense commitment over lukewarm comfort.
+    working_meaning: High-standard arenas demand real skin in the game.
+    grammar_tag: 'Compare CZ idiom ''na rovinu bez mazání medu kolem pusy'''
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_WEEKND_03_A
+    label: Preferring sharp 'tough love' feedback over polite fluff
+    spoken_std: Direct, unvarnished feedback accelerates real excellence faster than flattery.
+    spoken_local: Give me the tough love version—skip the polite applause and hit the real flaw.
+    register_delta: Formal 'unvarnished feedback' → punchy idiom 'tough love'
+    mlf_switch:
+      gate_token: honestly
+      gate_rule: Pivot cleanly after 'tough love'.
+      after_clause: tough love
+    spoken_parallels:
+      EN_YYC:
+        std: I always prefer candid feedback to polite superficial praise.
+        local: Give me tough love every time—zero patience for soft applause.
+        gate: honestly
+      CZ_OVA:
+        std: Vždy raději slyším upřímnou kritiku než zdvořilostní fráze.
+        local: Radši rovnou tvrdou pravdu na stůl než sladké řeči kolem.
+        gate: na rovinu
+      AT_VIE:
+        std: Ich bevorzuge klares Feedback gegenüber höflichen Floskeln.
+        local: Gib mir lieber ehrlichen Gegenwind als diese höfliche Schönrederei.
+        gate: ganz ehrlich
+      RU_ALA:
+        std: Честная критика всегда ценнее дежурных комплиментов.
+        local: Лучше сразу жёсткая правда по делу, родной, чем сладкий туман.
+        gate: короче
+      ES_SOT:
+        std: Prefiero una crítica directa y honesta antes que halagos vacíos.
+        local: Dame verdad sin anestesia, tío — nada de palmaditas en la espalda.
+        gate: la verdad
 - stanza_id: STZ_WEEKND_04
   stanza_index: 3
   role: CHORUS
@@ -164,3 +217,56 @@ stanza_units:
         std: No hacen falta etiquetas rígidas para disfrutar esta sintonía.
         local: Aquí sobran etiquetas, tío — vamos a disfrutar la noche sin guion.
         gate: oye
+- stanza_id: STZ_WEEKND_08
+  stanza_index: 7
+  role: VERSE
+  pragmatic_frame: QUIET_RESTRAINT
+  frame_label: Top of the World Without Inner Freedom
+  lines:
+  - line_no: 1
+    text: Top of the world, but I'm still not free / This is a secret that I keep
+    stress_cue: Drop energy after 'top of the world' — contrast external wins with inner tension.
+    literal_en: Visible peak status still doesn't buy real freedom or peace.
+    working_meaning: Seeing past status trophies into what someone actually guards privately.
+    grammar_tag: 'Concessive contrast: ''Top of the world, but...'''
+    false_friend_shield: null
+    mlf_gate: real talk
+  - line_no: 2
+    text: Until it's gone, I can never find peace / Waste my whole life just to be
+    stress_cue: Quiet trailing hold on 'find peace'.
+    literal_en: Clinging to status illusions prevents genuine calm.
+    working_meaning: Letting go of guarded status armor is what restores real momentum.
+    grammar_tag: Temporal boundary clause 'Until it's gone...'
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_WEEKND_08_A
+    label: Seeing past external trophies into unspoken pressure
+    spoken_std: External prestige rarely solves the private pressures holding a leader back.
+    spoken_local: Top of the mountain doesn't buy peace—everyone's guarding something behind the curtain.
+    register_delta: Formal 'external prestige' → understated noir 'behind the curtain'
+    mlf_switch:
+      gate_token: real talk
+      gate_rule: Clause break after 'secret that I keep'.
+      after_clause: secret that I keep
+    spoken_parallels:
+      EN_YYC:
+        std: High status still leaves teams wrestling with quiet operational strain.
+        local: Looking polished on top doesn't mean it runs clean underneath.
+        gate: real talk
+      CZ_OVA:
+        std: Ani nablýskaná pozice nahoře nezakryje skryté napětí uvnitř.
+        local: Nahoře to může vypadat slavně, ale pod pokličkou to stejně vře.
+        gate: ale vážně
+      AT_VIE:
+        std: Auch ganz oben bleibt oft ein ungelöster Druck hinter der Fassade.
+        local: Oben schaut's großartig aus, aber hinterm Vorhang drückt der Schuh eh auch.
+        gate: ganz ehrlich
+      RU_ALA:
+        std: Даже на самой вершине остаётся то, о чём предпочитают молчать.
+        local: Снаружи всё блестит, родной, а внутри всё равно сидит свой груз.
+        gate: но честно
+      ES_SOT:
+        std: Incluso en lo más alto siempre queda una presión oculta por dentro.
+        local: Mucha cima por fuera, tío, pero por dentro cada uno guarda su espina.
+        gate: pero mira

@@ -91,3 +91,75 @@ stanza_twins:
   bridge_note: Sealed fate ('zpečetěný osude') resonates with Weeknd's all-in 'lock me up and throw away the key'.
   mlf_gate_fwd: bez půl opatření —
   mlf_gate_rev: honestly —
+- edge_id: TWIN_AT01_ES03
+  from_song_uid: SONG_AT_VIE_FALCO
+  from_stanza_id: STZ_AT_VIE_01
+  to_song_uid: SONG_ES_SOT_CAMARON
+  to_stanza_id: STZ_ES_SOT_03
+  shared_frame: HIGH_ENERGY_OPENING
+  bridge_note: Falco's cool room signal check ('Vienna calling') flips straight into Camarón's playful 'sepan ustedes / pa'' quien la merece'.
+  mlf_gate_fwd: und schau mal —
+  mlf_gate_rev: pues mira —
+- edge_id: TWIN_AT01_EN01
+  from_song_uid: SONG_AT_VIE_FALCO
+  from_stanza_id: STZ_AT_VIE_01
+  to_song_uid: SONG_EN_YYC_LOVERBOY
+  to_stanza_id: STZ_EN_YYC_01
+  shared_frame: HIGH_ENERGY_OPENING
+  bridge_note: Calling the room alive in Vienna pairs with Loverboy's expectant 'Everyone's watching, will you come out tonight'.
+  mlf_gate_fwd: also ehrlich —
+  mlf_gate_rev: listen bud —
+- edge_id: TWIN_AT05_EN04
+  from_song_uid: SONG_AT_VIE_FALCO
+  from_stanza_id: STZ_AT_VIE_05
+  to_song_uid: SONG_EN_YYC_LOVERBOY
+  to_stanza_id: STZ_EN_YYC_04
+  shared_frame: ESCALATING_MOMENTUM
+  bridge_note: Smiling through 'der Alarm ist rot' balances Loverboy's demand to 'come through' instead of 'holding out'.
+  mlf_gate_fwd: aber kein Stress —
+  mlf_gate_rev: look —
+- edge_id: TWIN_AT06_CZ02
+  from_song_uid: SONG_AT_VIE_FALCO
+  from_stanza_id: STZ_AT_VIE_06
+  to_song_uid: SONG_CZ_OVA_NOHAVICA
+  to_stanza_id: STZ_CZ_OVA_02
+  shared_frame: ANTI_GLOSS_REALISM
+  bridge_note: Dropping late-night stage names ('Maria -> Marilyn') mirrors tearing off satin gloss ('dámy všité do atlasu').
+  mlf_gate_fwd: ehrlich gesagt —
+  mlf_gate_rev: a bez keců —
+- edge_id: TWIN_RU01_ES05
+  from_song_uid: SONG_RU_ALA_ASTUDIO
+  from_stanza_id: STZ_RU_ALA_01
+  to_song_uid: SONG_ES_SOT_CAMARON
+  to_stanza_id: STZ_ES_SOT_05
+  shared_frame: WARM_NOSTALGIA
+  bridge_note: Scrappy early days ('записки тайком писал') share warm borderland vitality with Camarón's 'cariños en la frontera'.
+  mlf_gate_fwd: а знаешь —
+  mlf_gate_rev: y ya sabes —
+- edge_id: TWIN_RU02_ES04
+  from_song_uid: SONG_RU_ALA_ASTUDIO
+  from_stanza_id: STZ_RU_ALA_02
+  to_song_uid: SONG_ES_SOT_CAMARON
+  to_stanza_id: STZ_ES_SOT_04
+  shared_frame: CANDID_SELF_CHECK
+  bridge_note: Never hiding real intent ('не скрывал') harmonizes with Camarón's ego-free 'yo no sé quien soy, ni lo pretendiera'.
+  mlf_gate_fwd: и честно —
+  mlf_gate_rev: pero oye —
+- edge_id: TWIN_RU06_WK08
+  from_song_uid: SONG_RU_ALA_ASTUDIO
+  from_stanza_id: STZ_RU_ALA_06
+  to_song_uid: SONG_WEEKND_OOTG
+  to_stanza_id: STZ_WEEKND_08
+  shared_frame: QUIET_RESTRAINT
+  bridge_note: High-status quiet reserve ('не стану звонить') locks into Weeknd's unguarded 'this is a secret that I keep'.
+  mlf_gate_fwd: но честно —
+  mlf_gate_rev: real talk —
+- edge_id: TWIN_WK03_ES02
+  from_song_uid: SONG_WEEKND_OOTG
+  from_stanza_id: STZ_WEEKND_03
+  to_song_uid: SONG_ES_SOT_CAMARON
+  to_stanza_id: STZ_ES_SOT_02
+  shared_frame: ESCALATING_MOMENTUM
+  bridge_note: Direct bracing 'tough love' sparks directly against Camarón's 'aunque a veces duela, busco candela'.
+  mlf_gate_fwd: honestly —
+  mlf_gate_rev: aunque mira —

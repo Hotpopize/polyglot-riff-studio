@@ -577,16 +577,24 @@ async function main() {
       JSON.stringify({ remixLocalLen: remixLocalText.length, ...remixAfter })
     );
 
-    // Switch to Track 1 (Vienna Calling), return to Map mode, and verify anchor stanzas hydrate cleanly
+    // Switch to Track 1 (Vienna Calling) & Track 4 (Volando Voy), return to Map mode, and verify full Phase 2 stanzas hydrate cleanly
     await cdp.eval(`(() => {
       const w = document.getElementById('suite-frame').contentWindow;
       w.selectTrack(1);
       w.document.getElementById('stzModeBtn_map').click();
     })()`);
     await waitUntil(cdp, `
-      document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('[data-stanza-id^="STZ_AT_VIE_"]').length === 2
-    `, 12000, 'Vienna Calling anchor stanzas loaded');
-    check('Switching to Track 1 (Vienna Calling) loads 2 normalized anchor stanzas', true);
+      document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('[data-stanza-id^="STZ_AT_VIE_"]').length === 5
+    `, 12000, 'Vienna Calling 5 real stanzas loaded');
+    check('Switching to Track 1 (Vienna Calling) loads 5 normalized real stanzas', true);
+
+    await cdp.eval(`(() => {
+      document.getElementById('suite-frame').contentWindow.selectTrack(4);
+    })()`);
+    await waitUntil(cdp, `
+      document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('[data-stanza-id^="STZ_ES_SOT_"]').length === 5
+    `, 12000, 'Volando Voy 5 real stanzas loaded');
+    check('Switching to Track 4 (Volando Voy) loads 5 normalized real stanzas', true);
 
     console.log('\n=== 8. Verifying PolyglotUserVault, Event Log & Sync Modal Backup ===');
     const vaultCheck = await cdp.eval(`(async () => {

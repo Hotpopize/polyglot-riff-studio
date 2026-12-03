@@ -38,6 +38,112 @@ stanzas:
   - хватит держать горный беркут в золотой клетке —
   - давай прямо сейчас рвануть наверх на Медеу без тормозов!
 stanza_units:
+- stanza_id: STZ_RU_ALA_01
+  stanza_index: 0
+  role: VERSE
+  pragmatic_frame: WARM_NOSTALGIA
+  frame_label: Early Days & Unfiltered Effort
+  lines:
+  - line_no: 1
+    text: Девчонка из далёких дней, по школе бегал я за ней,
+    stress_cue: Warm nostalgic lilt on 'далёких дней'.
+    literal_en: Girl from distant days, around school ran I after her,
+    working_meaning: Fond recall of scrappy, unguarded early beginnings.
+    grammar_tag: 'Past imperfective habitual verbs: ''бегал / провожал / писал'''
+    false_friend_shield: 'False-Friend shield: RU ''бегал'' (ran around) — CZ uses ''běhal'' cleanly.'
+    mlf_gate: null
+  - line_no: 2
+    text: домой провожал, записки тайком писал.
+    stress_cue: Soft grin on 'тайком писал' (writing notes on the sly).
+    literal_en: home escorted, notes secretly wrote.
+    working_meaning: Genuine personal gestures beat stiff formal scripts every time.
+    grammar_tag: Instrumental-origin adverb 'тайком' (= quietly / on the sly)
+    false_friend_shield: 'Trap: RU ''записка'' (short note) ≠ CZ ''zápisky'' (lecture notes / diary).'
+    mlf_gate: а потом
+  extracted_chunks:
+  - chunk_id: CHK_RU_ALA_01_A
+    label: Recalling scrappy, authentic beginnings fondly
+    spoken_std: Все мы начинали с простых и искренних шагов безо всякого пафоса.
+    spoken_local: Все мы из тех простых времён, родной — когда делали по душе, без пафоса.
+    register_delta: Std 'простых шагов' → warm Almaty nostalgia 'родной / по душе / без пафоса'
+    mlf_switch:
+      gate_token: а знаешь
+      gate_rule: Clause boundary after 'тайком писал'.
+      after_clause: тайком писал
+    spoken_parallels:
+      RU_ALA:
+        std: В начале пути всё было проще и искреннее, чем кажется сейчас.
+        local: В те годы всё делалось по душе и без лишней важности.
+        gate: а знаешь
+      CZ_OVA:
+        std: Na začátku bylo všechno mnohem přirozenější a bez přetvářky.
+        local: Tehdy se na nic nehrálo, šlo se do toho čistě od srdce.
+        gate: a víš co
+      AT_VIE:
+        std: Am Anfang war vieles unkomplizierter und ehrlicher.
+        local: Damals war alles noch herrlich unkompliziert und ohne großes Aufsehen.
+        gate: weißt du
+      EN_YYC:
+        std: Back at the start everything was scrappier and far more genuine.
+        local: Back then we just passed notes in the hall—zero corporate script.
+        gate: you know
+      ES_SOT:
+        std: En los comienzos todo era más cercano y sin tanta etiqueta.
+        local: En aquellos días iba todo de verdad, tío, sin guion ni postureo.
+        gate: y sabes
+- stanza_id: STZ_RU_ALA_02
+  stanza_index: 1
+  role: VERSE
+  pragmatic_frame: CANDID_SELF_CHECK
+  frame_label: Growing Up & Not Hiding What Matters
+  lines:
+  - line_no: 1
+    text: Мы незаметно подросли, и эти дни давно ушли,
+    stress_cue: Smooth legato through 'незаметно подросли'.
+    literal_en: We imperceptibly grew-up, and these days long-ago went-away,
+    working_meaning: Time moves fast before you notice; staying stuck in old habits makes zero sense.
+    grammar_tag: 'Aspect contrast: perfective ''подросли / ушли'' vs. imperfective ''скрывал / мечтал'''
+    false_friend_shield: 'CZ contrast: RU ''незаметно'' = CZ ''nepozorovaně'' (NOT ''nezaměnitelně'').'
+    mlf_gate: но я не скрывал
+  - line_no: 2
+    text: и я не скрывал, что лишь о тебе мечтал.
+    stress_cue: Direct steady eye contact on 'не скрывал'.
+    literal_en: and I not hid, that only about you dreamed.
+    working_meaning: Zero poker-face games — owning your intent openly creates trust.
+    grammar_tag: Clause bridge 'не скрывал, что...' (= made no secret that...)
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_RU_ALA_02_A
+    label: Zero pretense — owning intent directly as time moves
+    spoken_std: Время идёт быстро, и я никогда не скрывал своего настоящего интереса.
+    spoken_local: Годы летят незаметно, родной — я никогда не скрывал, куда реально тянет.
+    register_delta: Std 'настоящего интереса' → candid Almaty 'не скрывал, куда тянет'
+    mlf_switch:
+      gate_token: и честно
+      gate_rule: Switch cleanly at clause boundary after 'не скрывал'.
+      after_clause: не скрывал
+    spoken_parallels:
+      RU_ALA:
+        std: Я всегда открыто говорил о том, что действительно ценю.
+        local: Я никогда не темнил, родной — сразу говорил, что мне по-настоящему важно.
+        gate: и честно
+      CZ_OVA:
+        std: Nikdy jsem neskrýval, na čem mi opravdu záleží.
+        local: Na nic jsem si nehrál a vždycky jsem řekl na rovinu, o co mi jde.
+        gate: tak vážně
+      AT_VIE:
+        std: Ich habe nie ein Geheimnis daraus gemacht, was mir wirklich wichtig ist.
+        local: Ich hab nie groß um den heißen Brei geredet, was mir taugt.
+        gate: ganz ehrlich
+      EN_YYC:
+        std: I have never hidden what I genuinely care about building.
+        local: Time flies, bud—never once faked what I actually came here for.
+        gate: real talk
+      ES_SOT:
+        std: Nunca he ocultado lo que de verdad me importa ni adónde apunto.
+        local: Nunca me escondí, tío — siempre fui de frente con lo que quiero.
+        gate: la verdad
 - stanza_id: STZ_RU_ALA_03
   stanza_index: 2
   role: VERSE
@@ -86,11 +192,64 @@ stanza_units:
       EN_YYC:
         std: At that point everything completely went sideways.
         local: The whole plan sank, bud—time to kick the door open fresh.
-        gate: look
+        gate: короче
       ES_SOT:
         std: En aquel momento todo se vino abajo de golpe.
         local: Se fue todo a pique, tío, pero aquí se sigue volando.
         gate: pero oye
+- stanza_id: STZ_RU_ALA_06
+  stanza_index: 5
+  role: VERSE
+  pragmatic_frame: QUIET_RESTRAINT
+  frame_label: Holding Line Without Chasing
+  lines:
+  - line_no: 1
+    text: Не знаю я твой телефон, но разве мне поможет он — не стану звонить,
+    stress_cue: Calm deliberate pause before 'не стану звонить'.
+    literal_en: Not know I your phone, but would to-me help it — not will-I call,
+    working_meaning: High-status restraint — never chasing noisy outreach when timing isn't mutual.
+    grammar_tag: 'Sovereign negative future: ''не стану + Infinitive'' (= I won''t stoop to...)'
+    false_friend_shield: 'False-Friend alert: RU ''звонить'' (call/ring) vs. CZ ''zvonit'' (doorbell/phone), yet RU ''телефон'' / CZ ''telefon'' align.'
+    mlf_gate: хоть
+  - line_no: 2
+    text: не стану писать, хоть много хочу сказать.
+    stress_cue: Lower voice slightly on 'хоть много хочу сказать'.
+    literal_en: not will-I write, although much want-I to-say.
+    working_meaning: Deep thoughts held in reserve carry more weight than spamming follow-ups.
+    grammar_tag: Concessive conjunction 'хоть' (= even though / although)
+    false_friend_shield: null
+    mlf_gate: null
+  extracted_chunks:
+  - chunk_id: CHK_RU_ALA_06_A
+    label: Quiet high-status restraint vs. desperate chasing
+    spoken_std: Иногда разумнее не навязываться, даже когда есть что сказать.
+    spoken_local: Лишний раз дёргать не стану, родной — хоть по делу есть что сказать.
+    register_delta: Std 'не навязываться' → composed Almaty 'дёргать не стану / хоть...'
+    mlf_switch:
+      gate_token: хоть
+      gate_rule: Concessive conjunction 'хоть' marks exact MLF clause gate.
+      after_clause: не стану писать
+    spoken_parallels:
+      RU_ALA:
+        std: Предпочитаю выдержать паузу и не тревожить без веского повода.
+        local: Навязываться не стану, хоть сказать могу много — подожду живого момента.
+        gate: хоть
+      CZ_OVA:
+        std: Raději si držím odstup, než abych se zbytečně vnucoval.
+        local: Vnucovat se nebudu, i když mám na jazyku spoustu věcí.
+        gate: i když
+      AT_VIE:
+        std: Ich dränge mich nicht auf, auch wenn es noch einiges zu sagen gäbe.
+        local: Nachlaufen tu ich eh niemandem — auch wenn mir genug auf der Zunge liegt.
+        gate: obwohl
+      EN_YYC:
+        std: Better to hold poise than chase someone down unnecessarily.
+        local: Not gonna spam your phone, bud—even though plenty could be said.
+        gate: even though
+      ES_SOT:
+        std: Prefiero guardar silencio antes que insistir sin sentido.
+        local: No voy a estar llamando, tío, aunque tenga mucho que soltar.
+        gate: aunque
 - stanza_id: STZ_RU_ALA_07
   stanza_index: 6
   role: VERSE

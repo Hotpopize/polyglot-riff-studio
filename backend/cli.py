@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+from pathlib import Path
 from typing import Optional
 
 import typer
@@ -177,6 +178,51 @@ def cmd_build_data() -> None:
             ensure_ascii=False,
         )
     )
+
+
+@cli_app.command("ingest-song")
+def cmd_ingest_song(
+    uid: str = typer.Option(..., "--uid", help="Unique song ID slug, e.g. SONG_CZ_OVA_KRIZ"),
+    title: str = typer.Option(..., "--title", help="Song title"),
+    artist: str = typer.Option("", "--artist", help="Song artist"),
+    register: str = typer.Option("CZ_OVA", "--register", help="Target register: CZ_OVA|AT_VIE|RU_ALA|EN_YYC|ES_SOT"),
+    lyrics_file: Optional[Path] = typer.Option(None, "--lyrics-file", help="Path to UTF-8 text file of lyrics (stanzas separated by blank lines)"),
+    lyrics_text: Optional[str] = typer.Option(None, "--lyrics-text", help="Inline lyric text (if --lyrics-file omitted)"),
+    source_url: str = typer.Option("", "--source-url", help="Optional reference URL"),
+    overwrite: bool = typer.Option(False, "--overwrite", help="Overwrite existing YAML file if present"),
+    build: bool = typer.Option(True, "--build/--no-build", help="Compile shards & manifest immediately after scaffolding"),
+) -> None:
+    """Scaffold a validated content/songs/<uid>.yaml file from lyrics text and optionally run build-data."""
+    from backend.config import settings
+    from backend.content_compiler import load_content_registry, scaffold_song_yaml, write_db_manifest
+    from backend.services.sync_service import sync_service
+
+    raw = ""
+    if lyrics_file is not None:
+        raw = Path(lyrics_file).read_text(encoding="utf-8")
+    elif lyrics_text is not None:
+        raw = lyrics_text
+    if not raw.strip():
+        console.print("[bold red]Error:[/bold red] Provide --lyrics-file or --lyrics-text with non-empty lyrics.")
+        raise typer.Exit(code=1)
+
+    res = scaffold_song_yaml(
+        uid=uid,
+        title=title,
+        artist=artist,
+        register_id=register,
+        raw_lyrics=raw,
+        source_url=source_url,
+        overwrite=overwrite,
+    )
+    if build:
+        load_content_registry(force_reload=True)
+        try:
+            _run(sync_service.export_db_json_snapshots())
+        except Exception:
+            sync_service.export_offline_db_json_from_seed()
+        write_db_manifest(settings.db_json_dir)
+    console.print_json(json.dumps(res, ensure_ascii=False))
 
 
 @cli_app.command("stylize")
