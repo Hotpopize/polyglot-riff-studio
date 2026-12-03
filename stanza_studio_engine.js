@@ -242,6 +242,12 @@
     switchTargetReg: null,
     switchSourceMode: 'twin',
     switchRevealed: false,
+    earFirstMode: false,
+    earMatrixPeeked: false,
+    audioDockOpen: false,
+    audioObjectUrls: {},
+    activeAudioStopAt: null,
+    audioFeedbackNote: '',
     remixRegisterMode: 'local',
     remixVerbosity: 'riff',
     remixLensId: 'DEADPAN',
@@ -322,7 +328,10 @@
       state.lastSongUid = song.uid;
       state.lastGradeNote = '';
       state.lastSaveNote = '';
+      state.audioFeedbackNote = '';
+      state.activeAudioStopAt = null;
       state.switchRevealed = false;
+      state.earMatrixPeeked = false;
       state.remixDraftKey = '';
     }
     const nativeReg = ctx?.nativeReg || (song.id === 'WEEKND' ? 'EN_YYC' : (song.register_id || 'CZ_OVA'));
@@ -479,10 +488,19 @@
     }
   }
 
+  function getAudioCueForStanza(stanzaId) {
+    if (global.PolyglotUserVault && typeof global.PolyglotUserVault.getAudioCue === 'function') {
+      return global.PolyglotUserVault.getAudioCue(stanzaId);
+    }
+    return null;
+  }
+
   function renderHeader(vm) {
     const coverageLabel = vm.hasRichUnits
       ? `${vm.units.length} Real Stanzas · ${vm.twins.length} Song Twins`
       : `${vm.units.length} Stanzas (Basic)`;
+    const hasMp3 = Boolean(state.audioObjectUrls[vm.song?.uid]);
+    const hasCue = Boolean(getAudioCueForStanza(vm.selectedUnit?.stanza_id));
 
     const modeBtn = (mode, label) => {
       const act = state.activeMode === mode;
@@ -521,6 +539,84 @@
             }">
             ${state.zeroEnglish ? 'Zero-EN: ON (Direct L2↔L3)' : 'EN: ON'}
           </button>
+          <button type="button" id="stzAudioToggleBtn" onclick="StanzaStudioEngine.toggleAudioDock()"
+            aria-expanded="${state.audioDockOpen ? 'true' : 'false'}"
+            class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition whitespace-nowrap ${
+              state.audioDockOpen || hasMp3 || hasCue
+                ? 'bg-[#FDD663]/16 text-[#FEF0C3] border-[#FDD663]/40 font-semibold'
+                : 'bg-[#181E2B] hover:bg-[#202838] text-[#9AA0A6] hover:text-[#E8EAED] border-white/[0.08]'
+            }">
+            ${hasMp3 ? 'MP3 Ready' : hasCue ? 'Cue Saved' : 'MP3 Cue'}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAudioDock(vm) {
+    if (!state.audioDockOpen) return '';
+    const songUid = vm.song?.uid || '';
+    const unit = vm.selectedUnit || {};
+    const audioEntry = state.audioObjectUrls[songUid] || null;
+    const cue = getAudioCueForStanza(unit.stanza_id);
+    const startVal = cue ? cue.startSec : '';
+    const endVal = cue && cue.endSec !== null && cue.endSec !== undefined ? cue.endSec : '';
+
+    return `
+      <div id="stzAudioDock" class="mt-3 p-3.5 rounded-xl bg-[#131822] border border-[#FDD663]/30 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] mono uppercase tracking-wider text-[#FDD663]">Local Audio &amp; Stanza Timestamp Cues</span>
+            <div class="text-xs font-medium text-[#E8EAED]">${escHtml(vm.song.title || 'Track')} · ${escHtml(unit.frame_label || unit.stanza_id || '')}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="stzAudioFileInput" type="file" accept="audio/*" class="hidden" onchange="StanzaStudioEngine.loadLocalAudioFile(this)" />
+            <button type="button" onclick="document.getElementById('stzAudioFileInput')?.click()"
+              class="px-3 py-1 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.1] text-[#E8EAED] font-medium transition">
+              ${audioEntry ? 'Swap MP3 / Audio' : 'Load Local MP3'}
+            </button>
+            ${audioEntry ? `<span class="mono text-[11px] text-[#81C995] truncate max-w-[180px]">${escHtml(audioEntry.fileName)}</span>` : '<span class="text-[11px] text-[#9AA0A6]">No file loaded (TTS fallback ready)</span>'}
+          </div>
+        </div>
+        ${audioEntry ? `
+          <audio id="stzAudioPlayer" controls src="${escHtml(audioEntry.url)}" class="w-full h-9 rounded-lg"></audio>
+        ` : ''}
+        <div class="flex flex-wrap items-end gap-2">
+          <label class="space-y-1">
+            <span class="block text-[10px] mono uppercase text-[#9AA0A6]">Start (sec)</span>
+            <input id="stzStartInput" type="number" step="0.1" min="0" value="${escHtml(startVal)}" placeholder="0.0"
+              class="w-24 rounded-lg bg-[#181E2B] border border-white/[0.1] px-2.5 py-1.5 text-xs text-[#E8EAED] mono" />
+          </label>
+          <label class="space-y-1">
+            <span class="block text-[10px] mono uppercase text-[#9AA0A6]">End (sec)</span>
+            <input id="stzEndInput" type="number" step="0.1" min="0" value="${escHtml(endVal)}" placeholder="16.0"
+              class="w-24 rounded-lg bg-[#181E2B] border border-white/[0.1] px-2.5 py-1.5 text-xs text-[#E8EAED] mono" />
+          </label>
+          ${audioEntry ? `
+            <button type="button" id="stzSetStartBtn" onclick="StanzaStudioEngine.captureCuePoint('start')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#202838] hover:bg-[#2A354A] border border-white/[0.08] text-[11px] text-[#D2E3FC]">
+              Mark Start
+            </button>
+            <button type="button" id="stzSetEndBtn" onclick="StanzaStudioEngine.captureCuePoint('end')"
+              class="px-2.5 py-1.5 rounded-lg bg-[#202838] hover:bg-[#2A354A] border border-white/[0.08] text-[11px] text-[#D2E3FC]">
+              Mark End
+            </button>
+          ` : ''}
+          <button type="button" id="stzSaveCueBtn" onclick="StanzaStudioEngine.saveAudioCueFromInputs()"
+            class="px-3 py-1.5 rounded-full bg-[#81C995]/20 hover:bg-[#81C995]/30 border border-[#81C995]/45 text-[11px] font-semibold text-[#CEEAD6] transition">
+            Save Cue
+          </button>
+          <button type="button" id="stzPlayStanzaClipBtn" onclick="StanzaStudioEngine.playActiveStanzaAudio()"
+            class="px-3 py-1.5 rounded-full bg-[#8AB4F8]/20 hover:bg-[#8AB4F8]/30 border border-[#8AB4F8]/45 text-[11px] font-semibold text-[#D2E3FC] transition">
+            Play Stanza Clip
+          </button>
+          <button type="button" id="stzClearCueBtn" onclick="StanzaStudioEngine.clearActiveAudioCue()"
+            class="px-2.5 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[11px] text-[#9AA0A6] transition">
+            Clear
+          </button>
+        </div>
+        <div id="stzAudioCueFeedback" class="text-[11px] ${state.audioFeedbackNote ? 'text-[#81C995]' : 'text-[#9AA0A6]'}">
+          ${escHtml(state.audioFeedbackNote || (cue ? `Saved cue: ${cue.startSec}s → ${cue.endSec !== null ? cue.endSec + 's' : 'end'}` : 'Load your own MP3 or save start/end timestamps per stanza into PolyglotUserVault.'))}
         </div>
       </div>
     `;
@@ -731,6 +827,16 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">${targetChips}</div>
           <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+            <button type="button" id="stzEarFirstToggle" onclick="StanzaStudioEngine.toggleEarFirstMode()"
+              data-ear-first="${state.earFirstMode ? 'true' : 'false'}"
+              aria-pressed="${state.earFirstMode ? 'true' : 'false'}"
+              class="px-2.5 py-1 rounded-full border text-[11px] transition ${
+                state.earFirstMode
+                  ? 'bg-[#FDD663]/18 border-[#FDD663]/45 text-[#FEF0C3] font-semibold'
+                  : 'bg-[#181E2B] hover:bg-[#202838] border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED]'
+              }">
+              ${state.earFirstMode ? 'Ear-First: ON' : 'Ear-First: OFF'}
+            </button>
             <button type="button" id="stzSwitchDirBtn" onclick="StanzaStudioEngine.toggleSwitchDirection()"
               data-switch-dir="${escHtml(state.switchDirection)}"
               class="px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[11px] text-[#E8EAED] transition">
@@ -766,9 +872,22 @@
                   Listen
                 </button>
               </div>
-              <p class="text-sm sm:text-base text-[#E8EAED] leading-relaxed whitespace-pre-line">${escHtml(frontText)}</p>
+              <p id="stzSwitchMatrixText"
+                class="text-sm sm:text-base leading-relaxed whitespace-pre-line transition ${state.earFirstMode && !state.earMatrixPeeked ? 'blur-sm select-none text-[#9AA0A6]' : 'text-[#E8EAED]'}">${escHtml(frontText)}</p>
+              ${state.earFirstMode && !state.earMatrixPeeked ? `
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" id="stzEarPlayBtn" onclick="StanzaStudioEngine.playActiveStanzaAudio()"
+                    class="px-3 py-1 rounded-full bg-[#FDD663]/18 hover:bg-[#FDD663]/28 border border-[#FDD663]/45 text-[11px] font-semibold text-[#FEF0C3] transition">
+                    Play Audio Cue
+                  </button>
+                  <button type="button" id="stzPeekMatrixBtn" onclick="StanzaStudioEngine.peekEarMatrix()"
+                    class="px-3 py-1 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.08] text-[11px] text-[#E8EAED] transition">
+                    Peek Text
+                  </button>
+                </div>
+              ` : ''}
             </div>
-            <div class="text-[11px] text-[#9AA0A6]">Half 1 · Matrix Frame (Anchor Out Loud)</div>
+            <div class="text-[11px] text-[#9AA0A6]">${state.earFirstMode ? 'Ear-First Mode · Listen before peeking text' : 'Half 1 · Matrix Frame (Anchor Out Loud)'}</div>
           </div>
 
           <!-- MLF Gate Bridge -->
@@ -945,7 +1064,16 @@
       bodyHtml = renderMapMode(ctx, vm);
     }
 
-    mountEl.innerHTML = renderHeader(vm) + bodyHtml;
+    mountEl.innerHTML = renderHeader(vm) + renderAudioDock(vm) + bodyHtml;
+    const player = document.getElementById('stzAudioPlayer');
+    if (player) {
+      player.ontimeupdate = () => {
+        if (state.activeAudioStopAt !== null && player.currentTime >= state.activeAudioStopAt) {
+          player.pause();
+          state.activeAudioStopAt = null;
+        }
+      };
+    }
   }
 
   const engineApi = {
@@ -954,6 +1082,9 @@
       return {
         activeMode: state.activeMode,
         zeroEnglish: state.zeroEnglish,
+        earFirstMode: state.earFirstMode,
+        earMatrixPeeked: state.earMatrixPeeked,
+        audioDockOpen: state.audioDockOpen,
         selectedStanzaId: state.selectedStanzaId,
         selectedChunkId: state.selectedChunkId,
         switchDirection: state.switchDirection,
@@ -968,28 +1099,111 @@
     setMode(mode) {
       state.activeMode = ['map', 'switch', 'remix'].includes(mode) ? mode : 'map';
       state.switchRevealed = false;
+      state.earMatrixPeeked = false;
       rerender();
     },
     toggleZeroEnglish() {
       state.zeroEnglish = !state.zeroEnglish;
       rerender();
     },
+    toggleAudioDock() {
+      state.audioDockOpen = !state.audioDockOpen;
+      rerender();
+    },
+    loadLocalAudioFile(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const vm = resolveViewModel(state.lastCtx || {});
+      const songUid = vm.song?.uid || 'SONG';
+      const prev = state.audioObjectUrls[songUid];
+      if (prev && prev.url) {
+        try { URL.revokeObjectURL(prev.url); } catch (_) { }
+      }
+      state.audioObjectUrls[songUid] = {
+        url: URL.createObjectURL(file),
+        fileName: file.name
+      };
+      state.audioFeedbackNote = `Loaded "${file.name}" for ${vm.song?.title || songUid}.`;
+      state.audioDockOpen = true;
+      rerender();
+    },
+    captureCuePoint(which) {
+      const player = document.getElementById('stzAudioPlayer');
+      const sec = player ? Number(player.currentTime || 0).toFixed(1) : '0.0';
+      const inp = document.getElementById(which === 'end' ? 'stzEndInput' : 'stzStartInput');
+      if (inp) inp.value = sec;
+    },
+    saveAudioCueFromInputs() {
+      const vm = resolveViewModel(state.lastCtx || {});
+      const stanzaId = vm.selectedUnit?.stanza_id;
+      if (!stanzaId) return;
+      const startVal = document.getElementById('stzStartInput')?.value;
+      const endVal = document.getElementById('stzEndInput')?.value;
+      if (global.PolyglotUserVault && typeof global.PolyglotUserVault.saveAudioCue === 'function') {
+        const saved = global.PolyglotUserVault.saveAudioCue(stanzaId, {
+          startSec: startVal === '' ? 0 : Number(startVal),
+          endSec: endVal === '' ? null : Number(endVal),
+          label: vm.selectedUnit?.frame_label || stanzaId
+        });
+        state.audioFeedbackNote = `Saved cue for ${stanzaId}: ${saved.startSec}s → ${saved.endSec !== null ? saved.endSec + 's' : 'end'}`;
+      }
+      rerender();
+    },
+    clearActiveAudioCue() {
+      const vm = resolveViewModel(state.lastCtx || {});
+      const stanzaId = vm.selectedUnit?.stanza_id;
+      if (stanzaId && global.PolyglotUserVault && typeof global.PolyglotUserVault.clearAudioCue === 'function') {
+        global.PolyglotUserVault.clearAudioCue(stanzaId);
+      }
+      state.activeAudioStopAt = null;
+      state.audioFeedbackNote = `Cleared timestamp cue for ${stanzaId || 'stanza'}.`;
+      rerender();
+    },
+    playActiveStanzaAudio() {
+      const vm = resolveViewModel(state.lastCtx || {});
+      const songUid = vm.song?.uid || '';
+      const unit = vm.selectedUnit || {};
+      const cue = getAudioCueForStanza(unit.stanza_id);
+      const player = document.getElementById('stzAudioPlayer');
+      const hasMp3 = Boolean(state.audioObjectUrls[songUid]);
+      if (hasMp3 && player) {
+        player.currentTime = cue ? Number(cue.startSec || 0) : 0;
+        state.activeAudioStopAt = cue && cue.endSec !== null ? Number(cue.endSec) : null;
+        player.play().catch(() => { });
+        return;
+      }
+      const fallbackText = (unit.lines || []).map(l => l.text).join('. ');
+      this.speakText(fallbackText, vm.nativeReg);
+    },
+    toggleEarFirstMode() {
+      state.earFirstMode = !state.earFirstMode;
+      state.earMatrixPeeked = false;
+      rerender();
+    },
+    peekEarMatrix() {
+      state.earMatrixPeeked = true;
+      rerender();
+    },
     selectStanza(stanzaId) {
       state.selectedStanzaId = stanzaId || null;
       state.selectedChunkId = null;
       state.switchRevealed = false;
+      state.earMatrixPeeked = false;
+      state.audioFeedbackNote = '';
       state.remixDraftKey = '';
       rerender();
     },
     selectChunk(chunkId) {
       state.selectedChunkId = chunkId || null;
       state.switchRevealed = false;
+      state.earMatrixPeeked = false;
       state.remixDraftKey = '';
       rerender();
     },
     setSwitchTarget(regId) {
       state.switchTargetReg = regId || null;
       state.switchRevealed = false;
+      state.earMatrixPeeked = false;
       state.remixDraftKey = '';
       if (state.lastCtx?.helpers?.selectSwitchTarget) {
         state.lastCtx.helpers.selectSwitchTarget(regId);
@@ -1000,11 +1214,13 @@
     toggleSwitchDirection() {
       state.switchDirection = state.switchDirection === 'src_to_tgt' ? 'tgt_to_src' : 'src_to_tgt';
       state.switchRevealed = false;
+      state.earMatrixPeeked = false;
       rerender();
     },
     setSwitchSourceMode(srcMode) {
       state.switchSourceMode = srcMode === 'spoken' ? 'spoken' : 'twin';
       state.switchRevealed = false;
+      state.earMatrixPeeked = false;
       rerender();
     },
     revealSwitch() {

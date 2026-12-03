@@ -1,4 +1,4 @@
-const CACHE_NAME = 'polyglot-riff-studio-v4.7';
+const CACHE_NAME = 'polyglot-riff-studio-v4.8';
 const PRECACHE_URLS = [
   './index.html',
   './manifest.webmanifest',

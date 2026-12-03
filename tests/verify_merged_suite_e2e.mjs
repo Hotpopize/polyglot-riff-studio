@@ -783,6 +783,57 @@ async function main() {
       JSON.stringify(regCompare)
     );
 
+    console.log('\n=== 10. Verifying Phase 3 Ear-First Mode & Stanza Audio Timestamp Bookmarks ===');
+    await cdp.eval(`loadApp('regional_lyric_flashcards.html')`);
+    await waitUntil(cdp, `
+      typeof document.getElementById('suite-frame')?.contentWindow?.StanzaStudioEngine?.getState === 'function' &&
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stzAudioToggleBtn'))
+    `, 12000, 'Anthems reloaded for Phase 3 checks');
+    await cdp.eval(`(() => {
+      document.getElementById('suite-frame').contentWindow.selectTrack(0);
+    })()`);
+    await waitUntil(cdp, `
+      document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('[data-stanza-id^="STZ_CZ_OVA_"]').length === 4
+    `, 12000, 'Ostrava reloaded cleanly');
+
+    const audioCueCheck = await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.getElementById('stzAudioToggleBtn').click();
+      d.getElementById('stzStartInput').value = '14';
+      d.getElementById('stzEndInput').value = '31';
+      d.getElementById('stzSaveCueBtn').click();
+      const cue = window.PolyglotUserVault.getAudioCue('STZ_CZ_OVA_01');
+      const vaultCue = window.PolyglotUserVault.exportVault().stanzaAudioCues?.STZ_CZ_OVA_01 || null;
+      return {
+        dockOpen: Boolean(d.getElementById('stzAudioDock')),
+        cue,
+        vaultCue
+      };
+    })()`);
+    check('MP3 Cue dock saves stanza start/end timestamps into PolyglotUserVault & exportVault()',
+      audioCueCheck.dockOpen &&
+      audioCueCheck.cue?.startSec === 14 &&
+      audioCueCheck.cue?.endSec === 31 &&
+      audioCueCheck.vaultCue?.startSec === 14,
+      JSON.stringify(audioCueCheck)
+    );
+
+    const earFirstCheck = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const d = w.document;
+      d.getElementById('stzModeBtn_switch').click();
+      d.getElementById('stzEarFirstToggle').click();
+      const blurredInitially = Boolean(d.getElementById('stzSwitchMatrixText')?.classList.contains('blur-sm'));
+      const hasPlayAndPeek = Boolean(d.getElementById('stzEarPlayBtn')) && Boolean(d.getElementById('stzPeekMatrixBtn'));
+      d.getElementById('stzPeekMatrixBtn').click();
+      const unblurredAfterPeek = !d.getElementById('stzSwitchMatrixText')?.classList.contains('blur-sm');
+      return { blurredInitially, hasPlayAndPeek, unblurredAfterPeek };
+    })()`);
+    check('Ear-First mode blurs Matrix text until audio cue is heard and unblurs cleanly on Peek',
+      earFirstCheck.blurredInitially && earFirstCheck.hasPlayAndPeek && earFirstCheck.unblurredAfterPeek,
+      JSON.stringify(earFirstCheck)
+    );
+
     check('Zero browser console errors & zero uncaught page exceptions across merged suite',
       cdp.consoleErrors.length === 0 && cdp.pageExceptions.length === 0,
       `consoleErrors=${JSON.stringify(cdp.consoleErrors)}, exceptions=${JSON.stringify(cdp.pageExceptions)}`

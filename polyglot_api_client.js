@@ -20,6 +20,7 @@
   const LYRIC_REMIX_STORAGE_KEY = 'polyglot_stanza_remixes_v1';
   const CUSTOM_SPINOFFS_STORAGE_KEY = 'polyglot_arena_spinoffs_v1';
   const ATELIER_STATE_STORAGE_KEY = 'POLYGLOT_NEO4J_RIFF_STATE_V3_1';
+  const AUDIO_CUES_STORAGE_KEY = 'polyglot_stanza_audio_cues_v1';
   const LEGACY_APP_ROUTES = {
     'polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html': {
       appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html',
@@ -1766,13 +1767,62 @@
     return { merged: merged.slice(0, limit), added };
   }
 
+  function readAllAudioCuesMap() {
+    const raw = readJsonStorage(AUDIO_CUES_STORAGE_KEY, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  }
+
   const userVaultHelper = {
     STORAGE_KEY: VAULT_STORAGE_KEY,
     PROMOTED_PHRASE_KEY,
+    AUDIO_CUES_STORAGE_KEY,
     getDeviceId: getVaultDeviceId,
     readVault: readUserVault,
     writeVault: writeUserVault,
     appendReviewEvent: appendReviewEventToVault,
+    getAllAudioCues: readAllAudioCuesMap,
+    getAudioCue(stanzaId) {
+      if (!stanzaId) return null;
+      const map = readAllAudioCuesMap();
+      return map[stanzaId] || null;
+    },
+    saveAudioCue(stanzaId, cueSpec = {}) {
+      const id = String(stanzaId || '').trim();
+      if (!id) return null;
+      const startNum = Number(cueSpec.startSec);
+      const startSec = Number.isFinite(startNum) && startNum >= 0 ? Number(startNum.toFixed(2)) : 0;
+      const rawEnd = cueSpec.endSec === '' || cueSpec.endSec === null || cueSpec.endSec === undefined
+        ? null
+        : Number(cueSpec.endSec);
+      let endSec = rawEnd !== null && Number.isFinite(rawEnd) && rawEnd >= 0 ? Number(rawEnd.toFixed(2)) : null;
+      if (endSec !== null && endSec < startSec) endSec = startSec;
+      const entry = {
+        stanzaId: id,
+        startSec,
+        endSec,
+        label: String(cueSpec.label || '').trim(),
+        updatedAt: new Date().toISOString()
+      };
+      const map = readAllAudioCuesMap();
+      map[id] = entry;
+      writeJsonStorage(AUDIO_CUES_STORAGE_KEY, map);
+      try {
+        global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'audio_cue', entry } }));
+      } catch (_) { }
+      return entry;
+    },
+    clearAudioCue(stanzaId) {
+      const id = String(stanzaId || '').trim();
+      if (!id) return;
+      const map = readAllAudioCuesMap();
+      if (Object.prototype.hasOwnProperty.call(map, id)) {
+        delete map[id];
+        writeJsonStorage(AUDIO_CUES_STORAGE_KEY, map);
+        try {
+          global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'audio_cue_clear', stanzaId: id } }));
+        } catch (_) { }
+      }
+    },
     saveLyricRemix(entry) {
       if (!entry || typeof entry !== 'object') return null;
       const normalized = {
@@ -1806,6 +1856,7 @@
       const lotusDrilledCount = atelier && atelier.lotusDrilled && typeof atelier.lotusDrilled === 'object'
         ? Object.keys(atelier.lotusDrilled).filter(k => atelier.lotusDrilled[k]).length
         : 0;
+      const audioCuesCount = Object.keys(readAllAudioCuesMap()).length;
       return {
         deviceId: getVaultDeviceId(),
         reviewEventsCount: vault.reviewEvents.length,
@@ -1813,6 +1864,7 @@
         lyricRemixesCount: remixes.length,
         customSpinOffsCount,
         lotusDrilledCount,
+        audioCuesCount,
         updatedAt: vault.updatedAt
       };
     },
@@ -1827,6 +1879,7 @@
         fsrsStore: readUnifiedFsrsStore(),
         lyricRemixes: readAllLyricRemixes(),
         customSpinOffs: readJsonStorage(CUSTOM_SPINOFFS_STORAGE_KEY, {}) || {},
+        stanzaAudioCues: readAllAudioCuesMap(),
         atelierState: readJsonStorage(ATELIER_STATE_STORAGE_KEY, null),
         activeContext: getSavedContext()
       };
@@ -1901,6 +1954,20 @@
         addedSpinOffs += u.added;
       });
       writeJsonStorage(CUSTOM_SPINOFFS_STORAGE_KEY, curSpinOffs);
+
+      // 3b. Merge stanzaAudioCues (newest updatedAt wins per stanzaId)
+      if (incoming.stanzaAudioCues && typeof incoming.stanzaAudioCues === 'object') {
+        const curCues = readAllAudioCuesMap();
+        Object.entries(incoming.stanzaAudioCues).forEach(([stzId, cue]) => {
+          if (!cue || typeof cue !== 'object') return;
+          const prevTs = Date.parse(curCues[stzId]?.updatedAt || '') || 0;
+          const incTs = Date.parse(cue.updatedAt || '') || 0;
+          if (!curCues[stzId] || incTs >= prevTs) {
+            curCues[stzId] = { ...cue, stanzaId: stzId };
+          }
+        });
+        writeJsonStorage(AUDIO_CUES_STORAGE_KEY, curCues);
+      }
 
       // 4. Non-destructively merge Atelier local progress
       if (incoming.atelierState && typeof incoming.atelierState === 'object') {
