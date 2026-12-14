@@ -1076,6 +1076,12 @@
       });
     }
 
+    function playAmbushAB() {
+      const rnd = briefState.ambushRounds[briefState.ambushIdx];
+      if (!rnd) return;
+      window.PolyglotVoiceShadow?.playAB(rnd.id, { nativeText: rnd.text, regId: rnd.targetReg });
+    }
+
     function gradeAmbushRound(score) {
       const rnd = briefState.ambushRounds[briefState.ambushIdx];
       if (!rnd) return;
@@ -1179,6 +1185,8 @@
               ${isRec ? '⏹ Stop Mic' : rec ? '🎙 Re-Record' : '🎙 Speak (STT+F0)'}
             </button>
             ${rec ? `
+              <button type="button" id="ambush-ab-btn" onclick="playAmbushAB()"
+                class="min-h-[44px] px-3 py-1.5 rounded-full bg-[#8AB4F8]/20 border border-[#8AB4F8]/40 text-xs text-[#D2E3FC]">⇄ A/B</button>
               ${spark}
               <span class="mono text-[11px] text-[#81C995]">${esc(rec.f0Verdict)}</span>
               ${rec.lexicalVerdict ? `<span data-lexical-verdict="true" class="mono text-[11px] text-[#8AB4F8]">${esc(rec.lexicalVerdict)}</span>` : ''}

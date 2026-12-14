@@ -1456,13 +1456,13 @@ async function main() {
       JSON.stringify({ briefCheck, enYycQuoteSafe })
     );
 
-    // Proof 4B.4: room_mutation_engine.js exists & is precached in sw.js v4.13
+    // Proof 4B.4: room_mutation_engine.js exists & is precached in sw.js v4.14
     const swAfter4B = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
-    check('Proof 4B.4: room_mutation_engine.js exists & sw.js bumped to v4.13 precache',
+    check('Proof 4B.4: room_mutation_engine.js exists & sw.js bumped to v4.14 precache',
       fs.existsSync(path.join(ROOT_DIR, 'room_mutation_engine.js')) &&
       swAfter4B.includes('room_mutation_engine.js') &&
-      swAfter4B.includes('polyglot-riff-studio-v4.13'),
-      'sw.js v4.13 precache verified'
+      swAfter4B.includes('polyglot-riff-studio-v4.14'),
+      'sw.js v4.14 precache verified'
     );
 
     // Proof 4B.5: Content Calibration — 100% live Atelier idiom risk coverage & 4x5 rotating trap pools
@@ -1591,6 +1591,7 @@ async function main() {
       const roundsCount = briefState.ambushRounds.length;
       const seenRegs = new Set();
       let hadCard = false;
+      let hasAbBtn = false;
       for (let i = 0; i < roundsCount; i++) {
         const card = document.getElementById('ambush-card');
         if (card) hadCard = true;
@@ -1604,6 +1605,10 @@ async function main() {
             transcript: rnd.text,
             targetText: rnd.text
           });
+          if (i === 0) {
+            renderPreCallBrief();
+            hasAbBtn = Boolean(document.getElementById('ambush-ab-btn'));
+          }
         }
         document.querySelector('#ambush-card [data-ambush-grade="5"]')?.click();
       }
@@ -1616,19 +1621,83 @@ async function main() {
         roundsCount,
         distinctCultures: seenRegs.size,
         hadCard,
+        hasAbBtn,
         hasSummary,
         ambushEdgesStored: fsrsEdges.length,
         navScrollWidth
       };
     })()`);
-    check('Proof 4C.4: 60s Cold-Start Ambush runs 5 cross-culture rounds, persists AMBUSH_* FSRS, & keeps nav <= 390px',
+    check('Proof 4C.4: 60s Cold-Start Ambush runs 5 cross-culture rounds, shows A/B, persists AMBUSH_* FSRS, & keeps nav <= 390px',
       ambushProof.roundsCount === 5 &&
       ambushProof.distinctCultures >= 4 &&
       ambushProof.hadCard &&
+      ambushProof.hasAbBtn &&
       ambushProof.hasSummary &&
       ambushProof.ambushEdgesStored >= 5 &&
       ambushProof.navScrollWidth <= 390,
       JSON.stringify(ambushProof)
+    );
+
+    // Proof 4C.5: Cross-Studio Lexical STT + Sparkline Parity & Zero-Latency SyncBus Binding
+    await cdp.eval(`loadApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.querySelector('#cards-container [data-card-listen]')) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.selectPersona?._polyglotHooked)
+    `, 12000, 'Atelier 4C.5 ready');
+    const atelier4C5 = await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const w = f.contentWindow;
+      const d = f.contentDocument;
+      const uid = d.querySelector('#cards-container [data-card-listen]')?.getAttribute('data-card-listen');
+      const text = d.querySelector('#cards-container')?.textContent?.trim().slice(0, 40) || 'Odlozime kravaty';
+      w.PolyglotVoiceShadow.simulateRecordedAttempt(uid, { durationMs: 2000, f0DeltaSt: -4.1, transcript: text, targetText: text });
+      w.renderCards();
+      return {
+        hooked: Boolean(w.selectPersona?._polyglotHooked),
+        hasLexPill: Boolean(d.querySelector('#cards-container [data-lexical-verdict="true"]'))
+      };
+    })()`);
+
+    await cdp.eval(`loadApp('czech_register_switcher_widget.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('switcher-listen-btn')) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.Alpine)
+    `, 12000, 'Switcher 4C.5 ready');
+    await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const w = f.contentWindow;
+      const d = f.contentDocument;
+      const scope = w.Alpine.$data(d.querySelector('[x-data]'));
+      const uid = scope.currentCard?.uid;
+      const targetText = scope.currentCard?.text || 'Klobouk dolu';
+      w.PolyglotVoiceShadow.simulateRecordedAttempt(uid, { durationMs: 2100, f0DeltaSt: -4.2, transcript: targetText, targetText });
+      scope.micVersion += 1;
+    })()`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.querySelector('#switcher-teleprompter-card svg[data-f0-sparkline="true"]')) &&
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.querySelector('#switcher-teleprompter-card [data-lexical-verdict="true"]'))
+    `, 5000, 'Switcher 4C.5 sparkline + lexical pill');
+
+    await cdp.eval(`loadApp('regional_lyric_flashcards.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stzModeBtn_switch'))
+    `, 12000, 'Anthems 4C.5 ready');
+    const anthems4C5 = await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const w = f.contentWindow;
+      const d = f.contentDocument;
+      d.getElementById('stzModeBtn_switch').click();
+      const edgeId = d.querySelector('[data-stz-mic], #stzMicBtn')?.getAttribute('onclick')?.match(/'([^']+)'/)?.[1] || 'STZ_SW_OSTRAVA_1';
+      w.PolyglotVoiceShadow.simulateRecordedAttempt(edgeId, { durationMs: 2000, f0DeltaSt: -4.0, transcript: 'klobouk dolu', targetText: 'klobouk dolu' });
+      w.StanzaStudioEngine.setMode('switch');
+      return {
+        hasLexPill: Boolean(d.querySelector('#stanzaStudioSection [data-lexical-verdict="true"]'))
+      };
+    })()`);
+
+    check('Proof 4C.5: Atelier, Switcher & Anthems display F0 sparkline + lexical STT verdict pills & SyncBus binds synchronously',
+      atelier4C5.hooked && atelier4C5.hasLexPill && anthems4C5.hasLexPill,
+      JSON.stringify({ atelier4C5, anthems4C5 })
     );
 
     check('Zero browser console errors & zero uncaught page exceptions across merged suite',

@@ -350,7 +350,11 @@
         </div>
         <div x-show="currentCard.english && (!clozeMode || clozeRevealed)" class="text-xs italic text-[#9AA0A6]" x-text="'EN: ' + currentCard.english">
         </div>
-        <div x-show="currentRecordingNote" class="text-[11px] mono text-[#81C995]" x-text="currentRecordingNote"></div>
+        <div x-show="currentRecordingNote" class="flex flex-wrap items-center gap-2 text-[11px] mono text-[#81C995]">
+          <span x-html="currentRecordingSparkline"></span>
+          <span x-text="currentRecordingNote"></span>
+          <span x-show="currentLexicalVerdict" data-lexical-verdict="true" class="text-[#8AB4F8]" x-text="currentLexicalVerdict"></span>
+        </div>
 
         <!-- Room & Vocative Mutations (Female Exec / Male Peer / Plural / Up-Shift Recovery) -->
         <div id="switcher-mutation-bar" class="pt-2 border-t border-white/[0.08] space-y-2">
@@ -1125,6 +1129,19 @@
           return rec ? `${rec.f0Verdict} · ${Math.round(rec.durationMs / 100) / 10}s recorded` : '';
         },
 
+        get currentRecordingSparkline() {
+          void this.micVersion;
+          const uid = this.currentCard?.uid;
+          return uid && window.PolyglotVoiceShadow ? window.PolyglotVoiceShadow.renderPitchSparklineSvg(uid) : '';
+        },
+
+        get currentLexicalVerdict() {
+          void this.micVersion;
+          const uid = this.currentCard?.uid;
+          const rec = uid && window.PolyglotVoiceShadow ? window.PolyglotVoiceShadow.getRecording(uid) : null;
+          return rec?.lexicalVerdict || '';
+        },
+
         toggleCardMic() {
           const vs = window.PolyglotVoiceShadow;
           const uid = this.currentCard?.uid;
@@ -1136,9 +1153,13 @@
             this.micVersion += 1;
             return;
           }
+          const card = this.currentCard;
+          const reg = card?.reg && card.reg !== 'BRIDGE' ? card.reg : (this.activeLang || 'cs');
           vs.startClock(uid);
           this.micRecording = true;
           vs.startRecording(uid, {
+            targetText: card?.text || '',
+            regId: reg,
             onUpdate: (info) => {
               if (info && !info.recordingInProgress) {
                 this.micRecording = false;

@@ -3274,8 +3274,21 @@
         renderCards();
         return;
       }
+      const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+      const card = effectiveCards.find(c => c.uid === cardUid) || state.cards.find(c => c.uid === cardUid);
+      let targetText = card ? String(card.text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+      let regId = card?.lang || state.activeLang || 'CZ_OVA';
+      if (card && ['formal', 'compare'].includes(state.registerMode)) {
+        const fb = resolveFormalAndBridgeForCard(card);
+        if (state.registerMode === 'formal' && fb && fb.formalText) {
+          targetText = String(fb.formalText).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          regId = fb.formalReg || regId;
+        }
+      }
       vs.startClock(cardUid);
       vs.startRecording(cardUid, {
+        targetText,
+        regId,
         onUpdate: (info) => {
           if (info && !info.recordingInProgress) {
             revealedClozeCards.add(cardUid);
@@ -3569,7 +3582,7 @@
               ` : ''}
               ${(rec || cardGradeFeedbackMap[c.uid]) ? `
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] mono px-2.5 py-1.5 rounded-xl bg-[#131822] border border-white/[0.06]">
-                  ${rec ? `<div class="flex items-center gap-2">${pitchSparkHtml}<span class="${rec.f0DeltaSt !== null && rec.f0DeltaSt <= -2.5 ? 'text-[#81C995]' : 'text-[#FDD663]'}">${escHtml(rec.f0Verdict)}</span></div>` : '<span></span>'}
+                  ${rec ? `<div class="flex flex-wrap items-center gap-2">${pitchSparkHtml}<span class="${rec.f0DeltaSt !== null && rec.f0DeltaSt <= -2.5 ? 'text-[#81C995]' : 'text-[#FDD663]'}">${escHtml(rec.f0Verdict)}</span>${rec.lexicalVerdict ? `<span data-lexical-verdict="true" class="text-[#8AB4F8]">${escHtml(rec.lexicalVerdict)}</span>` : ''}</div>` : '<span></span>'}
                   ${cardGradeFeedbackMap[c.uid] ? `<span class="text-[#D2E3FC]">${escHtml(cardGradeFeedbackMap[c.uid])}</span>` : ''}
                 </div>
               ` : ''}

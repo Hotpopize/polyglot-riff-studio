@@ -972,6 +972,7 @@
                 </button>
                 ${pitchSparkHtml}
                 <span class="mono text-[11px] ${micRec.f0DeltaSt !== null && micRec.f0DeltaSt <= -2.5 ? 'text-[#81C995]' : 'text-[#FDD663]'}">${escHtml(micRec.f0Verdict)}</span>
+                ${micRec.lexicalVerdict ? `<span data-lexical-verdict="true" class="mono text-[11px] text-[#8AB4F8]">${escHtml(micRec.lexicalVerdict)}</span>` : ''}
               ` : ''}
             </div>
 
@@ -1303,8 +1304,16 @@
         rerender();
         return;
       }
+      const vm = resolveViewModel(state.lastCtx || {});
+      const tgtReg = state.switchTargetReg || vm.targetRegOptions?.[0] || 'AT_VIE';
+      const parallelObj = vm.selectedChunk?.spoken_parallels?.[tgtReg];
+      const srcLine = vm.selectedChunk?.spoken_local || vm.selectedChunk?.native_line || '';
+      const tgtLine = parallelObj?.local || srcLine;
+      const isReverse = state.switchDirection === 'tgt_to_src';
       vs.startClock(edgeId);
       vs.startRecording(edgeId, {
+        targetText: isReverse ? srcLine : tgtLine,
+        regId: isReverse ? (vm.song?.register_id || 'CZ_OVA') : tgtReg,
         onUpdate: (info) => {
           if (info && !info.recordingInProgress) {
             state.switchRevealed = true;

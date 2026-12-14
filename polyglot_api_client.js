@@ -1542,7 +1542,11 @@
       };
     }
 
+    if (global.document.readyState !== 'loading') {
+      autoBindPageFunctions();
+    }
     global.window.addEventListener('DOMContentLoaded', () => {
+      autoBindPageFunctions();
       setTimeout(autoBindPageFunctions, 120);
       setTimeout(autoBindPageFunctions, 550);
     });
