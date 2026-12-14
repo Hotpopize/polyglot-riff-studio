@@ -8,6 +8,7 @@
  *   3. Offline Mobile/Desktop Browser Mode (Service Worker + localStorage outbox replay)
  */
 (function (global) {
+  'use strict';
   const DEFAULT_API_ORIGIN = 'http://127.0.0.1:8765';
   const OUTBOX_STORAGE_KEY = 'polyglot_client_outbox_v34';
   const ORIGIN_STORAGE_KEY = 'polyglot_api_origin';
@@ -21,6 +22,7 @@
   const CUSTOM_SPINOFFS_STORAGE_KEY = 'polyglot_arena_spinoffs_v1';
   const ATELIER_STATE_STORAGE_KEY = 'POLYGLOT_NEO4J_RIFF_STATE_V3_1';
   const AUDIO_CUES_STORAGE_KEY = 'polyglot_stanza_audio_cues_v1';
+  const FIELD_CAPTURES_STORAGE_KEY = 'polyglot_field_captures_v1';
   const LEGACY_APP_ROUTES = {
     'polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html': {
       appUrl: 'polyglot_riff_studio_v3_1_atelier_edition.html',
@@ -216,7 +218,11 @@
         const incTs = Date.parse(val.updatedAt || '') || 0;
         const curTs = Date.parse(existing?.updatedAt || '') || 0;
         if (!existing || incTs >= curTs) {
-          target[k] = { ...existing, ...val };
+          target[k] = {
+            ...existing,
+            ...val,
+            channels: { ...(existing?.channels || {}), ...(val.channels || {}) }
+          };
         }
       });
     };
@@ -1090,12 +1096,12 @@
     const st = global.document.createElement('style');
     st.id = 'polyglot-mobile-clean-css';
     st.textContent = `
-      html, body { overflow-x: clip; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      html, body { overflow-x: clip; max-width: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
       .no-scrollbar::-webkit-scrollbar { display: none; }
       .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      @media (max-width: 640px) {
+      @media (max-width: 767px) {
         html.polyglot-embedded .embed-compact-main { padding-left: 0.65rem !important; padding-right: 0.65rem !important; padding-bottom: 1.5rem !important; }
-        button:not(.dial-carousel-item):not([class*="w-[18px]"]):not([data-lyric-token]):not(#hub-backend-pill) { min-height: 32px; }
+        button:not(.m3-compact-btn):not(.dial-carousel-item):not(.hub-dial-item):not([class*="w-[18px]"]):not([data-lyric-token]):not([data-beat-step]):not(.slang-token) { min-height: 44px; }
       }
     `;
     (global.document.head || global.document.documentElement).appendChild(st);
@@ -1212,7 +1218,7 @@
     };
 
     const dedupKey = `${nextCtx.registerId}|${nextCtx.arena}|${nextCtx.subview || ''}|${nextCtx.trackIdx ?? ''}`;
-    if (dedupKey === lastBroadcastKey && partial.subview == null && !partial.force) {
+    if (dedupKey === lastBroadcastKey && (partial.subview === null || partial.subview === undefined) && !partial.force) {
       return nextCtx;
     }
     lastBroadcastKey = dedupKey;
@@ -1503,6 +1509,14 @@
       if (typeof global.dispatchEvent === 'function') {
         global.dispatchEvent(new CustomEvent('polyglot:context-changed', { detail: data.context }));
       }
+    } else if (data.type === 'POLYGLOT_TAB_ACTIVATED') {
+      if (data.context) {
+        applyContextToCurrentPage(data.context);
+      }
+      if (typeof global.dispatchEvent === 'function') {
+        global.dispatchEvent(new CustomEvent('polyglot:tab-activated', { detail: data.context || {} }));
+        global.dispatchEvent(new CustomEvent('polyglot:fsrs-updated', { detail: readUnifiedFsrsStore() }));
+      }
     } else if (data.type === 'POLYGLOT_FSRS_SYNC' && data.store) {
       const merged = mergeFsrsStore(data.store);
       if (typeof global.dispatchEvent === 'function') {
@@ -1535,8 +1549,59 @@
   }
 
   // =========================================================================
-  // MOBILE-WEB ERGONOMICS HELPER (WebAudio Auto-Unlock, Touch Swipe, Haptics)
+  // MOBILE-WEB ERGONOMICS HELPER (WebAudio Auto-Unlock, Android TTS, Touch Swipe, Haptics)
   // =========================================================================
+  const TTS_LOCALE_MAP = {
+    CZ_OVA: ['cs-CZ', 'cs'],
+    CZ_STD: ['cs-CZ', 'cs'],
+    CS: ['cs-CZ', 'cs'],
+    AT_VIE: ['de-AT', 'de-DE', 'de'],
+    DE_STD: ['de-DE', 'de-AT', 'de'],
+    DE: ['de-DE', 'de-AT', 'de'],
+    RU_ALA: ['ru-RU', 'ru'],
+    RU_STD: ['ru-RU', 'ru'],
+    RU: ['ru-RU', 'ru'],
+    EN_YYC: ['en-CA', 'en-US', 'en-GB', 'en'],
+    EN_EXEC: ['en-US', 'en-CA', 'en-GB', 'en'],
+    EN_STD: ['en-US', 'en-CA', 'en'],
+    EN: ['en-US', 'en-CA', 'en'],
+    WEEKND: ['en-CA', 'en-US', 'en'],
+    ES_SOT: ['es-ES', 'es-MX', 'es'],
+    ES_STD: ['es-ES', 'es-MX', 'es'],
+    ES: ['es-ES', 'es']
+  };
+  let cachedVoices = [];
+  let pendingSpeakTimer = null;
+
+  function refreshSpeechVoices() {
+    try {
+      if (global.speechSynthesis && typeof global.speechSynthesis.getVoices === 'function') {
+        const list = global.speechSynthesis.getVoices();
+        if (Array.isArray(list) && list.length) cachedVoices = list;
+      }
+    } catch (_) {}
+  }
+  if (global.window && 'speechSynthesis' in global.window) {
+    refreshSpeechVoices();
+    try {
+      global.speechSynthesis.addEventListener?.('voiceschanged', refreshSpeechVoices);
+    } catch (_) {}
+  }
+
+  function pickVoiceForRegister(regId) {
+    refreshSpeechVoices();
+    const key = String(regId || '').trim().toUpperCase();
+    const prefs = TTS_LOCALE_MAP[key] || ['en-US', 'en'];
+    for (const loc of prefs) {
+      const exact = cachedVoices.find(v => String(v.lang || '').toLowerCase() === loc.toLowerCase());
+      if (exact) return { voice: exact, lang: exact.lang || loc };
+      const prefix = loc.split('-')[0].toLowerCase();
+      const partial = cachedVoices.find(v => String(v.lang || '').toLowerCase().startsWith(prefix));
+      if (partial) return { voice: partial, lang: partial.lang || loc };
+    }
+    return { voice: null, lang: prefs[0] || 'en-US' };
+  }
+
   let audioUnlocked = false;
   function unlockWebAudioOnce() {
     if (audioUnlocked) return;
@@ -1561,6 +1626,58 @@
         if (global.navigator && typeof global.navigator.vibrate === 'function') {
           global.navigator.vibrate(ms);
         }
+      } catch (_) {}
+    },
+
+    speak(text, regId = 'CZ_OVA', opts = {}) {
+      const clean = String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return false;
+      mobileHelper.haptic(8);
+      try {
+        if (!('speechSynthesis' in global)) return false;
+        const synth = global.speechSynthesis;
+        const { voice, lang } = pickVoiceForRegister(regId);
+        const startSpeak = () => {
+          try {
+            const utter = new global.SpeechSynthesisUtterance(clean);
+            utter.lang = lang;
+            if (voice) utter.voice = voice;
+            utter.rate = Number.isFinite(Number(opts.rate))
+              ? Number(opts.rate)
+              : (global.PolyglotVoiceShadow && typeof global.PolyglotVoiceShadow.getSpeechRate === 'function'
+                ? global.PolyglotVoiceShadow.getSpeechRate()
+                : 0.95);
+            utter.pitch = Number.isFinite(Number(opts.pitch)) ? Number(opts.pitch) : 1.0;
+            synth.speak(utter);
+          } catch (_) {}
+        };
+        if (pendingSpeakTimer) {
+          clearTimeout(pendingSpeakTimer);
+          pendingSpeakTimer = null;
+        }
+        // Android Chrome drops speech when cancel() and speak() execute in the same tick
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          pendingSpeakTimer = setTimeout(() => {
+            pendingSpeakTimer = null;
+            startSpeak();
+          }, 45);
+        } else {
+          startSpeak();
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    },
+
+    stopSpeak() {
+      if (pendingSpeakTimer) {
+        clearTimeout(pendingSpeakTimer);
+        pendingSpeakTimer = null;
+      }
+      try {
+        if ('speechSynthesis' in global) global.speechSynthesis.cancel();
       } catch (_) {}
     },
 
@@ -1591,34 +1708,156 @@
     }
   };
 
+  const CHANNEL_SCORE_MAP = { 5: 95, 4: 85, 3: 72, 2: 50, 1: 30 };
+
+  function evaluateGradePolicy({ score = 3, latencyMs = null, hintUsed = false, verifiedBy = 'self' } = {}) {
+    const rawScore = Math.max(1, Math.min(5, Math.round(Number(score) || 3)));
+    let effectiveScore = rawScore;
+    const capReasons = [];
+    let stabilityMultCap = null;
+
+    const hasLatency = latencyMs !== null && latencyMs !== undefined && Number.isFinite(Number(latencyMs));
+    const cleanLatency = hasLatency ? Math.max(0, Math.round(Number(latencyMs))) : null;
+    if (cleanLatency !== null) {
+      if (cleanLatency > 6000 && effectiveScore > 2) {
+        effectiveScore = 2;
+        capReasons.push('Latency > 6s (capped at 2)');
+      } else if (cleanLatency > 3000 && effectiveScore > 3) {
+        effectiveScore = 3;
+        capReasons.push('Latency > 3s (capped at 3)');
+      }
+    }
+    if (hintUsed === true) {
+      if (effectiveScore > 3) {
+        effectiveScore = 3;
+      }
+      stabilityMultCap = 1.10;
+      capReasons.push('Peek/Hint used');
+    }
+
+    return {
+      rawScore,
+      effectiveScore,
+      capped: effectiveScore < rawScore || stabilityMultCap !== null,
+      capReason: capReasons.join(' · '),
+      stabilityMultCap,
+      latencyMs: cleanLatency,
+      hintUsed: Boolean(hintUsed),
+      verifiedBy: String(verifiedBy || 'self')
+    };
+  }
+
   const fsrsHelper = {
     STORAGE_KEY: UNIFIED_FSRS_STORAGE_KEY,
     readAll: readUnifiedFsrsStore,
+    evaluateGradePolicy,
     getRecord({ edgeId = null, cardUid = null } = {}) {
       const store = readUnifiedFsrsStore();
       return (edgeId && store.byEdgeId[edgeId]) || (cardUid && store.byCardUid[cardUid]) || null;
+    },
+    getProofStats() {
+      const store = readUnifiedFsrsStore();
+      const recs = Object.values(store.byEdgeId || {});
+      const latencies = recs
+        .map(r => r && Number(r.latencyMs))
+        .filter(n => Number.isFinite(n) && n > 0)
+        .sort((a, b) => a - b);
+      const mid = latencies.length ? latencies[Math.floor(latencies.length / 2)] : null;
+      return {
+        totalEdges: recs.length,
+        mouthVerifiedCount: recs.filter(r => r && (r.verifiedBy === 'mic' || (r.channels && r.channels.mouth >= 70))).length,
+        fieldVerifiedCount: recs.filter(r => r && (r.verifiedBy === 'field' || (r.channels && r.channels.field >= 70))).length,
+        noiseVerifiedCount: recs.filter(r => r && r.noiseVerified === true).length,
+        medianLatencyMs: mid
+      };
     },
     recordGrade({
       edgeId = null,
       cardUid = null,
       score = 3,
       weight = undefined,
-      stability = 4.0,
-      retrievability = 95,
+      stability = undefined,
+      retrievability = undefined,
       drills = undefined,
-      daysAgo = 0
+      daysAgo = 0,
+      latencyMs = null,
+      hintUsed = false,
+      verifiedBy = 'self',
+      channel = null,
+      f0DeltaSt = null,
+      noiseVerified = false
     } = {}) {
       const store = readUnifiedFsrsStore();
       const prev = (edgeId && store.byEdgeId[edgeId]) || (cardUid && store.byCardUid[cardUid]) || {};
+      const policy = evaluateGradePolicy({ score, latencyMs, hintUsed, verifiedBy });
+      const effScore = policy.effectiveScore;
+
+      const prevWeight = typeof prev.weight === 'number' ? prev.weight : 0.72;
+      const prevStability = typeof prev.stability === 'number' && prev.stability > 0 ? prev.stability : 4.0;
+
+      const computedWeight = weight !== undefined && !policy.capped
+        ? Number(weight)
+        : Number(Math.max(0.15, Math.min(0.99, prevWeight + (effScore - 3) * 0.07)).toFixed(2));
+
+      const mult = effScore === 5 ? 1.85 : effScore === 4 ? 1.45 : effScore === 3 ? 1.20 : effScore === 2 ? 0.72 : 0.45;
+      let nextStability = stability !== undefined && !policy.capped
+        ? Number(stability)
+        : Number(Math.max(1.2, prevStability * mult).toFixed(2));
+      if (policy.stabilityMultCap !== null) {
+        const capVal = Number((prevStability * policy.stabilityMultCap).toFixed(2));
+        if (nextStability > capVal) nextStability = Math.max(1.2, capVal);
+      }
+
+      const nextRetr = retrievability !== undefined && !policy.capped
+        ? Number(retrievability)
+        : (effScore >= 4 ? 99 : effScore === 3 ? 91 : effScore === 2 ? 78 : 62);
+
+      const resolvedChannel = channel || (
+        verifiedBy === 'field' ? 'field' :
+        verifiedBy === 'mic' ? 'mouth' :
+        verifiedBy === 'cloze' ? 'cloze' :
+        verifiedBy === 'ear' ? 'ear' : 'self'
+      );
+
+      const channels = {
+        ear: 0,
+        cloze: 0,
+        mouth: 0,
+        field: 0,
+        ...(prev.channels || {})
+      };
+      if (['ear', 'cloze', 'mouth', 'field'].includes(resolvedChannel)) {
+        const targetCh = CHANNEL_SCORE_MAP[effScore] || 72;
+        const prevCh = Number(channels[resolvedChannel] || 0);
+        channels[resolvedChannel] = effScore >= 3
+          ? Math.max(prevCh, targetCh)
+          : Math.min(prevCh || targetCh, targetCh);
+      }
+
+      const proofTier =
+        channels.field >= 80 ? 'field' :
+        channels.mouth >= 80 ? 'mouth' :
+        channels.cloze >= 80 ? 'cloze' :
+        channels.ear >= 80 ? 'ear' : 'self';
+
       const rec = {
         edgeId: edgeId || prev.edgeId || null,
         cardUid: cardUid || prev.cardUid || null,
-        lastGrade: Number(score),
-        weight: weight !== undefined ? Number(weight) : prev.weight,
-        stability: Number(stability || prev.stability || 4.0),
-        retrievability: Number(retrievability ?? prev.retrievability ?? 95),
+        lastGrade: effScore,
+        rawGrade: policy.rawScore,
+        capReason: policy.capReason || '',
+        weight: computedWeight,
+        stability: nextStability,
+        retrievability: nextRetr,
         drills: drills !== undefined ? Number(drills) : Number(prev.drills || 0) + 1,
         daysAgo: Number(daysAgo ?? 0),
+        latencyMs: policy.latencyMs,
+        hintUsed: policy.hintUsed,
+        verifiedBy: policy.verifiedBy,
+        f0DeltaSt: f0DeltaSt !== null && f0DeltaSt !== undefined && Number.isFinite(Number(f0DeltaSt)) ? Number(f0DeltaSt) : (prev.f0DeltaSt ?? null),
+        noiseVerified: Boolean(noiseVerified || prev.noiseVerified),
+        channels,
+        proofTier,
         updatedAt: new Date().toISOString()
       };
       if (rec.edgeId) store.byEdgeId[rec.edgeId] = rec;
@@ -1629,9 +1868,14 @@
         edgeId: rec.edgeId,
         cardUid: rec.cardUid,
         score: rec.lastGrade,
+        rawScore: rec.rawGrade,
         stability: rec.stability,
         retrievability: rec.retrievability,
         drills: rec.drills,
+        latencyMs: rec.latencyMs,
+        hintUsed: rec.hintUsed,
+        verifiedBy: rec.verifiedBy,
+        f0DeltaSt: rec.f0DeltaSt,
         ts: rec.updatedAt
       });
       broadcastFsrsSync(store);
@@ -1683,6 +1927,7 @@
       deviceId: getVaultDeviceId(),
       reviewEvents: [],
       lyricRemixes: [],
+      fieldCaptures: [],
       updatedAt: new Date().toISOString()
     };
   }
@@ -1696,6 +1941,7 @@
       deviceId: parsed.deviceId || getVaultDeviceId(),
       reviewEvents: Array.isArray(parsed.reviewEvents) ? parsed.reviewEvents : [],
       lyricRemixes: Array.isArray(parsed.lyricRemixes) ? parsed.lyricRemixes : [],
+      fieldCaptures: Array.isArray(parsed.fieldCaptures) ? parsed.fieldCaptures : [],
       updatedAt: parsed.updatedAt || new Date().toISOString()
     };
   }
@@ -1707,6 +1953,7 @@
       deviceId: vault.deviceId || getVaultDeviceId(),
       reviewEvents: Array.isArray(vault.reviewEvents) ? vault.reviewEvents.slice(-2000) : [],
       lyricRemixes: Array.isArray(vault.lyricRemixes) ? vault.lyricRemixes.slice(0, 60) : [],
+      fieldCaptures: Array.isArray(vault.fieldCaptures) ? vault.fieldCaptures.slice(0, 120) : [],
       updatedAt: new Date().toISOString()
     };
     writeJsonStorage(VAULT_STORAGE_KEY, clean);
@@ -1722,9 +1969,14 @@
       edgeId: evt?.edgeId || null,
       cardUid: evt?.cardUid || null,
       score: Number(evt?.score || 3),
+      rawScore: Number(evt?.rawScore ?? evt?.score ?? 3),
       stability: Number(evt?.stability || 4.0),
       retrievability: Number(evt?.retrievability ?? 95),
-      drills: Number(evt?.drills || 1)
+      drills: Number(evt?.drills || 1),
+      latencyMs: evt?.latencyMs ?? null,
+      hintUsed: Boolean(evt?.hintUsed),
+      verifiedBy: evt?.verifiedBy || 'self',
+      f0DeltaSt: evt?.f0DeltaSt ?? null
     };
     vault.reviewEvents.push(entry);
     writeUserVault(vault);
@@ -1732,6 +1984,18 @@
       global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'review_event', entry } }));
     } catch (_) { }
     return entry;
+  }
+
+  function readAllFieldCaptures() {
+    const direct = readJsonStorage(FIELD_CAPTURES_STORAGE_KEY, []);
+    const vault = readUserVault();
+    const byId = new Map();
+    [...(Array.isArray(direct) ? direct : []), ...(vault.fieldCaptures || [])].forEach(item => {
+      if (item && item.id && !byId.has(item.id)) byId.set(item.id, item);
+    });
+    return Array.from(byId.values())
+      .sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))
+      .slice(0, 120);
   }
 
   function readAllLyricRemixes() {
@@ -1857,6 +2121,7 @@
         ? Object.keys(atelier.lotusDrilled).filter(k => atelier.lotusDrilled[k]).length
         : 0;
       const audioCuesCount = Object.keys(readAllAudioCuesMap()).length;
+      const fieldCaptures = readAllFieldCaptures();
       return {
         deviceId: getVaultDeviceId(),
         reviewEventsCount: vault.reviewEvents.length,
@@ -1865,8 +2130,75 @@
         customSpinOffsCount,
         lotusDrilledCount,
         audioCuesCount,
+        fieldCapturesCount: fieldCaptures.length,
         updatedAt: vault.updatedAt
       };
+    },
+    getFieldCaptures() {
+      return readAllFieldCaptures();
+    },
+    saveFieldCapture({
+      kind = 'froze',
+      registerId = 'CZ_OVA',
+      arenaId = 'terrace',
+      cardUid = null,
+      edgeId = null,
+      text = '',
+      note = ''
+    } = {}) {
+      const cleanKind = ['landed', 'flopped', 'froze', 'heard'].includes(String(kind)) ? String(kind) : 'froze';
+      const normCulture = normalizeCulture(registerId || 'CZ_OVA');
+      const cleanReg = normCulture?.registerId || 'CZ_OVA';
+      const cleanArena = normalizeArenaId(arenaId || 'terrace');
+      const entry = {
+        id: `fc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        kind: cleanKind,
+        registerId: cleanReg,
+        arenaId: cleanArena,
+        cardUid: cardUid || null,
+        edgeId: edgeId || null,
+        text: String(text || '').trim(),
+        note: String(note || '').trim(),
+        deviceId: getVaultDeviceId(),
+        createdAt: new Date().toISOString()
+      };
+      const cur = readAllFieldCaptures();
+      const next = [entry, ...cur.filter(x => x && x.id !== entry.id)].slice(0, 120);
+      writeJsonStorage(FIELD_CAPTURES_STORAGE_KEY, next);
+      const vault = readUserVault();
+      vault.fieldCaptures = next;
+      writeUserVault(vault);
+
+      if (cleanKind === 'landed' || cleanKind === 'flopped') {
+        const targetEdge = edgeId || `FIELD_${cleanReg}_${cleanArena.toUpperCase()}`;
+        fsrsHelper.recordGrade({
+          edgeId: targetEdge,
+          cardUid: cardUid || null,
+          score: cleanKind === 'landed' ? 5 : 1,
+          stability: cleanKind === 'landed' ? 10.0 : 1.5,
+          retrievability: cleanKind === 'landed' ? 99 : 55,
+          verifiedBy: 'field',
+          channel: 'field'
+        });
+      }
+
+      try {
+        global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'field_capture', entry } }));
+      } catch (_) { }
+      return entry;
+    },
+    deleteFieldCapture(id) {
+      const targetId = String(id || '').trim();
+      if (!targetId) return false;
+      const next = readAllFieldCaptures().filter(x => x && x.id !== targetId);
+      writeJsonStorage(FIELD_CAPTURES_STORAGE_KEY, next);
+      const vault = readUserVault();
+      vault.fieldCaptures = next;
+      writeUserVault(vault);
+      try {
+        global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'field_capture_delete', id: targetId } }));
+      } catch (_) { }
+      return true;
     },
     exportVault() {
       const vault = readUserVault();
@@ -1880,6 +2212,7 @@
         lyricRemixes: readAllLyricRemixes(),
         customSpinOffs: readJsonStorage(CUSTOM_SPINOFFS_STORAGE_KEY, {}) || {},
         stanzaAudioCues: readAllAudioCuesMap(),
+        fieldCaptures: readAllFieldCaptures(),
         atelierState: readJsonStorage(ATELIER_STATE_STORAGE_KEY, null),
         activeContext: getSavedContext()
       };
@@ -1988,12 +2321,18 @@
         writeJsonStorage(ATELIER_STATE_STORAGE_KEY, nextAt);
       }
 
+      // 3c. Union fieldCaptures
+      const curCaptures = readAllFieldCaptures();
+      const captureUnion = unionById(curCaptures, incoming.fieldCaptures, 120);
+      writeJsonStorage(FIELD_CAPTURES_STORAGE_KEY, captureUnion.merged);
+
       curVault.reviewEvents = allEvents.slice(-2000);
       curVault.lyricRemixes = remixUnion.merged;
+      curVault.fieldCaptures = captureUnion.merged;
       writeUserVault(curVault);
       broadcastFsrsSync(mergedFsrs);
       try {
-        global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'import', addedEvents, addedRemixes: remixUnion.added } }));
+        global.dispatchEvent(new CustomEvent('polyglot:vault-updated', { detail: { type: 'import', addedEvents, addedRemixes: remixUnion.added, addedFieldCaptures: captureUnion.added } }));
       } catch (_) { }
 
       return {
@@ -2001,6 +2340,7 @@
         addedEvents,
         addedRemixes: remixUnion.added,
         addedSpinOffs,
+        addedFieldCaptures: captureUnion.added,
         mergedFsrsEdges: Object.keys(mergedFsrs.byEdgeId || {}).length
       };
     },
@@ -2037,9 +2377,89 @@
     }
   };
 
+  // =========================================================================
+  // INDEXEDDB PERSISTENT AUDIO BLOB STORE (Survives tab hops & refreshes)
+  // =========================================================================
+  const AUDIO_DB_NAME = 'polyglot_audio_blobs_v1';
+  const AUDIO_STORE_NAME = 'songs';
+  const memoryAudioFallback = new Map();
+
+  function openAudioDb() {
+    return new Promise((resolve, reject) => {
+      if (!global.indexedDB) {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const req = global.indexedDB.open(AUDIO_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+          db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'songUid' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+    });
+  }
+
+  const audioStoreHelper = {
+    async putAudio(songUid, blob, fileName = 'track.mp3') {
+      const uid = String(songUid || '').trim();
+      if (!uid || !blob) return null;
+      const record = {
+        songUid: uid,
+        blob,
+        fileName: String(fileName || 'track.mp3'),
+        updatedAt: new Date().toISOString()
+      };
+      memoryAudioFallback.set(uid, record);
+      try {
+        const db = await openAudioDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).put(record);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      } catch (_) {}
+      return record;
+    },
+    async getAudio(songUid) {
+      const uid = String(songUid || '').trim();
+      if (!uid) return null;
+      try {
+        const db = await openAudioDb();
+        const res = await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const req = tx.objectStore(AUDIO_STORE_NAME).get(uid);
+          req.onsuccess = () => { db.close(); resolve(req.result || null); };
+          req.onerror = () => { db.close(); reject(req.error); };
+        });
+        if (res && res.blob) return res;
+      } catch (_) {}
+      return memoryAudioFallback.get(uid) || null;
+    },
+    async deleteAudio(songUid) {
+      const uid = String(songUid || '').trim();
+      if (!uid) return false;
+      memoryAudioFallback.delete(uid);
+      try {
+        const db = await openAudioDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          tx.objectStore(AUDIO_STORE_NAME).delete(uid);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      } catch (_) {}
+      return true;
+    }
+  };
+
   global.PolyglotAPI = api;
   global.PolyglotFSRS = fsrsHelper;
   global.PolyglotUserVault = userVaultHelper;
+  global.PolyglotAudioStore = audioStoreHelper;
   global.PolyglotMobile = mobileHelper;
   global.PolyglotSyncBus = {
     CULTURE_META,

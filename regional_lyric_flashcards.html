@@ -5,16 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Polyglot Audio-Rhythm Anthem Studio & Flashcard Deck</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
-    rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tone@14.9.17/build/Tone.js"></script>
+  <link rel="stylesheet" href="vendor/polyglot_tailwind.css" />
+  <script src="vendor/lucide.min.js"></script>
+  <script src="vendor/tone.min.js"></script>
   <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
+  <script src="voice_shadow_engine.js"></script>
+  <script src="room_mutation_engine.js"></script>
   <script src="stanza_studio_engine.js"></script>
   <style>
     body {
@@ -72,7 +69,7 @@
 
   <!-- TOP HEADER -->
   <header
-    class="border-b border-white/[0.08] bg-[#0E1117]/95 backdrop-blur sticky top-0 z-30 px-3 sm:px-4 py-2 embed-no-sticky-brand">
+    class="border-b border-white/[0.08] bg-[#0E1117]/95 backdrop-blur md:sticky md:top-0 z-30 px-3 sm:px-4 py-1.5 sm:py-2 embed-no-sticky-brand">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div data-embed-hide="true" class="flex items-center gap-3">
         <div
@@ -92,30 +89,32 @@
       </div>
 
       <!-- Audio Rhythm Player Trigger + Beat Lab + Teleprompter -->
-      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto sm:ml-auto">
-        <div class="flex items-center gap-1.5">
+      <div class="flex flex-nowrap sm:flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto sm:ml-auto overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="masterAudioBtn" onclick="toggleAudio()"
-            class="min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1A73E8] hover:brightness-110 text-white transition flex items-center gap-1.5">
+            class="min-h-[44px] sm:min-h-[36px] px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1A73E8] hover:brightness-110 text-white transition flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="play" id="audioIcon" class="w-3.5 h-3.5 fill-current"></i>
-            <span id="audioLabel">Play Cadence Beat</span>
+            <span id="audioLabel" class="hidden sm:inline">Play Cadence Beat</span>
+            <span id="audioLabelMobile" class="sm:hidden">Beat</span>
           </button>
           <span id="bpmBadge"
-            class="text-xs mono px-2.5 py-1.5 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC] font-medium">130
+            class="text-xs mono px-2 sm:px-2.5 py-1.5 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC] font-medium whitespace-nowrap">130
             BPM</span>
         </div>
-        <div class="flex items-center gap-1.5 text-xs">
+        <div class="flex items-center gap-1.5 text-xs shrink-0">
           <button data-embed-hide="true"
             onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: ANTHEMS[currentIdx]?.id === 'WEEKND' ? 'EN_YYC' : ANTHEMS[currentIdx]?.id })"
-            class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition whitespace-nowrap font-medium">
+            class="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition whitespace-nowrap font-medium">
             Drill 4-C →
           </button>
           <button type="button" id="beatLabToggleBtn" onclick="toggleBeatLabDrawer()"
-            class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] transition whitespace-nowrap font-medium">
+            class="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] transition whitespace-nowrap font-medium">
             Beat Lab
           </button>
           <button type="button" id="teleprompterOpenBtn" onclick="openRhythmTeleprompter()"
-            class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] transition whitespace-nowrap font-medium">
-            Teleprompter
+            class="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#E8EAED] transition whitespace-nowrap font-medium">
+            <span class="hidden sm:inline">Teleprompter</span>
+            <span class="sm:hidden">Prompt</span>
           </button>
         </div>
       </div>
@@ -123,7 +122,7 @@
   </header>
 
   <!-- MAIN UNIFIED SPOTLIGHT INTERFACE -->
-  <main class="embed-compact-main max-w-6xl w-full mx-auto p-3 sm:p-4 space-y-3.5 flex-1">
+  <main class="embed-compact-main max-w-6xl w-full mx-auto p-2.5 sm:p-4 space-y-2.5 sm:space-y-3.5 flex-1">
 
     <!-- COLLAPSIBLE 16-STEP BEAT LAB SEQUENCER (Merged from Rhythm v4.5) -->
     <section id="beatLabDrawer"
@@ -152,17 +151,21 @@
     <!-- ROW 1: TRACK SELECTOR TABS (6 ANTHEMS) -->
     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="trackTabs"></div>
 
-    <!-- ROW 2: SONG HERO & SOCIAL ARENA VIBE BAR (Anthems owns Lyrics, Twins & Dialect Verbosity; 4-C lives in Atelier) -->
+    <!-- ROW 2: SONG HERO & SOCIAL ARENA VIBE BAR (Collapsed on mobile until tapped) -->
     <section id="arenaAndStageDock"
-      class="neon-panel-subtle rounded-2xl p-3 sm:p-4 space-y-2.5 border border-white/[0.08]">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div class="flex flex-wrap items-baseline gap-2 min-w-0">
-          <h2 id="cardTitle" class="text-base sm:text-lg font-semibold text-[#E8EAED] tracking-tight truncate">Ostrava</h2>
-          <span id="cardArtist" class="text-xs text-[#9AA0A6] truncate">Jaromír Nohavica · 130 BPM</span>
+      class="neon-panel-subtle rounded-2xl px-3 py-2 sm:p-4 space-y-2 border border-white/[0.08]">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-baseline gap-2 min-w-0">
+          <h2 id="cardTitle" class="text-sm sm:text-lg font-semibold text-[#E8EAED] tracking-tight truncate">Ostrava</h2>
+          <span id="cardArtist" class="text-[11px] sm:text-xs text-[#9AA0A6] truncate">Jaromír Nohavica · 130 BPM</span>
         </div>
-        <span id="dockMotifSummary" class="text-[11px] mono text-[#FDD663] truncate">Motif Syncing…</span>
+        <span id="dockMotifSummary" class="hidden sm:inline text-[11px] mono text-[#FDD663] truncate">Motif Syncing…</span>
+        <button type="button" id="mobile-anthem-arena-toggle" onclick="toggleMobileAnthemArena()"
+          class="md:hidden min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-white/[0.1] text-[11px] font-medium text-[#D2E3FC] whitespace-nowrap shrink-0">
+          Arena ▾
+        </button>
       </div>
-      <div class="space-y-1.5">
+      <div id="mobile-anthem-arena-drawer" class="hidden md:block space-y-1.5">
         <div class="text-[10px] mono uppercase tracking-wider text-[#8AB4F8]">Social Arena Vibe (for Dialect Remix)</div>
         <div id="lyricArenaBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
           aria-label="Choose Arena Room"></div>
@@ -1148,6 +1151,10 @@
       const clean = stripHtmlToText(text);
       if (!clean) return;
       stopSwitchChain(false);
+      if (window.PolyglotMobile && typeof window.PolyglotMobile.speak === 'function') {
+        window.PolyglotMobile.speak(clean, regId);
+        return;
+      }
       if (window.PolyglotMobile) window.PolyglotMobile.haptic(8);
       try {
         if ('speechSynthesis' in window) {
@@ -1648,10 +1655,24 @@
       renderUnifiedStudio();
     }
 
+    function toggleMobileAnthemArena() {
+      const drawer = document.getElementById('mobile-anthem-arena-drawer');
+      const btn = document.getElementById('mobile-anthem-arena-toggle');
+      if (!drawer) return;
+      const isClosed = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isClosed);
+      if (btn) btn.textContent = isClosed ? 'Arena ▴' : 'Arena ▾';
+    }
+
     function renderControlDock(ctx) {
       const arenaBar = document.getElementById('lyricArenaBar');
       const stepperBar = document.getElementById('stageStepperBar');
       const dockSummary = document.getElementById('dockMotifSummary');
+      const mobileArenaBtn = document.getElementById('mobile-anthem-arena-toggle');
+      if (mobileArenaBtn && ctx?.activeArenaMeta) {
+        const isClosed = document.getElementById('mobile-anthem-arena-drawer')?.classList.contains('hidden');
+        mobileArenaBtn.textContent = `${ctx.activeArenaMeta.short_label || ctx.activeCard.arena} ${isClosed ? '▾' : '▴'}`;
+      }
       if (dockSummary) {
         dockSummary.textContent = ctx.selectedToken
           ? `Motif "${ctx.selectedToken.token}" (${ctx.selectedToken.song_count || 1}× song)`
@@ -2892,12 +2913,16 @@
         currentBeatStep = -1;
         isAudioPlaying = false;
         if (labelEl) labelEl.textContent = 'Play Cadence Beat';
+        const mobLbl = document.getElementById('audioLabelMobile');
+        if (mobLbl) mobLbl.textContent = 'Beat';
         document.getElementById('audioIcon')?.setAttribute('data-lucide', 'play');
       } else {
         Tone.Transport.bpm.value = ANTHEMS[currentIdx].bpm;
         Tone.Transport.start();
         isAudioPlaying = true;
         if (labelEl) labelEl.textContent = 'Stop Beat';
+        const mobLbl = document.getElementById('audioLabelMobile');
+        if (mobLbl) mobLbl.textContent = 'Stop';
         document.getElementById('audioIcon')?.setAttribute('data-lucide', 'pause');
       }
       const tpAudioBtn = document.getElementById('tpAudioBtn');
@@ -2932,6 +2957,19 @@
     window.addEventListener('polyglot:fsrs-updated', () => {
       renderControlDock(getActiveDrillContext());
       renderPivotAndFSRS(getActiveDrillContext());
+      if (window.StanzaStudioEngine && typeof window.StanzaStudioEngine.render === 'function') {
+        const mount = document.getElementById('stanzaStudioSection');
+        if (mount) window.StanzaStudioEngine.render(getActiveDrillContext(), mount);
+      }
+    });
+
+    window.addEventListener('polyglot:tab-activated', () => {
+      renderControlDock(getActiveDrillContext());
+      renderPivotAndFSRS(getActiveDrillContext());
+      if (window.StanzaStudioEngine && typeof window.StanzaStudioEngine.render === 'function') {
+        const mount = document.getElementById('stanzaStudioSection');
+        if (mount) window.StanzaStudioEngine.render(getActiveDrillContext(), mount);
+      }
     });
 
     window.addEventListener('keydown', (e) => {

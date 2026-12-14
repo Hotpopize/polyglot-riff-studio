@@ -72,7 +72,7 @@ if (-not $PortListening) {
 
 $LanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1).IPAddress
 if ($LanIp) {
-    Write-Host "    📱 Mobile / LAN Browser URL: http://$($LanIp):8765/index.html" -ForegroundColor Yellow
+    Write-Host "    [MOBILE] LAN Browser URL: http://$($LanIp):8765/index.html" -ForegroundColor Yellow
 }
 
 if (-not $NoBrowser) {

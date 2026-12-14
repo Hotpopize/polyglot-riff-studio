@@ -1,9 +1,17 @@
-const CACHE_NAME = 'polyglot-riff-studio-v4.8';
+'use strict';
+const CACHE_NAME = 'polyglot-riff-studio-v4.11';
 const PRECACHE_URLS = [
   './index.html',
   './manifest.webmanifest',
   './polyglot_m3.css',
+  './vendor/polyglot_tailwind.css',
+  './vendor/alpine.min.js',
+  './vendor/d3.min.js',
+  './vendor/lucide.min.js',
+  './vendor/tone.min.js',
   './polyglot_api_client.js',
+  './voice_shadow_engine.js',
+  './room_mutation_engine.js',
   './stanza_studio_engine.js',
   './polyglot-srs-cypher-migration.cypher',
   './regional_lyric_flashcards.html',
@@ -50,6 +58,7 @@ self.addEventListener('fetch', (event) => {
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
     url.pathname.endsWith('/')
   ) {
     event.respondWith(

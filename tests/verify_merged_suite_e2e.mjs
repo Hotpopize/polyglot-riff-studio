@@ -790,7 +790,9 @@ async function main() {
       Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stzAudioToggleBtn'))
     `, 12000, 'Anthems reloaded for Phase 3 checks');
     await cdp.eval(`(() => {
-      document.getElementById('suite-frame').contentWindow.selectTrack(0);
+      const w = document.getElementById('suite-frame').contentWindow;
+      w.selectTrack(0);
+      w.document.getElementById('stzModeBtn_map')?.click();
     })()`);
     await waitUntil(cdp, `
       document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('[data-stanza-id^="STZ_CZ_OVA_"]').length === 4
@@ -832,6 +834,625 @@ async function main() {
     check('Ear-First mode blurs Matrix text until audio cue is heard and unblurs cleanly on Peek',
       earFirstCheck.blurredInitially && earFirstCheck.hasPlayAndPeek && earFirstCheck.unblurredAfterPeek,
       JSON.stringify(earFirstCheck)
+    );
+
+    console.log('\n=== 11. Verifying Phase 3.5 Android Chrome Mobile Ergonomics (390x844) & Offline Purity ===');
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 3,
+      mobile: true
+    });
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+
+    // Trial 1 & 2: Fresh mobile load of Atelier -> Above-the-fold Card 1, inline Listen & 1/3/5 grade, touch targets, and Idiom bottom sheet
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html?app=polyglot_riff_studio_v3_1_atelier_edition.html&culture=CZ_OVA` });
+    await waitUntil(cdp, `
+      document.readyState === 'complete' &&
+      (document.getElementById('suite-frame')?.contentDocument?.querySelectorAll('#cards-container > div').length || 0) >= 4
+    `, 12000, 'Mobile Atelier ready');
+    await new Promise(r => setTimeout(r, 350));
+
+    const mobileAtelierCheck = await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const fr = f.getBoundingClientRect();
+      const d = f.contentDocument;
+      const c1 = d.querySelector('#cards-container > div')?.getBoundingClientRect();
+      const listenBtns = d.querySelectorAll('#cards-container [data-card-listen]').length;
+      const gradeBtns = d.querySelectorAll('#cards-container [data-card-grade]').length;
+      const smallMobBtns = Array.from(d.querySelectorAll('#btn-mode-studio, #btn-mode-shield, #btn-open-focus-lounge, #mobile-atelier-tools-btn, #mobile-studio-filters-btn, #mobile-stack-mode-btn'))
+        .filter(b => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 44).length;
+
+      // Tap .slang-token on Card 1 -> bottom sheet opens visibly in viewport
+      const slang = d.querySelector('#cards-container .slang-token');
+      if (slang) slang.click();
+      const sheet = d.getElementById('mobile-idiom-sheet');
+      const sheetOpen = Boolean(sheet && !sheet.classList.contains('hidden'));
+      const panelRect = sheet?.querySelector('.m3-sheet-panel')?.getBoundingClientRect();
+      const sheetVisibleInViewport = Boolean(panelRect && panelRect.height > 40 && panelRect.top >= 0 && panelRect.bottom <= 844);
+      if (sheetOpen) d.defaultView.closeMobileIdiomSheet();
+
+      return {
+        card1TopAbs: Math.round(fr.top + (c1?.top || 0)),
+        listenBtns,
+        gradeBtns,
+        smallMobBtns,
+        sheetOpen,
+        sheetVisibleInViewport
+      };
+    })()`);
+    check('Mobile Trial 1: Atelier Card 1 starts above fold (<= 270px), has inline Listen/Grade & >=44px touch targets',
+      mobileAtelierCheck.card1TopAbs <= 270 &&
+      mobileAtelierCheck.listenBtns >= 4 &&
+      mobileAtelierCheck.gradeBtns >= 9 &&
+      mobileAtelierCheck.smallMobBtns === 0,
+      JSON.stringify(mobileAtelierCheck)
+    );
+    check('Mobile Trial 2: Tapping idiom opens bottom sheet visibly inside 390x844 viewport',
+      mobileAtelierCheck.sheetOpen && mobileAtelierCheck.sheetVisibleInViewport,
+      JSON.stringify(mobileAtelierCheck)
+    );
+
+    // Trial 3: Mobile Culture Bottom Sheet (>= 44px trigger, switches CZ_OVA -> AT_VIE)
+    const mobileCultureCheck = await cdp.eval(`(() => {
+      const trig = document.getElementById('mobile-culture-trigger');
+      const trigRect = trig?.getBoundingClientRect();
+      trig?.click();
+      const sheet = document.getElementById('mobile-culture-sheet');
+      const sheetOpen = Boolean(sheet && !sheet.classList.contains('hidden'));
+      document.querySelector('[data-mobile-culture-opt="AT_VIE"]')?.click();
+      const afterReg = window.PolyglotSyncBus.getContext().registerId;
+      const sheetClosed = Boolean(sheet && sheet.classList.contains('hidden'));
+      return { trigH: Math.round(trigRect?.height || 0), sheetOpen, afterReg, sheetClosed };
+    })()`);
+    check('Mobile Trial 3: Thumb-friendly Culture Pill (>=44px) opens sheet & pivots CZ_OVA -> AT_VIE',
+      mobileCultureCheck.trigH >= 44 &&
+      mobileCultureCheck.sheetOpen &&
+      mobileCultureCheck.afterReg === 'AT_VIE' &&
+      mobileCultureCheck.sheetClosed,
+      JSON.stringify(mobileCultureCheck)
+    );
+
+    // Trial 4: Switcher mobile above-the-fold & audio Listen button
+    await cdp.eval(`loadApp('czech_register_switcher_widget.html')`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('switcher-listen-btn'))
+    `, 12000, 'Mobile Switcher ready');
+    await new Promise(r => setTimeout(r, 250));
+    const mobileSwitcherCheck = await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const fr = f.getBoundingClientRect();
+      const d = f.contentDocument;
+      const card = d.getElementById('switcher-teleprompter-card')?.getBoundingClientRect();
+      const listenRect = d.getElementById('switcher-listen-btn')?.getBoundingClientRect();
+      return {
+        cardTopAbs: Math.round(fr.top + (card?.top || 0)),
+        hasListen: Boolean(listenRect && listenRect.width > 0),
+        listenH: Math.round(listenRect?.height || 0)
+      };
+    })()`);
+    check('Mobile Trial 4: Switcher teleprompter card starts <= 290px with >=44px Listen button',
+      mobileSwitcherCheck.cardTopAbs <= 290 &&
+      mobileSwitcherCheck.hasListen &&
+      mobileSwitcherCheck.listenH >= 44,
+      JSON.stringify(mobileSwitcherCheck)
+    );
+
+    // Trial 5: Anthems above-the-fold, zero-reload tab persistence (Switch + Ear-First survives Atelier hop), and IndexedDB MP3 store
+    await cdp.eval(`loadApp('regional_lyric_flashcards.html')`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.querySelector('[data-stanza-id]'))
+    `, 12000, 'Mobile Anthems ready');
+    await new Promise(r => setTimeout(r, 250));
+
+    const mobileAnthemsBefore = await cdp.eval(`(async () => {
+      const f = document.getElementById('suite-frame');
+      const fr = f.getBoundingClientRect();
+      const d = f.contentDocument;
+      const w = f.contentWindow;
+      const firstLine = d.querySelector('#stanzaStudioSection p')?.getBoundingClientRect();
+      d.getElementById('stzModeBtn_switch')?.click();
+      d.getElementById('stzEarFirstToggle')?.click();
+      w.__mobileProofMarker = 'ALIVE';
+
+      const mockBlob = new Blob(['FAKE_MP3_BYTES'], { type: 'audio/mpeg' });
+      await w.PolyglotAudioStore.putAudio('SONG_TEST_MP3', mockBlob, 'test.mp3');
+      const got = await w.PolyglotAudioStore.getAudio('SONG_TEST_MP3');
+      await w.PolyglotAudioStore.deleteAudio('SONG_TEST_MP3');
+      return {
+        firstLineTopAbs: Math.round(fr.top + (firstLine?.top || 0)),
+        idbSavedFileName: got?.fileName || null,
+        idbBlobSize: got?.blob?.size || 0
+      };
+    })()`);
+
+    await cdp.eval(`loadApp('polyglot_riff_studio_v3_1_atelier_edition.html')`);
+    await new Promise(r => setTimeout(r, 120));
+    const tRet0 = Date.now();
+    await cdp.eval(`loadApp('regional_lyric_flashcards.html')`);
+    const returnSwitchMs = Date.now() - tRet0;
+    const mobileAnthemsAfter = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const st = w.StanzaStudioEngine.getState();
+      return {
+        markerSurvived: w.__mobileProofMarker === 'ALIVE',
+        modeAfter: st.activeMode,
+        earFirstAfter: st.earFirstMode
+      };
+    })()`);
+    check('Mobile Trial 5: Anthems lyric <= 290px, zero-reload tab hop preserves state (<250ms), & IndexedDB audio round-trips',
+      mobileAnthemsBefore.firstLineTopAbs <= 290 &&
+      mobileAnthemsBefore.idbSavedFileName === 'test.mp3' &&
+      mobileAnthemsBefore.idbBlobSize > 0 &&
+      returnSwitchMs < 250 &&
+      mobileAnthemsAfter.markerSurvived &&
+      mobileAnthemsAfter.modeAfter === 'switch' &&
+      mobileAnthemsAfter.earFirstAfter === true,
+      JSON.stringify({ ...mobileAnthemsBefore, returnSwitchMs, ...mobileAnthemsAfter })
+    );
+
+    // Trial 6: True Offline Purity (0 external CDN scripts/styles + all 5 vendor/* cached in sw.js)
+    const activeUiFiles = [
+      'index.html',
+      'polyglot_riff_studio_v3_1_atelier_edition.html',
+      'czech_register_switcher_widget.html',
+      'regional_lyric_flashcards.html',
+      'polyglot_m3.css'
+    ];
+    const externalRefs = [];
+    for (const rel of activeUiFiles) {
+      const txt = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+      const matches = txt.match(/https:\/\/[^\s"'`)]+/g) || [];
+      for (const m of matches) {
+        if (/tailwindcss|alpinejs|d3js|unpkg|fonts\.googleapis|fonts\.gstatic|tone@/i.test(m)) {
+          externalRefs.push(`${rel}: ${m}`);
+        }
+      }
+    }
+    const swText = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
+    const requiredVendor = [
+      'vendor/polyglot_tailwind.css',
+      'vendor/alpine.min.js',
+      'vendor/d3.min.js',
+      'vendor/lucide.min.js',
+      'vendor/tone.min.js'
+    ];
+    const missingVendor = requiredVendor.filter(v => !fs.existsSync(path.join(ROOT_DIR, v)) || !swText.includes(v));
+    check('Mobile Trial 6: Zero external CDN script/font dependencies & all 5 vendor/* assets precached in sw.js',
+      externalRefs.length === 0 && missingVendor.length === 0,
+      `externalRefs=${JSON.stringify(externalRefs)}, missingVendor=${JSON.stringify(missingVendor)}`
+    );
+
+    console.log('\n=== 12. Verifying Phase 4A: Anti-Shallow-Confirmation Proofs (Latency Caps, Cloze, Mic A/B & Field Capture) ===');
+    // Proof 4A.1: Split-channel latency- & hint-gated FSRS policy
+    const policyProof = await cdp.eval(`(() => {
+      const fsrs = window.PolyglotFSRS;
+      const slow3 = fsrs.recordGrade({ edgeId: 'PROOF_SLOW_3', cardUid: 'PROOF_C1', score: 5, latencyMs: 4500, verifiedBy: 'cloze', channel: 'cloze' });
+      const slow6 = fsrs.recordGrade({ edgeId: 'PROOF_SLOW_6', cardUid: 'PROOF_C2', score: 5, latencyMs: 7200, verifiedBy: 'cloze', channel: 'cloze' });
+      const hintedBase = fsrs.recordGrade({ edgeId: 'PROOF_HINT_1', cardUid: 'PROOF_C3', score: 3, latencyMs: 1200, verifiedBy: 'cloze', channel: 'cloze' });
+      const hintedNext = fsrs.recordGrade({ edgeId: 'PROOF_HINT_1', cardUid: 'PROOF_C3', score: 5, latencyMs: 1100, hintUsed: true, verifiedBy: 'cloze', channel: 'cloze' });
+      const micFull = fsrs.recordGrade({ edgeId: 'PROOF_MIC_1', cardUid: 'PROOF_C4', score: 5, latencyMs: 1300, verifiedBy: 'mic', channel: 'mouth', f0DeltaSt: -4.4 });
+      return {
+        slow3Grade: slow3.lastGrade,
+        slow6Grade: slow6.lastGrade,
+        hintGrade: hintedNext.lastGrade,
+        hintStability: hintedNext.stability,
+        hintMaxAllowed: +(hintedBase.stability * 1.10 + 0.01).toFixed(2),
+        micGrade: micFull.lastGrade,
+        micMouthCh: micFull.channels?.mouth,
+        micProofTier: micFull.proofTier,
+        micF0: micFull.f0DeltaSt
+      };
+    })()`);
+    check('Proof 4A.1: FSRS enforces latency caps (>3s->3, >6s->2), hint clamp (<=1.10x), & splits mouth/field channels',
+      policyProof.slow3Grade === 3 &&
+      policyProof.slow6Grade === 2 &&
+      policyProof.hintGrade <= 3 &&
+      policyProof.hintStability <= policyProof.hintMaxAllowed &&
+      policyProof.micGrade === 5 &&
+      policyProof.micMouthCh >= 80 &&
+      policyProof.micProofTier === 'mouth' &&
+      policyProof.micF0 === -4.4,
+      JSON.stringify(policyProof)
+    );
+
+    // Proof 4A.2 & 4A.3: Switch to Atelier -> Timed Structural Cloze + Voice Shadow A/B + F0 pitch verdict + Mic-verified grade
+    await cdp.eval(`loadApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('atelier-cloze-toggle')) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.PolyglotVoiceShadow)
+    `, 12000, 'Atelier Phase 4A controls ready');
+
+    const atelier4ACheck = await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const w = f.contentWindow;
+      const d = f.contentDocument;
+
+      // Toggle Cloze ON -> blanked .cloze-blank + [data-card-peek] visible
+      d.getElementById('atelier-cloze-toggle').click();
+      const blanksOn = d.querySelectorAll('.cloze-blank').length;
+      const firstCardUid = d.querySelector('[data-card-listen]')?.getAttribute('data-card-listen');
+      const peekBtn = d.querySelector('[data-card-peek]');
+      const hasPeek = Boolean(peekBtn);
+      if (peekBtn) peekBtn.click();
+      const clockAfterPeek = firstCardUid ? w.PolyglotVoiceShadow.getClockMeta(firstCardUid) : null;
+
+      // Toggle Cloze OFF -> .slang-token restored
+      d.getElementById('atelier-cloze-toggle').click();
+      const blanksOff = d.querySelectorAll('.cloze-blank').length;
+      const slangRestored = d.querySelectorAll('#cards-container .slang-token').length;
+
+      // Simulate Mic Recording on firstCardUid -> A/B button + F0 verdict appear -> Inline Grade 5 stores verifiedBy='mic'
+      w.PolyglotVoiceShadow.simulateRecordedAttempt(firstCardUid, { durationMs: 2600, f0DeltaSt: -4.4, initiationLatencyMs: 1200 });
+      w.renderCards();
+      const hasAbBtn = Boolean(d.querySelector('[data-card-ab="' + firstCardUid + '"]'));
+      const f0Shown = d.getElementById('cards-container').textContent.includes('-4.4 ST');
+      const gradeBtn5 = d.querySelector('#cards-container [data-card-grade="5"]');
+      if (gradeBtn5) gradeBtn5.click();
+      const storedFsrs = w.PolyglotFSRS.getRecord({ cardUid: firstCardUid }) || w.PolyglotFSRS.getRecord({ edgeId: w.getAtelierState().selectedEdgeId });
+
+      return {
+        blanksOn,
+        hasPeek,
+        hintMarked: Boolean(clockAfterPeek?.hintUsed),
+        blanksOff,
+        slangRestored,
+        hasAbBtn,
+        f0Shown,
+        storedVerifiedBy: storedFsrs?.verifiedBy || null,
+        storedF0: storedFsrs?.f0DeltaSt ?? null
+      };
+    })()`);
+    check('Proof 4A.2: Atelier Timed Cloze masks slang/glosses, tracks Peek hint, & cleanly restores full cards',
+      atelier4ACheck.blanksOn >= 1 &&
+      atelier4ACheck.hasPeek &&
+      atelier4ACheck.hintMarked &&
+      atelier4ACheck.blanksOff === 0 &&
+      atelier4ACheck.slangRestored >= 1,
+      JSON.stringify(atelier4ACheck)
+    );
+    check('Proof 4A.3: Voice Shadow renders A/B replay + F0 pitch verdict (-4.4 ST) & records mic-verified FSRS grade',
+      atelier4ACheck.hasAbBtn &&
+      atelier4ACheck.f0Shown &&
+      atelier4ACheck.storedVerifiedBy === 'mic' &&
+      atelier4ACheck.storedF0 === -4.4,
+      JSON.stringify(atelier4ACheck)
+    );
+
+    // Proof 4A.3b: VoiceShadow also loaded in Switcher & Anthems
+    await cdp.eval(`loadApp('czech_register_switcher_widget.html')`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('switcher-cloze-btn')) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.PolyglotVoiceShadow)
+    `, 12000, 'Switcher Phase 4A ready');
+    await cdp.eval(`loadApp('regional_lyric_flashcards.html')`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stzMicBtn')) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.PolyglotVoiceShadow)
+    `, 12000, 'Anthems Phase 4A ready');
+    check('Proof 4A.3b: Switcher & Anthems mount PolyglotVoiceShadow & Mic/Cloze drill controls cleanly', true);
+
+    // Proof 4A.4: 10-Second Field Capture + Vault Export/Import Union
+    const fieldProof = await cdp.eval(`(() => {
+      document.getElementById('hub-field-capture-btn')?.click();
+      const sheetOpen = !document.getElementById('mobile-field-capture-sheet')?.classList.contains('hidden');
+
+      // Save 1 'froze' capture
+      document.querySelector('[data-fc-kind="froze"]')?.click();
+      document.getElementById('fc-text-input').value = 'Froze explaining SLA uptime without fluff';
+      document.getElementById('fc-note-input').value = 'Ostrava CTO room';
+      document.getElementById('fc-save-btn').click();
+
+      // Save 1 'landed' capture -> writes channel='field' FSRS grade
+      document.querySelector('[data-fc-kind="landed"]')?.click();
+      document.getElementById('fc-text-input').value = 'Odlozime kravaty landed with smile';
+      document.getElementById('fc-save-btn').click();
+
+      document.querySelector('#mobile-field-capture-sheet button[aria-label="Close field capture"]')?.click();
+      const captures = window.PolyglotUserVault.getFieldCaptures();
+      const exported = window.PolyglotUserVault.exportVault();
+      const ctx = window.PolyglotSyncBus.getContext();
+      const fieldEdgeId = 'FIELD_' + (ctx.registerId || 'CZ_OVA') + '_' + String(ctx.arena || 'terrace').toUpperCase();
+      const fieldRec = window.PolyglotFSRS.getRecord({ edgeId: fieldEdgeId });
+
+      // Import remote phone capture and confirm conflict-free union
+      const mergeRes = window.PolyglotUserVault.importVault({
+        vaultFormat: 'polyglot-user-vault',
+        schemaVersion: '1.0',
+        reviewEvents: [],
+        lyricRemixes: [],
+        fieldCaptures: [
+          captures[0],
+          {
+            id: 'fc_phone_remote_1',
+            kind: 'heard',
+            registerId: 'AT_VIE',
+            arenaId: 'wien',
+            text: 'Des geht si locker aus',
+            note: 'Corner cafe',
+            createdAt: new Date().toISOString()
+          }
+        ]
+      });
+
+      return {
+        sheetOpen,
+        capturesLen: captures.length,
+        exportedLen: exported.fieldCaptures?.length || 0,
+        fieldRecVerified: fieldRec?.verifiedBy || null,
+        fieldRecCh: fieldRec?.channels?.field || 0,
+        mergeAddedCaptures: mergeRes.addedFieldCaptures,
+        totalAfterMerge: window.PolyglotUserVault.getFieldCaptures().length
+      };
+    })()`);
+    check('Proof 4A.4: 10s Field Capture logs Froze/Landed to Vault, grades R_field, & merges conflict-free',
+      fieldProof.sheetOpen &&
+      fieldProof.capturesLen >= 2 &&
+      fieldProof.exportedLen >= 2 &&
+      fieldProof.fieldRecVerified === 'field' &&
+      fieldProof.fieldRecCh >= 80 &&
+      fieldProof.mergeAddedCaptures === 1 &&
+      fieldProof.totalAfterMerge === fieldProof.capturesLen + 1,
+      JSON.stringify(fieldProof)
+    );
+
+    // Proof 4A.5: voice_shadow_engine.js precached in sw.js
+    const swAfter4A = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
+    check('Proof 4A.5: voice_shadow_engine.js exists & is precached in sw.js',
+      fs.existsSync(path.join(ROOT_DIR, 'voice_shadow_engine.js')) && swAfter4A.includes('voice_shadow_engine.js'),
+      'sw.js precache verified'
+    );
+
+    console.log('\n=== 13. Verifying Phase 4B & 3-Min Pre-Call Brief (F0 Sparkline, Room Mutations, Café Noise, 5-Step Autopilot) ===');
+    // Proof 4B.1: F0 pitch-contour sparkline SVG on Atelier cards
+    await cdp.eval(`loadApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.querySelector('#cards-container [data-card-listen]')) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.PolyglotVoiceShadow) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.PolyglotMutations)
+    `, 12000, 'Atelier Phase 4B ready');
+
+    const atelier4BCheck = await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const w = f.contentWindow;
+      const d = f.contentDocument;
+      const firstUid = d.querySelector('#cards-container [data-card-listen]')?.getAttribute('data-card-listen');
+      w.PolyglotVoiceShadow.simulateRecordedAttempt(firstUid, { durationMs: 2400, f0DeltaSt: -4.4, initiationLatencyMs: 1200 });
+      w.renderCards();
+      const hasSparkline = Boolean(d.querySelector('#cards-container svg[data-f0-sparkline="true"]'));
+
+      // 4B.2 Atelier Triad + Social Risk Spotlight
+      const triadBtn = d.querySelector('#cards-container [data-card-triad]');
+      if (triadBtn) triadBtn.click();
+      const triadPanel = d.querySelector('#cards-container [data-card-triad-panel]');
+      const hasTriadPanel = Boolean(triadPanel && !triadPanel.classList.contains('hidden') && triadPanel.textContent.trim().length > 10);
+
+      const slangTok = d.querySelector('#cards-container .slang-token');
+      if (slangTok) slangTok.click();
+      const riskEl = d.querySelector('[data-idiom-risk="true"]');
+      const hasRiskPill = Boolean(riskEl && riskEl.textContent.trim().length > 5);
+      // Close mobile idiom sheet if open so frame stays unobstructed
+      d.querySelector('#mobile-idiom-sheet button[aria-label]')?.click();
+
+      return { firstUid, hasSparkline, hasTriadPanel, hasRiskPill };
+    })()`);
+    check('Proof 4B.1: Atelier renders WebAudio F0 pitch-contour SVG sparkline on shadowed cards',
+      Boolean(atelier4BCheck.firstUid) && atelier4BCheck.hasSparkline,
+      JSON.stringify(atelier4BCheck)
+    );
+    check('Proof 4B.2a: Atelier card opens 3-Way Paraphrase Triad & idiom spotlight displays Social Risk Warmth Gate',
+      atelier4BCheck.hasTriadPanel && atelier4BCheck.hasRiskPill,
+      JSON.stringify(atelier4BCheck)
+    );
+
+    // Proof 4B.2b: Switcher Morphological & Register Up-Shift Mutations
+    await cdp.eval(`loadApp('czech_register_switcher_widget.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.querySelector('#switcher-mutation-bar button[data-mutation-id="female_exec"]')) &&
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.PolyglotMutations)
+    `, 12000, 'Switcher Phase 4B ready');
+
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.querySelector('#switcher-mutation-bar button[data-mutation-id="female_exec"]')?.click();
+    })()`);
+    await waitUntil(cdp, `
+      (document.getElementById('suite-frame')?.contentDocument?.getElementById('switcher-mutation-output')?.textContent || '').trim().length > 10
+    `, 5000, 'Switcher female_exec mutation output');
+    const femOut = await cdp.eval(`document.getElementById('suite-frame').contentDocument.getElementById('switcher-mutation-output').textContent.trim()`);
+
+    await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      d.querySelector('#switcher-mutation-bar button[data-mutation-id="upshift_recovery"]')?.click();
+    })()`);
+    await waitUntil(cdp, `
+      (document.getElementById('suite-frame')?.contentDocument?.getElementById('switcher-mutation-output')?.textContent || '').trim() !== ${JSON.stringify('')} &&
+      (document.getElementById('suite-frame')?.contentDocument?.getElementById('switcher-mutation-output')?.textContent || '').trim() !== ${JSON.stringify(femOut)}
+    `, 5000, 'Switcher upshift_recovery mutation output');
+    const upshiftOut = await cdp.eval(`document.getElementById('suite-frame').contentDocument.getElementById('switcher-mutation-output').textContent.trim()`);
+    check('Proof 4B.2b: Switcher Mutate Room bar swaps female_exec & upshift_recovery variants cleanly',
+      femOut.length > 10 && upshiftOut.length > 10 && femOut !== upshiftOut,
+      `femLen=${femOut.length}, upshiftLen=${upshiftOut.length}`
+    );
+
+    // Proof 4B.3: Anthems Café Noise + 1.15x Fast Rate + noiseVerified FSRS record
+    await cdp.eval(`loadApp('regional_lyric_flashcards.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stzNoiseToggleBtn')) &&
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stzSpeedToggleBtn')) &&
+      Boolean(document.getElementById('suite-frame')?.contentDocument?.getElementById('stzModeBtn_switch'))
+    `, 12000, 'Anthems Phase 4B ready');
+
+    const anthems4BCheck = await cdp.eval(`(() => {
+      const f = document.getElementById('suite-frame');
+      const w = f.contentWindow;
+      const d = f.contentDocument;
+      d.getElementById('stzModeBtn_switch').click();
+      if (!w.PolyglotVoiceShadow.isRoomNoiseOn()) d.getElementById('stzNoiseToggleBtn').click();
+      if (!w.PolyglotVoiceShadow.isFastSpeechRate()) d.getElementById('stzSpeedToggleBtn').click();
+
+      const noiseOn = w.PolyglotVoiceShadow.isRoomNoiseOn();
+      const speechRate = w.PolyglotVoiceShadow.getSpeechRate();
+      if (!d.querySelector('[data-stz-grade="5"]')) {
+        d.getElementById('stzRevealSwitchBtn')?.click();
+      }
+      const grade5Btn = d.querySelector('[data-stz-grade="5"]');
+      if (grade5Btn) grade5Btn.click();
+
+      const fsrsStore = w.PolyglotFSRS.readAll();
+      const anyNoiseVerified = Object.values(fsrsStore.byEdgeId || {}).some(r => r && r.noiseVerified === true) ||
+        (w.PolyglotFSRS.getProofStats().noiseVerifiedCount >= 1);
+
+      // Reset noise & speed after check
+      if (w.PolyglotVoiceShadow.isRoomNoiseOn()) d.getElementById('stzNoiseToggleBtn').click();
+      if (w.PolyglotVoiceShadow.isFastSpeechRate()) d.getElementById('stzSpeedToggleBtn').click();
+
+      return { noiseOn, speechRate, hasGradeBtn: Boolean(grade5Btn), anyNoiseVerified };
+    })()`);
+    check('Proof 4B.3: Anthems Switch Drill enables Café Noise + 1.15x speed & writes noiseVerified:true in FSRS',
+      anthems4BCheck.noiseOn === true &&
+      anthems4BCheck.speechRate === 1.15 &&
+      anthems4BCheck.hasGradeBtn &&
+      anthems4BCheck.anyNoiseVerified === true,
+      JSON.stringify(anthems4BCheck)
+    );
+
+    // Proof 4C.2: Mobile 390px nav fits + 1-Tap 3-Min Pre-Call Brief 5-step autopilot + #modal-proof-telemetry
+    const briefNavCheck = await cdp.eval(`(() => {
+      const navScrollWidth = document.querySelector('nav')?.scrollWidth || 9999;
+      const navClientWidth = document.querySelector('nav')?.clientWidth || 390;
+      document.getElementById('hub-brief-btn')?.click();
+      return { navScrollWidth, navClientWidth };
+    })()`);
+
+    await waitUntil(cdp, `
+      !document.getElementById('precall-brief-sheet')?.classList.contains('hidden') &&
+      document.querySelectorAll('#brief-step-pills [data-brief-step]').length === 5
+    `, 5000, 'Pre-Call Brief Sheet opened');
+
+    const briefCheck = await cdp.eval(`(() => {
+      const sheet = document.getElementById('precall-brief-sheet');
+      const sheetOpen = Boolean(sheet && !sheet.classList.contains('hidden'));
+      const pillCount = document.querySelectorAll('#brief-step-pills [data-brief-step]').length;
+
+      // Toggle noise inside Brief too
+      document.getElementById('brief-noise-btn')?.click();
+      const briefNoiseOn = window.PolyglotVoiceShadow.isRoomNoiseOn();
+
+      // Step 0: Ear
+      document.querySelector('#brief-stage-body [data-brief-grade="5"]')?.click();
+      const stepAfter0 = briefState.step;
+
+      // Step 1: Mutation
+      document.querySelector('#brief-stage-body button[onclick*="gradeBriefStep(1"]')?.click();
+      const stepAfter1 = briefState.step;
+
+      // Step 2: False-Friend Trap (select the culture's actual correctIdx)
+      const trap = window.PolyglotMutations.getFalseFriendTrap(briefState.regId);
+      const correctIdx = Number(trap?.correctIdx ?? 0);
+      document.querySelector('#brief-stage-body [data-brief-trap-opt="' + correctIdx + '"]')?.click();
+      const trapCaught = Boolean(briefState.trapCorrect);
+      document.querySelector('#brief-stage-body button[onclick="setBriefStep(3)"]')?.click();
+      const stepAfter2 = briefState.step;
+
+      // Step 3: Counteract Mic
+      const step3Uid = 'BRIEF_' + (briefState.regId || 'CZ_OVA') + '_' + (briefState.arenaId || 'terrace') + '_3';
+      window.PolyglotVoiceShadow.simulateRecordedAttempt(step3Uid, { durationMs: 2200, f0DeltaSt: -4.2, initiationLatencyMs: 950 });
+      document.querySelector('#brief-stage-body [data-brief-grade="5"]')?.click();
+      const stepAfter3 = briefState.step;
+
+      // Step 4: Readiness Stamp + Finish
+      const stampEl = document.getElementById('brief-readiness-stamp');
+      const hasStamp = Boolean(stampEl && stampEl.textContent.trim().length > 10);
+      document.getElementById('brief-finish-btn')?.click();
+      const sheetClosed = Boolean(sheet && sheet.classList.contains('hidden'));
+      const noiseResetOff = !window.PolyglotVoiceShadow.isRoomNoiseOn();
+
+      // Verify #modal-proof-telemetry renders proof stats inside Sync Modal
+      if (typeof refreshVaultSummary === 'function') refreshVaultSummary();
+      const telemetryText = document.getElementById('modal-proof-telemetry')?.textContent?.trim() || '';
+
+      // Audit fixes proof: normalized getIdiomRisk + non-uniform trap correctIdx + EN_YYC quote-safe Brief Step 4
+      const riskOidaLower = window.PolyglotMutations.getIdiomRisk('oida')?.riskLevel === 'high';
+      const riskGschichtStraight = window.PolyglotMutations.getIdiomRisk("G'schichtldrucken")?.riskLevel === 'medium';
+      const trapIndicesVaried =
+        window.PolyglotMutations.getFalseFriendTrap('AT_VIE').correctIdx === 1 &&
+        window.PolyglotMutations.getFalseFriendTrap('EN_YYC').correctIdx === 1 &&
+        window.PolyglotMutations.getFalseFriendTrap('ES_SOT').correctIdx === 1;
+
+      return {
+        navScrollWidth: ${briefNavCheck.navScrollWidth},
+        navClientWidth: ${briefNavCheck.navClientWidth},
+        sheetOpen,
+        pillCount,
+        briefNoiseOn,
+        stepAfter0,
+        stepAfter1,
+        trapCaught,
+        stepAfter2,
+        stepAfter3,
+        hasStamp,
+        sheetClosed,
+        noiseResetOff,
+        hasTelemetry: telemetryText.length > 10,
+        riskOidaLower,
+        riskGschichtStraight,
+        trapIndicesVaried
+      };
+    })()`);
+
+    // Also prove EN_YYC adventure double-quote card renders clean Brief Step 4 buttons with zero broken onclick
+    await cdp.eval(`(() => {
+      window.PolyglotSyncBus.setContext({ registerId: 'EN_YYC', arena: 'adventure' });
+      document.getElementById('hub-brief-btn')?.click();
+    })()`);
+    await waitUntil(cdp, `
+      !document.getElementById('precall-brief-sheet')?.classList.contains('hidden') &&
+      briefState.regId === 'EN_YYC'
+    `, 5000, 'EN_YYC Brief Sheet opened');
+    const enYycQuoteSafe = await cdp.eval(`(() => {
+      setBriefStep(3);
+      const step3Uid = 'BRIEF_EN_YYC_adventure_3';
+      window.PolyglotVoiceShadow.simulateRecordedAttempt(step3Uid, { durationMs: 2100, f0DeltaSt: -3.5, initiationLatencyMs: 900 });
+      renderPreCallBrief();
+      const modelBtn = document.querySelector('#brief-stage-body button[onclick^="speakBriefSlot"]');
+      const abBtn = document.querySelector('#brief-stage-body button[onclick="playBriefCounteractAB()"]');
+      const brokenOnclick = document.querySelector('#brief-stage-body button[onclick*="rain-check"]');
+      if (modelBtn) modelBtn.click();
+      closePreCallBriefSheet();
+      return { hasModelBtn: Boolean(modelBtn), hasAbBtn: Boolean(abBtn), hasBrokenAttr: Boolean(brokenOnclick) };
+    })()`);
+
+    check('Proof 4C.2: Mobile <nav> fits <= 390px, 3-Min Brief executes all 5 autopilot steps & updates Proof Telemetry',
+      briefCheck.navScrollWidth <= 390 &&
+      briefCheck.sheetOpen &&
+      briefCheck.pillCount === 5 &&
+      briefCheck.briefNoiseOn &&
+      briefCheck.stepAfter0 === 1 &&
+      briefCheck.stepAfter1 === 2 &&
+      briefCheck.trapCaught &&
+      briefCheck.stepAfter2 === 3 &&
+      briefCheck.stepAfter3 === 4 &&
+      briefCheck.hasStamp &&
+      briefCheck.sheetClosed &&
+      briefCheck.noiseResetOff &&
+      briefCheck.hasTelemetry &&
+      briefCheck.riskOidaLower &&
+      briefCheck.riskGschichtStraight &&
+      briefCheck.trapIndicesVaried &&
+      enYycQuoteSafe.hasModelBtn &&
+      enYycQuoteSafe.hasAbBtn &&
+      !enYycQuoteSafe.hasBrokenAttr,
+      JSON.stringify({ briefCheck, enYycQuoteSafe })
+    );
+
+    // Proof 4B.4: room_mutation_engine.js exists & is precached in sw.js v4.11
+    const swAfter4B = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
+    check('Proof 4B.4: room_mutation_engine.js exists & sw.js bumped to v4.11 precache',
+      fs.existsSync(path.join(ROOT_DIR, 'room_mutation_engine.js')) &&
+      swAfter4B.includes('room_mutation_engine.js') &&
+      swAfter4B.includes('polyglot-riff-studio-v4.11'),
+      'sw.js v4.11 precache verified'
     );
 
     check('Zero browser console errors & zero uncaught page exceptions across merged suite',

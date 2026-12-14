@@ -5,10 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Polyglot Interpersonal Riff Studio — Neo4j SRS Engine v3.1 (Atelier Edition)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="vendor/polyglot_tailwind.css" />
+  <script src="vendor/d3.min.js"></script>
   <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
+  <script src="voice_shadow_engine.js"></script>
+  <script src="room_mutation_engine.js"></script>
   <style>
     body {
       background-color: #0E1117;
@@ -347,7 +349,7 @@
 <body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="border-b border-white/[0.08] bg-[#0E1117]/95 backdrop-blur sticky top-0 z-30">
+  <header class="border-b border-white/[0.08] bg-[#0E1117]/95 backdrop-blur md:sticky md:top-0 z-30">
     <div class="embed-no-sticky-brand max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-2">
       <!-- Brand + Shrunk 3D Rotating Carousel Dial (Standalone only; hidden inside index.html) -->
       <div data-embed-hide="true" class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
@@ -398,18 +400,18 @@
       </div>
 
       <!-- Mode Switcher + Pinned Primary Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+      <div class="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1.5 sm:gap-2 w-full overflow-x-auto no-scrollbar">
         <div class="flex items-center gap-1 m3-segmented overflow-x-auto no-scrollbar max-w-full">
           <button onclick="switchMode('studio')" id="btn-mode-studio"
             class="px-3 py-1 rounded-full text-xs font-semibold transition bg-[#8AB4F8]/20 text-[#D2E3FC] whitespace-nowrap shrink-0">
-            1. 4-C Studio
+            <span class="sm:hidden">1. 4-C</span><span class="hidden sm:inline">1. 4-C Studio</span>
           </button>
           <button onclick="switchMode('graph')" id="btn-mode-graph"
-            class="px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
+            class="hidden md:inline-flex px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
             2. Force-Graph
           </button>
           <button onclick="switchMode('haute')" id="btn-mode-haute"
-            class="px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
+            class="hidden md:inline-flex px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
             3. Salons &amp; 8 Arenas
           </button>
           <button onclick="switchMode('shield')" id="btn-mode-shield"
@@ -417,11 +419,11 @@
             4. Blitz
           </button>
           <button onclick="switchMode('builder')" id="btn-mode-builder"
-            class="px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
+            class="hidden md:inline-flex px-3 py-1 rounded-full text-xs font-medium transition text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap shrink-0">
             5. DBs &amp; Ollama
           </button>
           <button onclick="switchMode('wetwork')" id="btn-mode-wetwork"
-            class="px-3 py-1 rounded-full text-xs font-medium transition text-rose-300 hover:text-white whitespace-nowrap shrink-0">
+            class="hidden md:inline-flex px-3 py-1 rounded-full text-xs font-medium transition text-rose-300 hover:text-white whitespace-nowrap shrink-0">
             6. 9×9 Lotus
           </button>
         </div>
@@ -434,7 +436,7 @@
             class="hidden sm:inline-block mono px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap">Nodes:
             0</span>
           <span id="stat-mastery"
-            class="mono px-2.5 py-1 rounded-full bg-[#81C995]/14 border border-[#81C995]/30 text-[#CEEAD6] font-medium whitespace-nowrap">Mastery:
+            class="hidden sm:inline-block mono px-2.5 py-1 rounded-full bg-[#81C995]/14 border border-[#81C995]/30 text-[#CEEAD6] font-medium whitespace-nowrap">Mastery:
             0%</span>
           <button onclick="window.PolyglotSyncBus && window.PolyglotSyncBus.navigateApp('regional_lyric_flashcards.html', { registerId: state.activeLang, arena: state.activeArena })"
             data-embed-hide="true"
@@ -450,12 +452,17 @@
           </button>
           <button type="button" onclick="openFocusLounge()" id="btn-open-focus-lounge"
             title="Open distraction-free Focus Lounge monologue teleprompter"
-            class="px-3 py-1 rounded-full text-xs font-semibold bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/35 text-[#D2E3FC] whitespace-nowrap shrink-0 transition flex items-center gap-1.5">
+            class="min-h-[44px] md:min-h-0 px-3 py-1 rounded-full text-xs font-semibold bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/35 text-[#D2E3FC] whitespace-nowrap shrink-0 transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-[#8AB4F8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>Focus Lounge</span>
+            <span class="hidden sm:inline">Focus Lounge</span>
+            <span class="sm:hidden">Focus</span>
+          </button>
+          <button type="button" id="mobile-atelier-tools-btn" onclick="openMobileAtelierToolsSheet()"
+            class="md:hidden min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.12] text-[#D2E3FC] text-xs font-medium whitespace-nowrap shrink-0 transition">
+            Tools ▾
           </button>
           <button onclick="simulateRust()" title="Simulate 10 days of decay on random edges"
-            class="px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#FDD663] transition whitespace-nowrap font-medium">
+            class="hidden md:inline-flex px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#FDD663] transition whitespace-nowrap font-medium">
             Decay Test
           </button>
           <button onclick="linkLocalGraphFile()" title="Sync state directly to a local JSON file on disk"
@@ -509,47 +516,86 @@
     <!-- VIEW 1: 4-C STUDIO, ROOM-FRICTION RESOLVER & SRS TELEPROMPTER -->
     <section id="view-studio" class="space-y-3">
 
-      <!-- UNIFIED 8 SOCIAL ARENAS SINGLE-ROW FILTER CHIPS + FORMAL/INFORMAL REGISTER SWITCH -->
-      <div class="m3-surface-low rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA0A6] whitespace-nowrap shrink-0">Arena</span>
-          <div id="studio-arena-pills" class="flex items-center gap-1.5 shrink-0"></div>
-          <span id="studio-arena-desc" class="text-[11px] text-[#9AA0A6] hidden 2xl:inline ml-2 truncate"></span>
+      <!-- MOBILE COLLAPSIBLE FILTER & REGISTER SUMMARY BAR (< 768px) -->
+      <div id="mobile-studio-filter-bar" class="md:hidden m3-surface-low rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="mobile-arena-reg-pill" class="text-xs font-semibold text-[#E8EAED] truncate">Terrace · Local</span>
         </div>
-        <div class="inline-flex items-center m3-segmented text-[11px] shrink-0 ml-auto" role="group" aria-label="Register Mode">
-          <button type="button" id="atelier-reg-local" onclick="setAtelierRegisterMode('local')"
-            class="px-2.5 py-1 rounded-full transition whitespace-nowrap bg-[#FDD663]/20 text-[#FEF0C3] font-semibold">
-            Local Dialect
-          </button>
-          <button type="button" id="atelier-reg-formal" onclick="setAtelierRegisterMode('formal')"
-            class="px-2.5 py-1 rounded-full transition whitespace-nowrap text-[#9AA0A6] hover:text-[#E8EAED]">
-            Formal Std
-          </button>
-          <button type="button" id="atelier-reg-compare" onclick="setAtelierRegisterMode('compare')"
-            class="px-2.5 py-1 rounded-full transition whitespace-nowrap text-[#9AA0A6] hover:text-[#E8EAED]">
-            Compare Both
-          </button>
+        <button type="button" id="mobile-studio-filters-btn" onclick="toggleMobileStudioControls()"
+          class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.1] text-xs text-[#D2E3FC] font-medium whitespace-nowrap shrink-0">
+          Filters &amp; Objections ▾
+        </button>
+      </div>
+
+      <div id="studio-controls-drawer" class="hidden md:block space-y-2.5">
+        <!-- UNIFIED 8 SOCIAL ARENAS SINGLE-ROW FILTER CHIPS + FORMAL/INFORMAL REGISTER SWITCH -->
+        <div class="m3-surface-low rounded-2xl px-3 py-2 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#9AA0A6] whitespace-nowrap shrink-0">Arena</span>
+            <div id="studio-arena-pills" class="flex items-center gap-1.5 shrink-0"></div>
+            <span id="studio-arena-desc" class="text-[11px] text-[#9AA0A6] hidden 2xl:inline ml-2 truncate"></span>
+          </div>
+          <div class="inline-flex items-center m3-segmented text-[11px] shrink-0 ml-auto" role="group" aria-label="Register Mode">
+            <button type="button" id="atelier-reg-local" onclick="setAtelierRegisterMode('local')"
+              class="px-2.5 py-1 rounded-full transition whitespace-nowrap bg-[#FDD663]/20 text-[#FEF0C3] font-semibold">
+              Local Dialect
+            </button>
+            <button type="button" id="atelier-reg-formal" onclick="setAtelierRegisterMode('formal')"
+              class="px-2.5 py-1 rounded-full transition whitespace-nowrap text-[#9AA0A6] hover:text-[#E8EAED]">
+              Formal Std
+            </button>
+            <button type="button" id="atelier-reg-compare" onclick="setAtelierRegisterMode('compare')"
+              class="px-2.5 py-1 rounded-full transition whitespace-nowrap text-[#9AA0A6] hover:text-[#E8EAED]">
+              Compare Both
+            </button>
+          </div>
+        </div>
+
+        <!-- COMPACT CONTEXT STRIP: OBJECTION INTERCEPTS + LINGUISTIC MECHANICS -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-stretch">
+          <div class="xl:col-span-7 m3-surface-low rounded-2xl px-3.5 py-2 flex flex-col justify-center gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#F28B82] shrink-0"></span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#E8EAED] whitespace-nowrap">Objection Intercepts</span>
+              </div>
+              <button type="button" onclick="toggleMobileFrictionDrawer()" id="mobile-friction-toggle"
+                class="md:hidden text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC]">
+                4 Triggers ▾
+              </button>
+            </div>
+            <div id="friction-hotkeys" class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          </div>
+
+          <!-- Collapsible 1-Line Linguistic Mechanics Telemetry Strip -->
+          <div id="mechanics-banner" class="xl:col-span-5 m3-surface-low rounded-2xl flex items-center"></div>
         </div>
       </div>
 
-      <!-- COMPACT CONTEXT STRIP: OBJECTION INTERCEPTS + LINGUISTIC MECHANICS -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-stretch">
-        <div class="xl:col-span-7 m3-surface-low rounded-2xl px-3.5 py-2 flex flex-col justify-center gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#F28B82] shrink-0"></span>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#E8EAED] whitespace-nowrap">Objection Intercepts</span>
-            </div>
-            <button type="button" onclick="toggleMobileFrictionDrawer()" id="mobile-friction-toggle"
-              class="md:hidden text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#D2E3FC]">
-              4 Triggers ▾
-            </button>
-          </div>
-          <div id="friction-hotkeys" class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      <!-- MOBILE 1-CARD SWIPE STACK STEPPER + TIMED CLOZE BAR -->
+      <div id="mobile-card-stack-bar" class="flex items-center justify-between gap-1.5 sm:gap-2 px-0.5">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="mobile-stack-mode-btn" onclick="toggleMobileCardStackMode()"
+            class="md:hidden min-h-[44px] px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.1] text-xs font-medium text-[#D2E3FC] whitespace-nowrap">
+            1-Card
+          </button>
+          <button type="button" id="atelier-cloze-toggle" onclick="toggleAtelierClozeMode()"
+            aria-pressed="false"
+            class="min-h-[44px] md:min-h-0 px-3 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.1] text-xs font-medium text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap transition">
+            Cloze: OFF
+          </button>
         </div>
-
-        <!-- Collapsible 1-Line Linguistic Mechanics Telemetry Strip -->
-        <div id="mechanics-banner" class="xl:col-span-5 m3-surface-low rounded-2xl flex items-center"></div>
+        <div id="mobile-card-nav-cluster" class="md:hidden flex items-center gap-1">
+          <button type="button" onclick="stepMobileCard(-1)"
+            class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-white/[0.1] text-xs font-semibold text-[#E8EAED]">
+            ‹
+          </button>
+          <span id="mobile-card-counter" class="mono text-[11px] text-[#9AA0A6] px-1">1/4</span>
+          <button type="button" onclick="stepMobileCard(1)"
+            class="min-h-[44px] px-3 py-1 rounded-full bg-[#1A73E8] text-xs font-semibold text-white">
+            ›
+          </button>
+        </div>
       </div>
 
       <!-- Active Counteract Resolution Banner -->
@@ -1211,6 +1257,21 @@
           <div id="lotus-theme-pills" class="flex flex-wrap items-center gap-1 xl:gap-1.5"></div>
         </div>
 
+        <!-- MOBILE LOTUS QUICK-JUMP STRIP (< 768px) -->
+        <div class="md:hidden space-y-1.5">
+          <div class="text-[11px] mono text-emerald-300">Tap theme to jump straight to Inspector below:</div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" onclick="jumpMobileLotusTheme(1)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-amber-500/35 text-xs text-amber-200 whitespace-nowrap shrink-0">1. CZ</button>
+            <button type="button" onclick="jumpMobileLotusTheme(2)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-indigo-500/35 text-xs text-indigo-200 whitespace-nowrap shrink-0">2. AT</button>
+            <button type="button" onclick="jumpMobileLotusTheme(3)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-emerald-500/35 text-xs text-emerald-200 whitespace-nowrap shrink-0">3. RU</button>
+            <button type="button" onclick="jumpMobileLotusTheme(4)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-sky-500/35 text-xs text-sky-200 whitespace-nowrap shrink-0">4. EN/ES</button>
+            <button type="button" onclick="jumpMobileLotusTheme(5)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-rose-500/35 text-xs text-rose-200 whitespace-nowrap shrink-0">5. 4-C</button>
+            <button type="button" onclick="jumpMobileLotusTheme(6)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-violet-500/35 text-xs text-violet-200 whitespace-nowrap shrink-0">6. Lenses</button>
+            <button type="button" onclick="jumpMobileLotusTheme(7)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-fuchsia-500/35 text-xs text-fuchsia-200 whitespace-nowrap shrink-0">7. Salons</button>
+            <button type="button" onclick="jumpMobileLotusTheme(8)" class="min-h-[44px] px-3 py-1 rounded-full bg-[#181E2B] border border-teal-500/35 text-xs text-teal-200 whitespace-nowrap shrink-0">8. DB/AI</button>
+          </div>
+        </div>
+
         <!-- 9×9 LOTUS GRID TABLE -->
         <div class="overflow-x-auto rounded-2xl border-2 border-slate-700/85 bg-[#070b14] shadow-inner">
           <table id="lotus-9x9-table" class="lotus-table" tabindex="0" onkeydown="handleLotusTableKeydown(event)"
@@ -1409,6 +1470,60 @@
     </div>
 
   </main>
+
+  <!-- MOBILE IDIOM & ETYMOLOGY BOTTOM SHEET (< 1024px) -->
+  <div id="mobile-idiom-sheet" class="hidden m3-sheet-backdrop" onclick="if(event.target===this) closeMobileIdiomSheet()">
+    <div class="m3-sheet-panel space-y-3">
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#FDD663]">Idiom &amp; Delivery Cue</span>
+        <button type="button" onclick="closeMobileIdiomSheet()" aria-label="Close idiom sheet"
+          class="min-h-[44px] min-w-[44px] rounded-full bg-[#202838] text-[#E8EAED] flex items-center justify-center text-sm font-semibold">✕</button>
+      </div>
+      <div id="mobile-idiom-sheet-body" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MOBILE ATELIER TOOLS BOTTOM SHEET (< 768px) -->
+  <div id="mobile-atelier-tools-sheet" class="hidden m3-sheet-backdrop" onclick="if(event.target===this) closeMobileAtelierToolsSheet()">
+    <div class="m3-sheet-panel space-y-3">
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
+        <div>
+          <h2 class="text-sm font-semibold text-[#E8EAED]">Atelier Lab &amp; Tools</h2>
+          <p class="text-[11px] text-[#9AA0A6]">Desktop inspectors &amp; quick drills</p>
+        </div>
+        <button type="button" onclick="closeMobileAtelierToolsSheet()" aria-label="Close tools menu"
+          class="min-h-[44px] min-w-[44px] rounded-full bg-[#202838] text-[#E8EAED] flex items-center justify-center text-sm font-semibold">✕</button>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" onclick="closeMobileAtelierToolsSheet(); switchMode('haute')"
+          class="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-left text-sm font-medium text-[#E8EAED]">
+          3. Salons &amp; 8 Arenas (6 Persona Lenses)
+        </button>
+        <button type="button" onclick="closeMobileAtelierToolsSheet(); switchMode('graph')"
+          class="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-left text-sm font-medium text-[#E8EAED]">
+          2. Neo4j Force-Graph Heatmap
+        </button>
+        <button type="button" onclick="closeMobileAtelierToolsSheet(); switchMode('wetwork')"
+          class="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-left text-sm font-medium text-rose-300">
+          6. 9×9 Lotus &amp; 27-Min Station Wien
+        </button>
+        <button type="button" onclick="closeMobileAtelierToolsSheet(); switchMode('builder')"
+          class="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#131822] hover:bg-[#202838] border border-white/[0.08] text-left text-sm font-medium text-[#E8EAED]">
+          5. DBs, Ollama &amp; Webhooks
+        </button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closeMobileAtelierToolsSheet(); spinRoulette()"
+            class="min-h-[48px] px-3 py-2 rounded-2xl bg-[#1A73E8] text-white text-xs font-semibold">
+            Spin 4-C Roulette
+          </button>
+          <button type="button" onclick="closeMobileAtelierToolsSheet(); simulateRust()"
+            class="min-h-[48px] px-3 py-2 rounded-2xl bg-[#131822] border border-[#FDD663]/35 text-[#FDD663] text-xs font-semibold">
+            Decay Test
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -2813,6 +2928,45 @@
           `;
         }).join('');
       }
+      updateMobileFilterSummary();
+    }
+
+    function updateMobileFilterSummary() {
+      const el = document.getElementById('mobile-arena-reg-pill');
+      if (!el) return;
+      const activeKey = UNIFIED_ARENAS[state.activeArena] ? state.activeArena : 'terrace';
+      const meta = UNIFIED_ARENAS[activeKey] || {};
+      const regLabel = state.registerMode === 'formal' ? 'Formal' : state.registerMode === 'compare' ? 'Compare' : 'Local';
+      el.textContent = `${meta.shortLabel || activeKey} · ${regLabel}`;
+    }
+
+    function toggleMobileStudioControls() {
+      const drawer = document.getElementById('studio-controls-drawer');
+      const btn = document.getElementById('mobile-studio-filters-btn');
+      if (!drawer) return;
+      const isClosed = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isClosed);
+      if (btn) btn.textContent = isClosed ? 'Hide Filters ▴' : 'Filters & Objections ▾';
+    }
+
+    function openMobileAtelierToolsSheet() {
+      document.getElementById('mobile-atelier-tools-sheet')?.classList.remove('hidden');
+    }
+
+    function closeMobileAtelierToolsSheet() {
+      document.getElementById('mobile-atelier-tools-sheet')?.classList.add('hidden');
+    }
+
+    function closeMobileIdiomSheet() {
+      document.getElementById('mobile-idiom-sheet')?.classList.add('hidden');
+    }
+
+    function jumpMobileLotusTheme(themeNum) {
+      if (typeof selectLotusTheme === 'function') selectLotusTheme(themeNum);
+      const insp = document.getElementById('lotus-inspector-card');
+      if (insp && typeof insp.scrollIntoView === 'function') {
+        insp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     const FORMAL_REGISTER_MAP = {
@@ -2876,6 +3030,7 @@
           mode === k ? styles[k] : 'text-[#9AA0A6] hover:text-[#E8EAED]'
         }`;
       });
+      updateMobileFilterSummary();
     }
 
     function resolveFormalAndBridgeForCard(card) {
@@ -3039,6 +3194,189 @@
       switchMode('builder');
     }
 
+    let mobileCardStackMode = true;
+    let mobileActiveCardIdx = 0;
+    let atelierClozeMode = false;
+    const revealedClozeCards = new Set();
+    const expandedTriadCards = new Set();
+    const cardGradeFeedbackMap = {};
+
+    function toggleCardTriad(cardUid, ev) {
+      if (ev) ev.stopPropagation();
+      if (expandedTriadCards.has(cardUid)) {
+        expandedTriadCards.delete(cardUid);
+      } else {
+        expandedTriadCards.add(cardUid);
+      }
+      renderCards();
+    }
+
+    function speakTriadLine(text, regId, ev) {
+      if (ev) ev.stopPropagation();
+      if (window.PolyglotMobile && typeof window.PolyglotMobile.speak === 'function') {
+        window.PolyglotMobile.speak(text, regId);
+      }
+    }
+
+    function speakCardTriadSlot(cardUid, slot, ev) {
+      if (ev) ev.stopPropagation();
+      const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+      const card = effectiveCards.find(c => c.uid === cardUid) || state.cards.find(c => c.uid === cardUid);
+      if (!card || !window.PolyglotMutations?.getTriad) return;
+      const triad = window.PolyglotMutations.getTriad(card.lang, card.stage);
+      if (triad && triad[slot]) {
+        speakTriadLine(triad[slot], card.lang, ev);
+      }
+    }
+
+    function toggleAtelierClozeMode() {
+      atelierClozeMode = !atelierClozeMode;
+      revealedClozeCards.clear();
+      const btn = document.getElementById('atelier-cloze-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', atelierClozeMode ? 'true' : 'false');
+        btn.textContent = atelierClozeMode ? 'Cloze: ON' : 'Cloze: OFF';
+        btn.className = atelierClozeMode
+          ? 'min-h-[44px] md:min-h-0 px-3 py-1 rounded-full bg-[#FDD663]/20 border border-[#FDD663]/50 text-xs font-semibold text-[#FEF0C3] whitespace-nowrap transition'
+          : 'min-h-[44px] md:min-h-0 px-3 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.1] text-xs font-medium text-[#9AA0A6] hover:text-[#E8EAED] whitespace-nowrap transition';
+      }
+      if (atelierClozeMode && window.PolyglotVoiceShadow) {
+        const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+        effectiveCards
+          .filter(c => c.lang === state.activeLang)
+          .forEach(c => window.PolyglotVoiceShadow.resetClock(c.uid));
+      }
+      renderCards();
+    }
+
+    function revealClozeCard(cardUid, isHint = true, ev = null) {
+      if (ev) ev.stopPropagation();
+      revealedClozeCards.add(cardUid);
+      if (isHint && window.PolyglotVoiceShadow) {
+        window.PolyglotVoiceShadow.markHint(cardUid);
+      }
+      renderCards();
+    }
+
+    function maskClozeHtml(html, cardUid) {
+      return String(html || '').replace(
+        /<span\s+class="slang-token"[^>]*data-term="([^"]*)"[^>]*>[\s\S]*?<\/span>/gi,
+        (_, term) => `<button type="button" class="cloze-blank px-2 py-0.5 rounded-lg bg-[#FDD663]/18 border border-dashed border-[#FDD663]/60 text-[#FEF0C3] mono text-xs" data-cloze-card="${escHtml(cardUid)}" data-term="${escHtml(term)}" onclick="revealClozeCard('${escHtml(cardUid)}', true, event)">_____</button>`
+      );
+    }
+
+    function toggleCardMic(cardUid, ev) {
+      if (ev) ev.stopPropagation();
+      const vs = window.PolyglotVoiceShadow;
+      if (!vs) return;
+      if (vs.isRecording(cardUid)) {
+        vs.stopRecording(cardUid);
+        renderCards();
+        return;
+      }
+      vs.startClock(cardUid);
+      vs.startRecording(cardUid, {
+        onUpdate: (info) => {
+          if (info && !info.recordingInProgress) {
+            revealedClozeCards.add(cardUid);
+          }
+          renderCards();
+        }
+      }).then((res) => {
+        if (res && !res.ok) {
+          cardGradeFeedbackMap[cardUid] = res.error || 'Mic unavailable';
+          renderCards();
+        }
+      });
+    }
+
+    function playCardAB(cardUid, ev) {
+      if (ev) ev.stopPropagation();
+      const vs = window.PolyglotVoiceShadow;
+      if (!vs) return;
+      const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+      const card = effectiveCards.find(c => c.uid === cardUid) || state.cards.find(c => c.uid === cardUid);
+      if (!card) return;
+      const regMode = ['local', 'formal', 'compare'].includes(state.registerMode) ? state.registerMode : 'local';
+      let nativeText = card.text;
+      let regId = card.lang;
+      if (regMode === 'formal') {
+        const fb = resolveFormalAndBridgeForCard(card);
+        if (fb && fb.formalText) {
+          nativeText = fb.formalText;
+          regId = fb.formalReg || card.lang;
+        }
+      }
+      vs.playAB(cardUid, { nativeText, regId });
+    }
+
+    function toggleMobileCardStackMode() {
+      mobileCardStackMode = !mobileCardStackMode;
+      renderCards();
+    }
+
+    function stepMobileCard(delta) {
+      const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+      const langCards = effectiveCards.filter(c =>
+        c.lang === state.activeLang && (!c.isPromotedCustom || !c.arena || c.arena === state.activeArena)
+      );
+      if (!langCards.length) return;
+      mobileActiveCardIdx = ((mobileActiveCardIdx + delta) % langCards.length + langCards.length) % langCards.length;
+      const targetCard = langCards[mobileActiveCardIdx];
+      if (targetCard) {
+        if (atelierClozeMode && window.PolyglotVoiceShadow) {
+          window.PolyglotVoiceShadow.resetClock(targetCard.uid);
+        }
+        selectEdgeForCard(targetCard.uid);
+      } else {
+        renderCards();
+      }
+    }
+
+    function speakAtelierCard(cardUid) {
+      const effectiveCards = getEffectiveCardsForArena(state.activeArena);
+      const card = effectiveCards.find(c => c.uid === cardUid) || state.cards.find(c => c.uid === cardUid);
+      if (!card) return;
+      const regMode = ['local', 'formal', 'compare'].includes(state.registerMode) ? state.registerMode : 'local';
+      let textToSpeak = card.text;
+      let regId = card.lang;
+      if (regMode === 'formal') {
+        const fb = resolveFormalAndBridgeForCard(card);
+        if (fb && fb.formalText) {
+          textToSpeak = fb.formalText;
+          regId = fb.formalReg || card.lang;
+        }
+      }
+      if (window.PolyglotMobile && typeof window.PolyglotMobile.speak === 'function') {
+        window.PolyglotMobile.speak(textToSpeak, regId);
+      }
+    }
+
+    function speakIdiomTerm(term, regId) {
+      if (window.PolyglotMobile && typeof window.PolyglotMobile.speak === 'function') {
+        window.PolyglotMobile.speak(term, regId);
+      }
+    }
+
+    function gradeCardInline(cardUid, score, ev) {
+      if (ev) ev.stopPropagation();
+      const edge = state.edges.find(e => e.source === cardUid) || state.edges.find(e => e.target === cardUid);
+      if (edge) state.selectedEdgeId = edge.id;
+      const meta = window.PolyglotVoiceShadow ? window.PolyglotVoiceShadow.getClockMeta(cardUid) : null;
+      const usePolicyMeta = Boolean(meta && (atelierClozeMode || meta.recorded || meta.hintUsed));
+      const opts = usePolicyMeta
+        ? {
+            cardUid,
+            latencyMs: meta.latencyMs,
+            hintUsed: meta.hintUsed,
+            verifiedBy: meta.recorded ? 'mic' : (atelierClozeMode ? 'cloze' : 'self'),
+            channel: meta.recorded ? 'mouth' : (atelierClozeMode ? 'cloze' : 'self'),
+            f0DeltaSt: meta.recording?.f0DeltaSt ?? null
+          }
+        : { cardUid };
+      gradeActiveTransition(score, opts);
+    }
+
     function renderCards() {
       renderAtelierRegisterToggle();
       const regMode = ['local', 'formal', 'compare'].includes(state.registerMode) ? state.registerMode : 'local';
@@ -3046,6 +3384,15 @@
       const langCards = effectiveCards.filter(c =>
         c.lang === state.activeLang && (!c.isPromotedCustom || !c.arena || c.arena === state.activeArena)
       );
+      if (mobileActiveCardIdx >= langCards.length) mobileActiveCardIdx = 0;
+
+      const stackBtn = document.getElementById('mobile-stack-mode-btn');
+      const stackCounter = document.getElementById('mobile-card-counter');
+      const navCluster = document.getElementById('mobile-card-nav-cluster');
+      if (stackBtn) stackBtn.textContent = mobileCardStackMode ? '1-Card' : 'All 4';
+      if (stackCounter) stackCounter.textContent = `${langCards.length ? mobileActiveCardIdx + 1 : 0}/${langCards.length}`;
+      if (navCluster) navCluster.classList.toggle('hidden', !mobileCardStackMode);
+
       const stageColors = {
         COMPLIMENT: 'border-[#81C995]/30 bg-[#81C995]/12 text-[#CEEAD6]',
         CHAMELEON: 'border-[#8AB4F8]/30 bg-[#8AB4F8]/14 text-[#D2E3FC]',
@@ -3056,15 +3403,34 @@
       const container = document.getElementById('cards-container');
       container.innerHTML = langCards.map((c, idx) => {
         const nextCard = langCards[idx + 1];
-        const edge = nextCard ? state.edges.find(e => e.source === c.uid && e.target === nextCard.uid) : null;
+        const edge = nextCard
+          ? state.edges.find(e => e.source === c.uid && e.target === nextCard.uid)
+          : state.edges.find(e => e.target === c.uid) || state.edges.find(e => e.source === c.uid);
         const rusty = edge && isEdgeRusty(edge);
         const R = edge ? Math.round(computeRetrievability(edge) * 100) : null;
         const isCounterSpotlight = highlightedCardUid === c.uid;
         const counterState = state.roomStates.find(s => s.targetCardUid === c.uid);
         const bridgeHelp = c._arenaBridge || STUDIO_CARD_BRIDGES[c.uid];
         const formalBundle = regMode !== 'local' ? resolveFormalAndBridgeForCard(c) : null;
+        const hideOnMobileStack = mobileCardStackMode && idx !== mobileActiveCardIdx;
+        const isClozeMasked = atelierClozeMode && !revealedClozeCards.has(c.uid);
+        if (isClozeMasked && window.PolyglotVoiceShadow) {
+          window.PolyglotVoiceShadow.startClock(c.uid);
+        }
+        const rec = window.PolyglotVoiceShadow ? window.PolyglotVoiceShadow.getRecording(c.uid) : null;
+        const isRecActive = window.PolyglotVoiceShadow ? window.PolyglotVoiceShadow.isRecording(c.uid) : false;
+        const pitchSparkHtml = (rec && window.PolyglotVoiceShadow && typeof window.PolyglotVoiceShadow.renderPitchSparklineSvg === 'function')
+          ? window.PolyglotVoiceShadow.renderPitchSparklineSvg(c.uid)
+          : '';
+        const triadOpen = expandedTriadCards.has(c.uid);
+        const triadObj = (triadOpen && window.PolyglotMutations)
+          ? window.PolyglotMutations.getTriad(c.lang, c.stage)
+          : null;
+        const fsrsRec = window.PolyglotFSRS ? window.PolyglotFSRS.getRecord({ edgeId: edge?.id, cardUid: c.uid }) : null;
+        const proofTier = fsrsRec?.proofTier && fsrsRec.proofTier !== 'self' ? fsrsRec.proofTier : null;
+        const displayLocalText = isClozeMasked ? maskClozeHtml(c.text, c.uid) : c.text;
 
-        let cardBodyHtml = `<p class="text-[15px] leading-relaxed text-[#E8EAED] font-medium">${c.text}</p>`;
+        let cardBodyHtml = `<p class="text-[15px] leading-relaxed text-[#E8EAED] font-medium">${displayLocalText}</p>`;
         if (regMode === 'formal' && formalBundle) {
           cardBodyHtml = `
             <div class="space-y-2.5">
@@ -3072,8 +3438,8 @@
                 <span class="m3-badge-code">${escHtml(formalBundle.formalReg)}</span>
                 <span class="text-[10px] mono uppercase text-[#8AB4F8]">Formal Executive Register</span>
               </div>
-              <p data-atelier-formal-text="true" class="text-[15px] leading-relaxed text-[#D2E3FC] font-medium">${formalBundle.formalText}</p>
-              <div class="p-2.5 rounded-xl bg-[#131822] border border-[#FDD663]/30 text-[11px] text-[#FEF0C3]">
+              <p data-atelier-formal-text="true" class="text-[15px] leading-relaxed text-[#D2E3FC] font-medium ${isClozeMasked ? 'blur-sm select-none' : ''}">${formalBundle.formalText}</p>
+              <div class="p-2.5 rounded-xl bg-[#131822] border border-[#FDD663]/30 text-[11px] text-[#FEF0C3] ${isClozeMasked ? 'hidden' : ''}">
                 <span class="mono uppercase text-[10px] text-[#FDD663] block mb-0.5">Drop Bridge → ${escHtml(c.lang)}</span>
                 ${escHtml(formalBundle.bridgeText)}
               </div>
@@ -3091,7 +3457,7 @@
               </div>
               <div class="p-2.5 rounded-xl bg-[#131822] border border-[#81C995]/30 space-y-1">
                 <div class="text-[10px] mono uppercase text-[#81C995]">Local Street · ${escHtml(c.lang)}</div>
-                <p class="text-sm text-[#E8EAED] font-medium leading-relaxed">${c.text}</p>
+                <p class="text-sm text-[#E8EAED] font-medium leading-relaxed">${displayLocalText}</p>
               </div>
             </div>
           `;
@@ -3103,16 +3469,27 @@
             : edge && state.selectedEdgeId === edge.id
               ? 'border-[#8AB4F8]/60 ring-1 ring-[#8AB4F8]/35'
               : 'border-white/[0.08]'
-          } rounded-2xl p-5 flex flex-col justify-between hover:border-white/[0.18] transition cursor-pointer">
+          } rounded-2xl p-4 sm:p-5 ${hideOnMobileStack ? 'hidden md:flex' : 'flex'} flex-col justify-between hover:border-white/[0.18] transition cursor-pointer">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${stageColors[c.stage] || ''}">
-                  ${idx + 1}. ${c.stage}
-                </span>
-                <span class="text-[10px] mono text-[#9AA0A6]/70">${c.lens_id ? `${c.lens_id} · ` : ''}${c.uid}</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${stageColors[c.stage] || ''}">
+                    ${idx + 1}. ${c.stage}
+                  </span>
+                  ${proofTier ? `<span class="text-[10px] mono px-2 py-0.5 rounded-full bg-[#81C995]/14 border border-[#81C995]/35 text-[#CEEAD6]">${escHtml(proofTier.toUpperCase())} ✓</span>` : ''}
+                </div>
+                <span class="text-[10px] mono text-[#9AA0A6]/70 truncate">${c.lens_id ? `${c.lens_id} · ` : ''}${c.uid}</span>
               </div>
               ${cardBodyHtml}
-              ${bridgeHelp && c.lang === 'CZ_OVA'
+              ${isClozeMasked ? `
+                <div class="mt-3 flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
+                  <button type="button" data-card-peek="${c.uid}" onclick="revealClozeCard('${c.uid}', true, event)"
+                    class="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.1] text-[11px] font-medium text-[#FEF0C3]">
+                    Peek Hint (Caps Grade)
+                  </button>
+                  <span class="text-[11px] text-[#9AA0A6]">Speak or tap blanks to reveal</span>
+                </div>
+              ` : bridgeHelp && c.lang === 'CZ_OVA'
             ? `<div class="mt-3.5 p-3 rounded-xl bg-[#131822] border border-white/[0.08] space-y-1.5 text-[11px]">
                        <div class="text-[#FDD663] mono">Say it: ${bridgeHelp.phonetics}</div>
                        <div class="text-[#D2E3FC]">DE/RU Bridge: ${bridgeHelp.cognates}</div>
@@ -3129,14 +3506,89 @@
             : ''
           }
             </div>
-            <div class="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11px]">
-              ${edge
+            <div class="mt-4 pt-3 border-t border-white/[0.08] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                ${edge
             ? `<span class="mono ${rusty ? 'text-[#FDD663] font-semibold' : 'text-[#81C995]'}">
-                      ${rusty ? 'Due' : 'Mastered'}: ${Math.round(edge.weight * 100)}% • R:${R}% (${edge.daysAgo}d)
-                     </span>`
+                        ${rusty ? 'Due' : 'Mastered'}: ${Math.round(edge.weight * 100)}% • R:${R}% (${edge.daysAgo}d)
+                       </span>`
             : `<span class="mono text-[#8AB4F8]">Open Loop Hook</span>`
           }
-              <span class="text-[#9AA0A6] hover:text-[#E8EAED]">Drill →</span>
+                <div class="flex flex-wrap items-center gap-1.5 ml-auto" onclick="event.stopPropagation()">
+                  <button type="button" data-card-triad="${c.uid}" onclick="toggleCardTriad('${c.uid}', event)"
+                    class="min-h-[44px] md:min-h-0 px-2.5 py-1.5 rounded-full border text-[11px] font-medium transition whitespace-nowrap ${
+                      triadOpen
+                        ? 'bg-[#8AB4F8]/20 border-[#8AB4F8]/45 text-[#D2E3FC]'
+                        : 'bg-[#202838] hover:bg-[#2A354A] border-white/[0.1] text-[#9AA0A6] hover:text-[#E8EAED]'
+                    }">
+                    3-Way Triad
+                  </button>
+                  <button type="button" data-card-listen="${c.uid}" onclick="speakAtelierCard('${c.uid}')"
+                    class="min-h-[44px] md:min-h-0 px-2.5 py-1.5 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.1] text-[#D2E3FC] font-medium transition whitespace-nowrap">
+                    🔊 Listen
+                  </button>
+                  <button type="button" data-card-mic="${c.uid}" onclick="toggleCardMic('${c.uid}', event)"
+                    class="min-h-[44px] md:min-h-0 px-2.5 py-1.5 rounded-full border font-medium transition whitespace-nowrap ${
+                      isRecActive
+                        ? 'bg-[#F28B82]/25 border-[#F28B82] text-[#FAD2CF]'
+                        : rec
+                          ? 'bg-[#81C995]/18 border-[#81C995]/45 text-[#CEEAD6]'
+                          : 'bg-[#202838] hover:bg-[#2A354A] border-white/[0.1] text-[#E8EAED]'
+                    }">
+                    ${isRecActive ? '⏹ Stop' : rec ? '🎙 Re-Rec' : '🎙 Speak'}
+                  </button>
+                  ${rec ? `
+                    <button type="button" data-card-ab="${c.uid}" onclick="playCardAB('${c.uid}', event)"
+                      class="min-h-[44px] md:min-h-0 px-2.5 py-1.5 rounded-full bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/40 text-[#D2E3FC] font-semibold transition whitespace-nowrap">
+                      ⇄ A/B
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+              ${triadObj ? `
+                <div data-card-triad-panel="${c.uid}" class="p-3 rounded-xl bg-[#131822] border border-[#8AB4F8]/30 space-y-2 text-xs" onclick="event.stopPropagation()">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] mono uppercase tracking-wider text-[#8AB4F8]">Paraphrase Triad (Neutral · Insider · Micro)</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div><span class="mono text-[10px] text-[#CEEAD6] block">NEUTRAL IDIOMATIC</span><span class="text-[#E8EAED]">${escHtml(triadObj.neutral)}</span></div>
+                      <button type="button" onclick="speakCardTriadSlot('${c.uid}', 'neutral', event)" class="min-h-[44px] md:min-h-0 px-2 py-1 rounded-full bg-[#202838] text-[11px] text-[#D2E3FC] shrink-0">🔊</button>
+                    </div>
+                    <div class="flex items-start justify-between gap-2 pt-1 border-t border-white/[0.06]">
+                      <div><span class="mono text-[10px] text-[#FDD663] block">REGIONAL INSIDER</span><span class="text-[#E8EAED]">${escHtml(triadObj.regional)}</span></div>
+                      <button type="button" onclick="speakCardTriadSlot('${c.uid}', 'regional', event)" class="min-h-[44px] md:min-h-0 px-2 py-1 rounded-full bg-[#202838] text-[11px] text-[#D2E3FC] shrink-0">🔊</button>
+                    </div>
+                    <div class="flex items-start justify-between gap-2 pt-1 border-t border-white/[0.06]">
+                      <div><span class="mono text-[10px] text-[#8AB4F8] block">MICRO-REACTION (2–4 WORDS)</span><span class="text-[#E8EAED] font-semibold">${escHtml(triadObj.micro)}</span></div>
+                      <button type="button" onclick="speakCardTriadSlot('${c.uid}', 'micro', event)" class="min-h-[44px] md:min-h-0 px-2 py-1 rounded-full bg-[#202838] text-[11px] text-[#D2E3FC] shrink-0">🔊</button>
+                    </div>
+                  </div>
+                  <div class="text-[11px] text-[#9AA0A6] pt-1 border-t border-white/[0.06]">${escHtml(triadObj.riskNote)}</div>
+                </div>
+              ` : ''}
+              ${(rec || cardGradeFeedbackMap[c.uid]) ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] mono px-2.5 py-1.5 rounded-xl bg-[#131822] border border-white/[0.06]">
+                  ${rec ? `<div class="flex items-center gap-2">${pitchSparkHtml}<span class="${rec.f0DeltaSt !== null && rec.f0DeltaSt <= -2.5 ? 'text-[#81C995]' : 'text-[#FDD663]'}">${escHtml(rec.f0Verdict)}</span></div>` : '<span></span>'}
+                  ${cardGradeFeedbackMap[c.uid] ? `<span class="text-[#D2E3FC]">${escHtml(cardGradeFeedbackMap[c.uid])}</span>` : ''}
+                </div>
+              ` : ''}
+              ${edge ? `
+                <div class="grid grid-cols-3 gap-1.5" onclick="event.stopPropagation()">
+                  <button type="button" data-card-grade="1" onclick="gradeCardInline('${c.uid}', 1, event)"
+                    class="min-h-[44px] md:min-h-0 py-1.5 px-2 rounded-xl bg-[#F28B82]/12 hover:bg-[#F28B82]/22 border border-[#F28B82]/30 text-[#FAD2CF] text-[11px] font-semibold transition">
+                    1 · Rusty
+                  </button>
+                  <button type="button" data-card-grade="3" onclick="gradeCardInline('${c.uid}', 3, event)"
+                    class="min-h-[44px] md:min-h-0 py-1.5 px-2 rounded-xl bg-[#202838] hover:bg-[#283246] border border-white/[0.08] text-[#E8EAED] text-[11px] font-semibold transition">
+                    3 · Solid
+                  </button>
+                  <button type="button" data-card-grade="5" onclick="gradeCardInline('${c.uid}', 5, event)"
+                    class="min-h-[44px] md:min-h-0 py-1.5 px-2 rounded-xl bg-[#81C995]/14 hover:bg-[#81C995]/24 border border-[#81C995]/30 text-[#CEEAD6] text-[11px] font-semibold transition">
+                    5 · Nailed
+                  </button>
+                </div>
+              ` : ''}
             </div>
           </div>
         `;
@@ -3155,24 +3607,55 @@
       const info = state.idioms[term];
       if (!info) return;
       const cousinInfo = info.cousin ? state.idioms[info.cousin] : null;
-      document.getElementById('idiom-spotlight-content').innerHTML = `
-        <div class="p-3.5 rounded-xl bg-[#131822] border border-white/[0.08] space-y-2">
+      const risk = (window.PolyglotMutations && typeof window.PolyglotMutations.getIdiomRisk === 'function')
+        ? window.PolyglotMutations.getIdiomRisk(info.term)
+        : null;
+      const riskTone = risk?.riskLevel === 'high'
+        ? 'bg-[#F28B82]/14 border-[#F28B82]/40 text-[#FAD2CF]'
+        : risk?.riskLevel === 'medium'
+          ? 'bg-[#FDD663]/14 border-[#FDD663]/40 text-[#FEF0C3]'
+          : 'bg-[#81C995]/14 border-[#81C995]/35 text-[#CEEAD6]';
+      const html = `
+        <div class="p-3.5 rounded-xl bg-[#131822] border border-white/[0.08] space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-base font-semibold text-[#FDD663]">${info.term}</span>
-            <span class="m3-badge-code">${info.lang}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base font-semibold text-[#FDD663] truncate">${escHtml(info.term)}</span>
+              <span class="m3-badge-code shrink-0">${escHtml(info.lang)}</span>
+            </div>
+            <button type="button" data-speak-term="${escHtml(info.term)}" data-speak-lang="${escHtml(info.lang)}" onclick="speakIdiomTerm(this.dataset.speakTerm, this.dataset.speakLang)"
+              class="min-h-[44px] md:min-h-0 px-3 py-1 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.1] text-xs text-[#D2E3FC] font-medium shrink-0">
+              🔊 Listen
+            </button>
           </div>
-          <div class="text-xs text-[#9AA0A6]"><strong class="text-[#E8EAED]">Origin:</strong> ${info.origin}</div>
-          <div class="text-xs text-[#E8EAED]"><strong class="text-[#E8EAED]">Subtext:</strong> ${info.meaning}</div>
-          <div class="text-xs text-[#81C995]"><strong>Delivery:</strong> ${info.delivery}</div>
+          <div class="text-xs text-[#9AA0A6]"><strong class="text-[#E8EAED]">Origin:</strong> ${escHtml(info.origin)}</div>
+          <div class="text-xs text-[#E8EAED]"><strong class="text-[#E8EAED]">Subtext:</strong> ${escHtml(info.meaning)}</div>
+          <div class="text-xs text-[#81C995]"><strong>Delivery:</strong> ${escHtml(info.delivery)}</div>
+          ${risk ? `
+            <div data-idiom-risk="true" class="p-2.5 rounded-xl border ${riskTone} space-y-1 text-[11px]">
+              <div class="mono font-semibold uppercase tracking-wide">Social Risk (${escHtml(risk.riskLevel)}) · ${escHtml(risk.scope)}</div>
+              <div><strong>Warmth Gate:</strong> ${escHtml(risk.warmthGate)}</div>
+              <div>${escHtml(risk.caution)}</div>
+            </div>
+          ` : ''}
           ${cousinInfo
           ? `<div class="pt-2 mt-2 border-t border-white/[0.08] text-xs text-[#D2E3FC]">
                    Cousin:
-                   <button onclick="showIdiomSpotlight('${cousinInfo.term}')" class="underline hover:text-white ml-1">${cousinInfo.term} (${cousinInfo.lang})</button>
+                   <button type="button" data-spotlight-term="${escHtml(cousinInfo.term)}" onclick="showIdiomSpotlight(this.dataset.spotlightTerm)" class="underline hover:text-white ml-1">${escHtml(cousinInfo.term)} (${escHtml(cousinInfo.lang)})</button>
                  </div>`
           : ''
         }
         </div>
       `;
+      const sidebarEl = document.getElementById('idiom-spotlight-content');
+      if (sidebarEl) sidebarEl.innerHTML = html;
+      if (window.innerWidth < 1024) {
+        const bodyEl = document.getElementById('mobile-idiom-sheet-body');
+        const sheetEl = document.getElementById('mobile-idiom-sheet');
+        if (bodyEl && sheetEl) {
+          bodyEl.innerHTML = html;
+          sheetEl.classList.remove('hidden');
+        }
+      }
     }
 
     function selectPersona(langId) {
@@ -3180,6 +3663,7 @@
       const resolvedId = state.personas[normalizedId] ? normalizedId : 'CZ_OVA';
       state.activeLang = resolvedId;
       highlightedCardUid = null;
+      mobileActiveCardIdx = 0;
       const firstEdge = state.edges.find(e => e.source.startsWith(resolvedId));
       if (firstEdge) state.selectedEdgeId = firstEdge.id;
       saveState();
@@ -3229,32 +3713,54 @@
       document.getElementById('active-edge-fsrs').textContent = `R: ${R}% • S: ${S}d`;
     }
 
-    function gradeActiveTransition(score) {
+    function gradeActiveTransition(score, opts = {}) {
       const edge = state.edges.find(e => e.id === state.selectedEdgeId);
       if (!edge) return;
       const oldW = edge.weight;
       const prevStability = edge.stability || 4.0;
+      const hasPolicyOpts = opts && (opts.latencyMs !== undefined || opts.hintUsed !== undefined || opts.verifiedBy);
+      const policy = (hasPolicyOpts && window.PolyglotFSRS && typeof window.PolyglotFSRS.evaluateGradePolicy === 'function')
+        ? window.PolyglotFSRS.evaluateGradePolicy({
+            score,
+            latencyMs: opts.latencyMs ?? null,
+            hintUsed: Boolean(opts.hintUsed),
+            verifiedBy: opts.verifiedBy || 'self'
+          })
+        : { rawScore: score, effectiveScore: score, capped: false, capReason: '', stabilityMultCap: null };
+      const effScore = policy.effectiveScore;
 
-      // Apply v3.0 Linear Clamp + FSRS Stability update
-      const delta = (score - 3) * 0.07;
+      // Apply v3.0 Linear Clamp + FSRS Stability update (honoring anti-cheat policy)
+      const delta = (effScore - 3) * 0.07;
       edge.weight = Math.max(0.15, Math.min(0.99, +(edge.weight + delta).toFixed(2)));
 
-      if (score === 1) {
+      if (effScore <= 2) {
         edge.stability = Math.max(1.5, +(prevStability * 0.45).toFixed(2));
       } else {
-        const mult = score === 5 ? 1.85 : 1.25;
-        edge.stability = +(prevStability * mult).toFixed(2);
+        const mult = effScore === 5 ? 1.85 : 1.25;
+        let nextS = +(prevStability * mult).toFixed(2);
+        if (policy.stabilityMultCap !== null) {
+          const maxS = +(prevStability * policy.stabilityMultCap).toFixed(2);
+          if (nextS > maxS) nextS = Math.max(1.2, maxS);
+        }
+        edge.stability = nextS;
         edge.daysAgo = 0;
       }
 
       edge.drills = (edge.drills || 1) + 1;
+      const newR = Math.round(computeRetrievability(edge) * 100);
+      const fbKey = opts.cardUid || edge.source;
+      if (fbKey) {
+        cardGradeFeedbackMap[fbKey] = policy.capped
+          ? `Capped ${policy.rawScore}→${effScore}: ${policy.capReason}`
+          : opts.verifiedBy === 'mic'
+            ? `Mic ✓ · S=${edge.stability}d`
+            : `Saved ${effScore}/5 · S=${edge.stability}d`;
+      }
       saveState();
-      renderCards();
-      updateActiveEdgeBadge();
 
       if (window.PolyglotAPI) {
-        window.PolyglotAPI.gradeEdge(edge.id, score, edge.source, edge.target).then(res => {
-          if (res && typeof res.weight === 'number') {
+        window.PolyglotAPI.gradeEdge(edge.id, effScore, edge.source, edge.target).then(res => {
+          if (res && typeof res.weight === 'number' && !policy.capped) {
             edge.weight = res.weight;
             edge.stability = res.stability;
             edge.drills = res.drills;
@@ -3264,24 +3770,30 @@
         }).catch(() => { });
       }
 
-      const newR = Math.round(computeRetrievability(edge) * 100);
       if (window.PolyglotFSRS) {
         window.PolyglotFSRS.recordGrade({
           edgeId: edge.id,
-          cardUid: edge.target,
+          cardUid: opts.cardUid || edge.target,
           score,
           weight: edge.weight,
           stability: edge.stability,
           retrievability: newR,
           drills: edge.drills,
-          daysAgo: edge.daysAgo || 0
+          daysAgo: edge.daysAgo || 0,
+          latencyMs: opts.latencyMs ?? null,
+          hintUsed: Boolean(opts.hintUsed),
+          verifiedBy: opts.verifiedBy || 'self',
+          channel: opts.channel || null,
+          f0DeltaSt: opts.f0DeltaSt ?? null
         });
       }
+      renderCards();
+      updateActiveEdgeBadge();
       document.getElementById('srs-feedback').innerHTML = `
         Updated <span class="text-white font-semibold">${edge.source} → ${edge.target}</span>:
         Weight <span class="text-slate-300">${Math.round(oldW * 100)}%</span> →
         <span class="${edge.weight >= 0.85 ? 'text-emerald-400' : edge.weight < 0.6 ? 'text-amber-400' : 'text-indigo-400'} font-bold">${Math.round(edge.weight * 100)}%</span>
-        • Stability S: <strong>${edge.stability}d</strong> (R: ${newR}%).
+        • Stability S: <strong>${edge.stability}d</strong> (R: ${newR}%)${policy.capped ? ` <span class="text-amber-300">[${escHtml(policy.capReason)}]</span>` : ''}.
       `;
       if (!document.getElementById('view-graph').classList.contains('hidden')) {
         renderForceGraph();
@@ -5351,11 +5863,12 @@
     let wetworkTimerInterval = null;
 
     function escHtml(val) {
-      return String(val == null ? '' : val)
+      return String(val === null || val === undefined ? '' : val)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     const DEFAULT_WBS_PASSED = {
@@ -6998,9 +7511,10 @@
         if (viewEl) viewEl.classList.toggle('hidden', m !== mode);
         if (btnEl) {
           const idleTone = MODE_IDLE_TEXT_CLASS[m] || 'text-[#9AA0A6]';
+          const desktopOnlyCls = ['graph', 'haute', 'builder', 'wetwork'].includes(m) ? 'hidden md:inline-flex ' : '';
           btnEl.className = m === mode
-            ? 'px-3 py-1 rounded-full text-xs font-semibold transition bg-[#8AB4F8]/20 text-[#D2E3FC] whitespace-nowrap shrink-0'
-            : `px-3 py-1 rounded-full text-xs font-medium transition ${idleTone} hover:text-[#E8EAED] whitespace-nowrap shrink-0`;
+            ? `${desktopOnlyCls}px-3 py-1 rounded-full text-xs font-semibold transition bg-[#8AB4F8]/20 text-[#D2E3FC] whitespace-nowrap shrink-0`
+            : `${desktopOnlyCls}px-3 py-1 rounded-full text-xs font-medium transition ${idleTone} hover:text-[#E8EAED] whitespace-nowrap shrink-0`;
         }
       });
       if (wasHidden && window.scrollY > 120) {
@@ -7322,6 +7836,21 @@
         if (!document.hidden) renderPromotedPhraseBanner();
       });
       window.addEventListener('polyglot:vault-updated', renderPromotedPhraseBanner);
+      window.addEventListener('polyglot:tab-activated', () => {
+        if (window.PolyglotFSRS && Array.isArray(state.edges)) {
+          window.PolyglotFSRS.overlayEdges(state.edges);
+        }
+        updateHeaderStats();
+        updateActiveEdgeBadge();
+        renderPromotedPhraseBanner();
+        renderCards();
+      });
+      if (window.PolyglotMobile && typeof window.PolyglotMobile.attachSwipe === 'function') {
+        window.PolyglotMobile.attachSwipe(document.getElementById('cards-container'), {
+          onSwipeLeft: () => { if (mobileCardStackMode && window.innerWidth < 768) stepMobileCard(1); },
+          onSwipeRight: () => { if (mobileCardStackMode && window.innerWidth < 768) stepMobileCard(-1); }
+        });
+      }
     }
 
     // =========================================================================

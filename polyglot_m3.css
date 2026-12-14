@@ -1,5 +1,4 @@
 /* PolyglotSales — Google Material Design 3 (M3) Dark Token & Surface System */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
   --md-sys-color-background: #0E1117;
@@ -35,13 +34,14 @@
 html, body {
   background-color: var(--md-sys-color-background) !important;
   color: var(--md-sys-color-on-surface);
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: contain;
 }
 
 .mono, code, pre {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, 'Roboto Mono', SFMono-Regular, Menlo, monospace;
 }
 
 /* Focus rings aligned with M3 Accessibility */
@@ -182,4 +182,46 @@ html, body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.24);
+}
+
+/* M3 Reusable Mobile Bottom Sheet */
+.m3-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(6, 9, 14, 0.76);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.m3-sheet-backdrop.hidden {
+  display: none !important;
+}
+
+.m3-sheet-panel {
+  width: 100%;
+  max-width: 540px;
+  max-height: 82dvh;
+  overflow-y: auto;
+  background-color: var(--md-sys-color-surface-container);
+  border-top: 1px solid var(--md-sys-color-outline);
+  border-left: 1px solid var(--md-sys-color-outline-variant);
+  border-right: 1px solid var(--md-sys-color-outline-variant);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.65);
+}
+
+@media (min-width: 768px) {
+  .m3-sheet-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+  .m3-sheet-panel {
+    border-radius: 24px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
 }

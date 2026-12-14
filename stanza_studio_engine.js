@@ -246,6 +246,7 @@
     earMatrixPeeked: false,
     audioDockOpen: false,
     audioObjectUrls: {},
+    audioHydratedKeys: {},
     activeAudioStopAt: null,
     audioFeedbackNote: '',
     remixRegisterMode: 'local',
@@ -502,46 +503,48 @@
     const hasMp3 = Boolean(state.audioObjectUrls[vm.song?.uid]);
     const hasCue = Boolean(getAudioCueForStanza(vm.selectedUnit?.stanza_id));
 
-    const modeBtn = (mode, label) => {
+    const modeBtn = (mode, label, mobileLabel) => {
       const act = state.activeMode === mode;
       return `
         <button type="button" id="stzModeBtn_${mode}" onclick="StanzaStudioEngine.setMode('${mode}')"
-          class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs transition whitespace-nowrap ${
+          class="min-h-[44px] sm:min-h-0 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs transition whitespace-nowrap ${
             act ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'
           }">
-          ${escHtml(label)}
+          <span class="sm:hidden">${escHtml(mobileLabel)}</span>
+          <span class="hidden sm:inline">${escHtml(label)}</span>
         </button>
       `;
     };
 
     return `
-      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] pb-3">
-        <div class="flex items-center gap-2 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-2 sm:pb-3">
+        <div class="hidden sm:flex items-center gap-2 min-w-0">
           ${regCodeBadge(vm.nativeReg)}
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-semibold text-[#E8EAED] truncate">Stanza-to-Street Studio</h2>
             <p class="text-[11px] text-[#9AA0A6] truncate">${escHtml(vm.song.title || 'Song')} · ${escHtml(coverageLabel)}</p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 ml-auto">
-          <div class="inline-flex items-center m3-segmented" role="tablist" aria-label="Stanza Studio Modes">
-            ${modeBtn('map', '1. Stanza Map')}
-            ${modeBtn('switch', '2. Switch Drill')}
-            ${modeBtn('remix', '3. Dialect Remix')}
+        <div class="flex flex-nowrap sm:flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto sm:ml-auto overflow-x-auto no-scrollbar">
+          <div class="inline-flex items-center m3-segmented shrink-0" role="tablist" aria-label="Stanza Studio Modes">
+            ${modeBtn('map', '1. Stanza Map', '1. Map')}
+            ${modeBtn('switch', '2. Switch Drill', '2. Switch')}
+            ${modeBtn('remix', '3. Dialect Remix', '3. Remix')}
           </div>
           <button type="button" id="stzZeroEnToggle" onclick="StanzaStudioEngine.toggleZeroEnglish()"
             aria-pressed="${state.zeroEnglish ? 'true' : 'false'}"
             data-zero-en-active="${state.zeroEnglish ? 'true' : 'false'}"
-            class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition whitespace-nowrap ${
+            class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full border text-[11px] font-medium transition whitespace-nowrap shrink-0 ${
               state.zeroEnglish
                 ? 'bg-[#81C995]/18 text-[#CEEAD6] border-[#81C995]/45 font-semibold'
                 : 'bg-[#181E2B] hover:bg-[#202838] text-[#9AA0A6] hover:text-[#E8EAED] border-white/[0.08]'
             }">
-            ${state.zeroEnglish ? 'Zero-EN: ON (Direct L2↔L3)' : 'EN: ON'}
+            <span class="sm:hidden">${state.zeroEnglish ? 'Zero-EN' : 'EN'}</span>
+            <span class="hidden sm:inline">${state.zeroEnglish ? 'Zero-EN: ON (Direct L2↔L3)' : 'EN: ON'}</span>
           </button>
           <button type="button" id="stzAudioToggleBtn" onclick="StanzaStudioEngine.toggleAudioDock()"
             aria-expanded="${state.audioDockOpen ? 'true' : 'false'}"
-            class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition whitespace-nowrap ${
+            class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full border text-[11px] font-medium transition whitespace-nowrap shrink-0 ${
               state.audioDockOpen || hasMp3 || hasCue
                 ? 'bg-[#FDD663]/16 text-[#FEF0C3] border-[#FDD663]/40 font-semibold'
                 : 'bg-[#181E2B] hover:bg-[#202838] text-[#9AA0A6] hover:text-[#E8EAED] border-white/[0.08]'
@@ -572,10 +575,16 @@
           <div class="flex flex-wrap items-center gap-2">
             <input id="stzAudioFileInput" type="file" accept="audio/*" class="hidden" onchange="StanzaStudioEngine.loadLocalAudioFile(this)" />
             <button type="button" onclick="document.getElementById('stzAudioFileInput')?.click()"
-              class="px-3 py-1 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.1] text-[#E8EAED] font-medium transition">
+              class="min-h-[44px] sm:min-h-0 px-3 py-1 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.1] text-[#E8EAED] font-medium transition">
               ${audioEntry ? 'Swap MP3 / Audio' : 'Load Local MP3'}
             </button>
-            ${audioEntry ? `<span class="mono text-[11px] text-[#81C995] truncate max-w-[180px]">${escHtml(audioEntry.fileName)}</span>` : '<span class="text-[11px] text-[#9AA0A6]">No file loaded (TTS fallback ready)</span>'}
+            ${audioEntry ? `
+              <span class="mono text-[11px] text-[#81C995] truncate max-w-[160px]">${escHtml(audioEntry.fileName)}</span>
+              <button type="button" id="stzRemoveAudioBtn" onclick="StanzaStudioEngine.removePersistedAudio()"
+                class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full bg-[#F28B82]/14 hover:bg-[#F28B82]/24 border border-[#F28B82]/35 text-[11px] text-[#FAD2CF] transition">
+                Remove
+              </button>
+            ` : '<span class="text-[11px] text-[#9AA0A6]">No file loaded (TTS fallback ready)</span>'}
           </div>
         </div>
         ${audioEntry ? `
@@ -821,6 +830,16 @@
 
     const edgeId = `STZ_SW_${unit.stanza_id}_${tgtReg}`;
     const fsrsRec = global.PolyglotFSRS ? global.PolyglotFSRS.getRecord({ edgeId, cardUid: `${chunk?.chunk_id || unit.stanza_id}_${tgtReg}` }) : null;
+    if (!state.switchRevealed && global.PolyglotVoiceShadow) {
+      global.PolyglotVoiceShadow.startClock(edgeId);
+    }
+    const micRec = global.PolyglotVoiceShadow ? global.PolyglotVoiceShadow.getRecording(edgeId) : null;
+    const isMicActive = global.PolyglotVoiceShadow ? global.PolyglotVoiceShadow.isRecording(edgeId) : false;
+    const pitchSparkHtml = (micRec && global.PolyglotVoiceShadow && typeof global.PolyglotVoiceShadow.renderPitchSparklineSvg === 'function')
+      ? global.PolyglotVoiceShadow.renderPitchSparklineSvg(edgeId)
+      : '';
+    const noiseOn = Boolean(global.PolyglotVoiceShadow && global.PolyglotVoiceShadow.isRoomNoiseOn && global.PolyglotVoiceShadow.isRoomNoiseOn());
+    const fastOn = Boolean(global.PolyglotVoiceShadow && global.PolyglotVoiceShadow.isFastSpeechRate && global.PolyglotVoiceShadow.isFastSpeechRate());
 
     return `
       <div class="space-y-3.5 pt-3">
@@ -830,12 +849,30 @@
             <button type="button" id="stzEarFirstToggle" onclick="StanzaStudioEngine.toggleEarFirstMode()"
               data-ear-first="${state.earFirstMode ? 'true' : 'false'}"
               aria-pressed="${state.earFirstMode ? 'true' : 'false'}"
-              class="px-2.5 py-1 rounded-full border text-[11px] transition ${
+              class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full border text-[11px] transition ${
                 state.earFirstMode
                   ? 'bg-[#FDD663]/18 border-[#FDD663]/45 text-[#FEF0C3] font-semibold'
                   : 'bg-[#181E2B] hover:bg-[#202838] border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED]'
               }">
               ${state.earFirstMode ? 'Ear-First: ON' : 'Ear-First: OFF'}
+            </button>
+            <button type="button" id="stzNoiseToggleBtn" onclick="StanzaStudioEngine.toggleRoomNoise()"
+              aria-pressed="${noiseOn ? 'true' : 'false'}"
+              class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full border text-[11px] transition ${
+                noiseOn
+                  ? 'bg-[#81C995]/18 border-[#81C995]/45 text-[#CEEAD6] font-semibold'
+                  : 'bg-[#181E2B] hover:bg-[#202838] border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED]'
+              }">
+              ${noiseOn ? 'Café Noise: ON' : 'Café Noise'}
+            </button>
+            <button type="button" id="stzSpeedToggleBtn" onclick="StanzaStudioEngine.toggleFastSpeed()"
+              aria-pressed="${fastOn ? 'true' : 'false'}"
+              class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full border text-[11px] transition ${
+                fastOn
+                  ? 'bg-[#8AB4F8]/20 border-[#8AB4F8]/45 text-[#D2E3FC] font-semibold'
+                  : 'bg-[#181E2B] hover:bg-[#202838] border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED]'
+              }">
+              ${fastOn ? '1.15× Fast' : '0.95× Std'}
             </button>
             <button type="button" id="stzSwitchDirBtn" onclick="StanzaStudioEngine.toggleSwitchDirection()"
               data-switch-dir="${escHtml(state.switchDirection)}"
@@ -915,6 +952,27 @@
               </div>
               <p id="stzSwitchTargetText"
                 class="text-sm sm:text-base leading-relaxed whitespace-pre-line transition ${state.switchRevealed ? 'text-[#E8EAED]' : 'blur-sm select-none text-[#9AA0A6]'}">${escHtml(backText)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="stzMicBtn" onclick="StanzaStudioEngine.toggleSwitchMic('${escHtml(edgeId)}')"
+                class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full border text-xs font-medium transition ${
+                  isMicActive
+                    ? 'bg-[#F28B82]/25 border-[#F28B82] text-[#FAD2CF]'
+                    : micRec
+                      ? 'bg-[#81C995]/18 border-[#81C995]/45 text-[#CEEAD6]'
+                      : 'bg-[#202838] hover:bg-[#2A354A] border-white/[0.1] text-[#E8EAED]'
+                }">
+                ${isMicActive ? '⏹ Stop Mic' : micRec ? '🎙 Re-Record Switch' : '🎙 Speak Switch'}
+              </button>
+              ${micRec ? `
+                <button type="button" id="stzAbPlayBtn" onclick="StanzaStudioEngine.playSwitchAB('${escHtml(edgeId)}')"
+                  class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/40 text-xs font-semibold text-[#D2E3FC] transition">
+                  ⇄ A/B Replay
+                </button>
+                ${pitchSparkHtml}
+                <span class="mono text-[11px] ${micRec.f0DeltaSt !== null && micRec.f0DeltaSt <= -2.5 ? 'text-[#81C995]' : 'text-[#FDD663]'}">${escHtml(micRec.f0Verdict)}</span>
+              ` : ''}
             </div>
 
             ${!state.switchRevealed ? `
@@ -1049,11 +1107,27 @@
     `;
   }
 
+  function hydratePersistedAudioForSong(songUid) {
+    if (!songUid || state.audioObjectUrls[songUid] || state.audioHydratedKeys[songUid]) return;
+    state.audioHydratedKeys[songUid] = true;
+    if (!global.PolyglotAudioStore || typeof global.PolyglotAudioStore.getAudio !== 'function') return;
+    global.PolyglotAudioStore.getAudio(songUid).then((rec) => {
+      if (!rec || !rec.blob || state.audioObjectUrls[songUid]) return;
+      state.audioObjectUrls[songUid] = {
+        url: URL.createObjectURL(rec.blob),
+        fileName: rec.fileName || 'saved-track.mp3'
+      };
+      state.audioFeedbackNote = `Restored saved MP3 "${rec.fileName || 'track'}" from device storage.`;
+      rerender();
+    }).catch(() => {});
+  }
+
   function render(ctx, mountEl) {
     if (!mountEl || !ctx) return;
     state.lastCtx = ctx;
     state.lastMountEl = mountEl;
     const vm = resolveViewModel(ctx);
+    hydratePersistedAudioForSong(vm.song?.uid);
 
     let bodyHtml = '';
     if (state.activeMode === 'switch') {
@@ -1123,8 +1197,27 @@
         url: URL.createObjectURL(file),
         fileName: file.name
       };
-      state.audioFeedbackNote = `Loaded "${file.name}" for ${vm.song?.title || songUid}.`;
+      state.audioHydratedKeys[songUid] = true;
+      if (global.PolyglotAudioStore && typeof global.PolyglotAudioStore.putAudio === 'function') {
+        global.PolyglotAudioStore.putAudio(songUid, file, file.name).catch(() => {});
+      }
+      state.audioFeedbackNote = `Saved "${file.name}" for ${vm.song?.title || songUid} (persists offline).`;
       state.audioDockOpen = true;
+      rerender();
+    },
+    removePersistedAudio() {
+      const vm = resolveViewModel(state.lastCtx || {});
+      const songUid = vm.song?.uid || 'SONG';
+      const prev = state.audioObjectUrls[songUid];
+      if (prev && prev.url) {
+        try { URL.revokeObjectURL(prev.url); } catch (_) { }
+      }
+      delete state.audioObjectUrls[songUid];
+      state.audioHydratedKeys[songUid] = true;
+      if (global.PolyglotAudioStore && typeof global.PolyglotAudioStore.deleteAudio === 'function') {
+        global.PolyglotAudioStore.deleteAudio(songUid).catch(() => {});
+      }
+      state.audioFeedbackNote = `Removed saved audio for ${vm.song?.title || songUid}.`;
       rerender();
     },
     captureCuePoint(which) {
@@ -1180,9 +1273,59 @@
       state.earMatrixPeeked = false;
       rerender();
     },
+    toggleRoomNoise() {
+      if (global.PolyglotVoiceShadow && typeof global.PolyglotVoiceShadow.toggleRoomNoise === 'function') {
+        global.PolyglotVoiceShadow.toggleRoomNoise();
+      }
+      rerender();
+    },
+    toggleFastSpeed() {
+      if (global.PolyglotVoiceShadow && typeof global.PolyglotVoiceShadow.toggleFastSpeechRate === 'function') {
+        global.PolyglotVoiceShadow.toggleFastSpeechRate();
+      }
+      rerender();
+    },
     peekEarMatrix() {
       state.earMatrixPeeked = true;
+      const vm = resolveViewModel(state.lastCtx || {});
+      const tgtReg = state.switchTargetReg || vm.targetRegOptions?.[0] || 'AT_VIE';
+      const edgeId = `STZ_SW_${vm.selectedUnit?.stanza_id || 'STZ'}_${tgtReg}`;
+      if (global.PolyglotVoiceShadow) {
+        global.PolyglotVoiceShadow.markHint(edgeId);
+      }
       rerender();
+    },
+    toggleSwitchMic(edgeId) {
+      const vs = global.PolyglotVoiceShadow;
+      if (!vs || !edgeId) return;
+      if (vs.isRecording(edgeId)) {
+        vs.stopRecording(edgeId);
+        rerender();
+        return;
+      }
+      vs.startClock(edgeId);
+      vs.startRecording(edgeId, {
+        onUpdate: (info) => {
+          if (info && !info.recordingInProgress) {
+            state.switchRevealed = true;
+          }
+          rerender();
+        }
+      }).then((res) => {
+        if (res && !res.ok) {
+          state.lastGradeNote = res.error || 'Microphone unavailable.';
+          rerender();
+        }
+      });
+    },
+    playSwitchAB(edgeId) {
+      const vs = global.PolyglotVoiceShadow;
+      if (!vs || !edgeId) return;
+      const vm = resolveViewModel(state.lastCtx || {});
+      const tgtReg = state.switchTargetReg || vm.targetRegOptions?.[0] || 'AT_VIE';
+      const parallelObj = vm.selectedChunk?.spoken_parallels?.[tgtReg];
+      const nativeText = parallelObj?.local || vm.selectedChunk?.spoken_local || '';
+      vs.playAB(edgeId, { nativeText, regId: tgtReg });
     },
     selectStanza(stanzaId) {
       state.selectedStanzaId = stanzaId || null;
@@ -1242,6 +1385,9 @@
         const nextStability = Number(Math.max(1.2, Number(prev.stability || 3.2) * factor).toFixed(2));
         const nextWeight = Number(Math.max(0.15, Math.min(0.99, Number(prev.weight ?? 0.72) + (sNum - 3) * 0.07)).toFixed(2));
         const nextRetr = sNum >= 4 ? 99 : sNum === 3 ? 91 : sNum === 2 ? 78 : 62;
+        const meta = global.PolyglotVoiceShadow ? global.PolyglotVoiceShadow.getClockMeta(edgeId) : null;
+        const noiseActive = Boolean(global.PolyglotVoiceShadow?.isRoomNoiseOn && global.PolyglotVoiceShadow.isRoomNoiseOn());
+        const usePolicy = Boolean(meta && (state.earFirstMode || meta.recorded || meta.hintUsed || noiseActive));
         const rec = global.PolyglotFSRS.recordGrade({
           edgeId,
           cardUid,
@@ -1250,9 +1396,18 @@
           stability: nextStability,
           retrievability: nextRetr,
           drills: Number(prev.drills || 0) + 1,
-          daysAgo: 0
+          daysAgo: 0,
+          ...(usePolicy ? {
+            latencyMs: meta.latencyMs,
+            hintUsed: meta.hintUsed,
+            verifiedBy: meta.recorded ? 'mic' : 'ear',
+            channel: meta.recorded ? 'mouth' : 'ear',
+            f0DeltaSt: meta.recording?.f0DeltaSt ?? null,
+            noiseVerified: noiseActive
+          } : {})
         });
-        state.lastGradeNote = `Saved ${sNum}/5 to ${edgeId} (S=${Number(rec?.stability || nextStability).toFixed(1)}d)`;
+        const capTag = rec?.capReason ? ` [${rec.capReason}]` : (rec?.verifiedBy === 'mic' ? ' [Mic ✓]' : '');
+        state.lastGradeNote = `Saved ${rec?.lastGrade || sNum}/5 to ${edgeId} (S=${Number(rec?.stability || nextStability).toFixed(1)}d)${capTag}`;
       } else {
         state.lastGradeNote = `Recorded ${sNum}/5 for ${edgeId}`;
       }

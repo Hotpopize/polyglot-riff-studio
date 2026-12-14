@@ -8,9 +8,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.webmanifest" />
   <title>Polyglot Sales &amp; Riff Studio — Unified Suite Launcher</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="vendor/polyglot_tailwind.css" />
   <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
+  <script src="voice_shadow_engine.js"></script>
+  <script src="room_mutation_engine.js"></script>
   <style>
     body {
       background-color: #0E1117;
@@ -101,15 +103,15 @@
 <body class="flex flex-col">
 
   <!-- GOOGLE MATERIAL 3 TOP APP BAR (56px) -->
-  <nav class="h-14 bg-[#0E1117]/95 backdrop-blur border-b border-white/[0.08] px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 z-40">
+  <nav class="h-14 bg-[#0E1117]/95 backdrop-blur border-b border-white/[0.08] px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 z-40">
     <!-- Left: Brand + Quiet Status Chip -->
-    <div class="flex items-center gap-2.5 shrink-0">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#8AB4F8] shrink-0" id="hub-status-dot"></span>
         <span class="text-sm font-semibold tracking-tight text-[#E8EAED] hidden sm:inline">Polyglot</span>
       </div>
       <button onclick="openMobileSyncModal()" id="hub-backend-pill" title="Click for stack status &amp; 11-point audit"
-        class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap transition">
+        class="min-h-[44px] md:min-h-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#9AA0A6] whitespace-nowrap transition flex items-center">
         Checking…
       </button>
     </div>
@@ -133,9 +135,17 @@
       </button>
     </div>
 
-    <!-- Right: M3 Tonal 3D Culture Dial + Sync + Popout -->
-    <div class="flex items-center gap-2 text-xs shrink-0">
-      <div id="hub-dial-shell" class="hub-dial-shell rounded-full border px-1 py-0.5 relative overflow-hidden flex items-center gap-0.5"
+    <!-- Right: M3 Tonal 3D Culture Dial (Desktop) + Mobile Culture Pill + Brief + Field + Sync -->
+    <div class="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
+      <button type="button" id="mobile-culture-trigger" onclick="openMobileCultureSheet()"
+        aria-label="Switch active culture"
+        class="md:hidden min-h-[44px] px-2.5 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.14] text-[#D2E3FC] font-semibold flex items-center gap-1 whitespace-nowrap transition">
+        <span id="mobile-culture-flag" class="inline-flex items-center"></span>
+        <span id="mobile-culture-code" class="mono text-xs">CZ</span>
+        <span class="text-[#9AA0A6] text-[10px]">▾</span>
+      </button>
+
+      <div id="hub-dial-shell" class="hub-dial-shell hidden md:flex rounded-full border px-1 py-0.5 relative overflow-hidden items-center gap-0.5"
         aria-label="Global 3D Rotating Culture Carousel" title="Drag, scroll wheel, or click to switch active culture across all views">
         <div id="hub-dial-ticks" class="hub-dial-ticks absolute inset-x-4 bottom-0 h-[2px] opacity-65 pointer-events-none z-30"></div>
         <button type="button" onclick="stepHubDial(-1)" title="Previous culture"
@@ -152,8 +162,20 @@
         </button>
       </div>
 
+      <button type="button" onclick="openPreCallBriefSheet()" id="hub-brief-btn" title="3-Minute Pre-Call Brief (Ear + Mutation + Trap + Mic)"
+        class="min-h-[44px] md:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#FDD663]/18 hover:bg-[#FDD663]/28 border border-[#FDD663]/45 text-[#FEF0C3] transition whitespace-nowrap flex items-center gap-1 text-xs font-semibold">
+        <span>⚡ Brief</span>
+      </button>
+
+      <button type="button" onclick="openFieldCaptureSheet()" id="hub-field-capture-btn" title="10-second real-room Field Capture (Landed / Flopped / Froze / Heard)"
+        class="min-h-[44px] md:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#81C995]/16 hover:bg-[#81C995]/26 border border-[#81C995]/35 text-[#CEEAD6] transition whitespace-nowrap flex items-center gap-1 text-xs font-semibold">
+        <span class="sm:hidden">+Log</span>
+        <span class="hidden sm:inline">+ Field</span>
+        <span id="field-capture-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#81C995] text-[#0E1117] text-[10px] font-bold">0</span>
+      </button>
+
       <button onclick="openMobileSyncModal()" id="outbox-sync-btn" title="Mobile LAN access, offline outbox &amp; 11-point stack audit"
-        class="px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition whitespace-nowrap flex items-center gap-1.5 text-xs font-medium">
+        class="min-h-[44px] md:min-h-0 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#181E2B] hover:bg-[#202838] border border-white/[0.08] text-[#D2E3FC] transition whitespace-nowrap flex items-center gap-1.5 text-xs font-medium">
         <svg class="w-3.5 h-3.5 text-[#8AB4F8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <span class="hidden lg:inline">Sync</span>
         <span id="outbox-count-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#FDD663] text-[#0E1117] text-[10px] font-bold">0</span>
@@ -173,33 +195,131 @@
     </div>
   </nav>
 
-  <!-- ACTIVE APPLICATION VIEWPORT -->
-  <iframe id="suite-frame" src="polyglot_riff_studio_v3_1_atelier_edition.html?embed=1" class="flex-1 w-full border-0 bg-[#0E1117]"></iframe>
+  <!-- PERSISTENT MULTI-IFRAME DECK (Zero Reload, Zero State/MP3 Loss) -->
+  <div id="suite-frame-deck" class="flex-1 w-full relative overflow-hidden bg-[#0E1117]"></div>
 
   <!-- GOOGLE MATERIAL 3 MOBILE NAVIGATION BAR (< 768px) -->
   <nav class="md:hidden min-h-[64px] bg-[#131822]/98 backdrop-blur border-t border-white/[0.08] px-2 pt-1.5 safe-bottom grid grid-cols-3 gap-1 shrink-0 z-40">
     <button data-app-url="polyglot_riff_studio_v3_1_atelier_edition.html" onclick="loadApp('polyglot_riff_studio_v3_1_atelier_edition.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-semibold text-[#D2E3FC]">
+      class="app-tab-mobile min-h-[48px] flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-semibold text-[#D2E3FC]">
       <span class="nav-pill px-4 py-1 rounded-full bg-[#8AB4F8]/20 text-[#8AB4F8] transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
       </span>
       <span class="truncate max-w-full">Atelier</span>
     </button>
     <button data-app-url="czech_register_switcher_widget.html" onclick="loadApp('czech_register_switcher_widget.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium text-[#9AA0A6]">
+      class="app-tab-mobile min-h-[48px] flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium text-[#9AA0A6]">
       <span class="nav-pill px-4 py-1 rounded-full transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
       </span>
       <span class="truncate max-w-full">Switcher</span>
     </button>
     <button data-app-url="regional_lyric_flashcards.html" onclick="loadApp('regional_lyric_flashcards.html')"
-      class="app-tab-mobile flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium text-[#9AA0A6]">
+      class="app-tab-mobile min-h-[48px] flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium text-[#9AA0A6]">
       <span class="nav-pill px-4 py-1 rounded-full transition">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       </span>
       <span class="truncate max-w-full">Anthems</span>
     </button>
   </nav>
+
+  <!-- MOBILE THUMB-FRIENDLY CULTURE PICKER BOTTOM SHEET -->
+  <div id="mobile-culture-sheet" class="hidden m3-sheet-backdrop" onclick="if(event.target===this) closeMobileCultureSheet()">
+    <div class="m3-sheet-panel space-y-3">
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
+        <div>
+          <h2 class="text-sm font-semibold text-[#E8EAED]">Active Culture &amp; Register</h2>
+          <p class="text-[11px] text-[#9AA0A6]">Syncs instantly across Atelier, Switcher &amp; Anthems</p>
+        </div>
+        <button type="button" onclick="closeMobileCultureSheet()" aria-label="Close culture picker"
+          class="min-h-[44px] min-w-[44px] rounded-full bg-[#202838] text-[#E8EAED] flex items-center justify-center text-sm font-semibold">✕</button>
+      </div>
+      <div id="mobile-culture-list" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 3-MINUTE PRE-CALL BRIEF AUTOPILOT SHEET -->
+  <div id="precall-brief-sheet" class="hidden m3-sheet-backdrop" onclick="if(event.target===this) closePreCallBriefSheet()">
+    <div class="m3-sheet-panel space-y-3.5">
+      <div class="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-[#FEF0C3] truncate">⚡ 3-Min Pre-Call Brief</h2>
+            <span id="brief-timer-badge" class="mono text-xs px-2 py-0.5 rounded-full bg-[#131822] border border-[#FDD663]/40 text-[#FDD663]">03:00</span>
+          </div>
+          <p id="brief-context-pill" class="text-[11px] mono text-[#8AB4F8] truncate">CZ_OVA · terrace · Step 1 / 5</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="brief-noise-btn" onclick="toggleBriefNoise()"
+            class="min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full bg-[#131822] border border-white/[0.1] text-[11px] text-[#9AA0A6]">
+            Noise
+          </button>
+          <button type="button" id="brief-speed-btn" onclick="toggleBriefSpeed()"
+            class="min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full bg-[#131822] border border-white/[0.1] text-[11px] text-[#9AA0A6]">
+            1.15×
+          </button>
+          <button type="button" onclick="closePreCallBriefSheet()" aria-label="Close pre-call brief"
+            class="min-h-[44px] min-w-[44px] rounded-full bg-[#202838] text-[#E8EAED] flex items-center justify-center text-sm font-semibold">✕</button>
+        </div>
+      </div>
+
+      <div id="brief-step-pills" class="grid grid-cols-5 gap-1"></div>
+      <div id="brief-stage-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- 10-SECOND MOBILE FIELD CAPTURE SHEET -->
+  <div id="mobile-field-capture-sheet" class="hidden m3-sheet-backdrop" onclick="if(event.target===this) closeFieldCaptureSheet()">
+    <div class="m3-sheet-panel space-y-3.5">
+      <div class="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
+        <div>
+          <h2 class="text-sm font-semibold text-[#E8EAED]">10-Second Field Capture</h2>
+          <p id="fc-context-pill" class="text-[11px] mono text-[#8AB4F8]">CZ_OVA · terrace</p>
+        </div>
+        <button type="button" onclick="closeFieldCaptureSheet()" aria-label="Close field capture"
+          class="min-h-[44px] min-w-[44px] rounded-full bg-[#202838] text-[#E8EAED] flex items-center justify-center text-sm font-semibold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button type="button" data-fc-kind="landed" onclick="selectFieldCaptureKind('landed')"
+          class="min-h-[44px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition">
+          ✓ Landed
+        </button>
+        <button type="button" data-fc-kind="flopped" onclick="selectFieldCaptureKind('flopped')"
+          class="min-h-[44px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition">
+          ✕ Flopped
+        </button>
+        <button type="button" data-fc-kind="froze" onclick="selectFieldCaptureKind('froze')"
+          class="min-h-[44px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition">
+          🧊 I Froze
+        </button>
+        <button type="button" data-fc-kind="heard" onclick="selectFieldCaptureKind('heard')"
+          class="min-h-[44px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition">
+          👂 Native Said
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <textarea id="fc-text-input" rows="2" placeholder="What happened? e.g. 'Froze when CTO asked for SLA' or heard 'bez keců'..."
+          class="w-full rounded-xl bg-[#0E1117] border border-white/[0.12] px-3 py-2 text-sm text-[#E8EAED] focus:border-[#8AB4F8] focus:outline-none"></textarea>
+        <input id="fc-note-input" type="text" placeholder="Optional note / room nuance (e.g. Ostrava dev huddle)"
+          class="w-full rounded-xl bg-[#0E1117] border border-white/[0.08] px-3 py-2 text-xs text-[#E8EAED] focus:border-[#8AB4F8] focus:outline-none" />
+        <button type="button" id="fc-save-btn" onclick="saveFieldCaptureFromSheet()"
+          class="w-full min-h-[48px] rounded-full bg-[#1A73E8] hover:brightness-110 text-white text-sm font-semibold transition">
+          Save Capture to Vault
+        </button>
+        <div id="fc-save-feedback" class="hidden text-[11px] text-[#81C995]"></div>
+      </div>
+
+      <div class="space-y-1.5 pt-2 border-t border-white/[0.08]">
+        <div class="flex items-center justify-between text-[11px] mono text-[#9AA0A6]">
+          <span>Recent Room Captures</span>
+          <span id="fc-total-count">0 saved</span>
+        </div>
+        <div id="fc-recent-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- MOBILE / LAN ACCESS, OFFLINE OUTBOX & 11-POINT STACK AUDIT MODAL -->
   <div id="mobile-sync-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeMobileSyncModal()">
@@ -240,6 +360,9 @@
         <div class="flex items-center justify-between gap-2">
           <span class="text-[#E8EAED] font-medium">Personal User Vault (Phone ↔ Laptop Backup)</span>
           <span id="modal-vault-summary" class="mono text-[11px] text-[#9AA0A6]">0 events · 0 remixes</span>
+        </div>
+        <div id="modal-proof-telemetry" class="text-[11px] mono text-[#8AB4F8] bg-[#181E2B] px-3 py-2 rounded-xl border border-white/[0.06]">
+          Mouth: 0 · Field: 0 · Noise: 0 · Median: —
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button id="vault-export-btn" type="button" onclick="exportUserVaultFromModal()"
@@ -333,23 +456,23 @@
     // =========================================================================
     const HUB_DIAL_ITEMS = [
       {
-        regId: 'CZ_OVA', code: 'CZ', city: 'Ostrava',
+        regId: 'CZ_OVA', code: 'CZ', city: 'Ostrava', subtitle: 'Ostravština · Czech-from-Zero via DE/RU',
         svg: `<svg class="w-[13px] h-[13px] rounded-full shrink-0 ring-1 ring-white/25" viewBox="0 0 16 16"><rect width="16" height="8" fill="#ffffff"/><rect y="8" width="16" height="8" fill="#dc2626"/><polygon points="0,0 8.5,8 0,16" fill="#2563eb"/></svg>`
       },
       {
-        regId: 'AT_VIE', code: 'AT', city: 'Wien',
+        regId: 'AT_VIE', code: 'AT', city: 'Wien', subtitle: 'Wiener Schmäh · Kaffeehaus Irony',
         svg: `<svg class="w-[13px] h-[13px] rounded-full shrink-0 ring-1 ring-white/25" viewBox="0 0 16 16"><rect width="16" height="5.3" fill="#ef4444"/><rect y="5.3" width="16" height="5.4" fill="#ffffff"/><rect y="10.7" width="16" height="5.3" fill="#ef4444"/></svg>`
       },
       {
-        regId: 'RU_ALA', code: 'KZ', city: 'Almaty',
+        regId: 'RU_ALA', code: 'KZ', city: 'Almaty', subtitle: 'Almaty Insider · Upper-Terrace Warmth',
         svg: `<svg class="w-[13px] h-[13px] rounded-full shrink-0 ring-1 ring-white/25" viewBox="0 0 16 16"><rect width="16" height="16" fill="#0ea5e9"/><circle cx="8" cy="7.6" r="2.8" fill="#fbbf24"/><path d="M4.2 11.4Q8 9.6 11.8 11.4" stroke="#fbbf24" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`
       },
       {
-        regId: 'EN_YYC', code: 'CA', city: 'Calgary',
+        regId: 'EN_YYC', code: 'CA', city: 'Calgary', subtitle: 'Foothills Straight-Shooter · Blue-Collar Wit',
         svg: `<svg class="w-[13px] h-[13px] rounded-full shrink-0 ring-1 ring-white/25" viewBox="0 0 16 16"><rect width="16" height="16" fill="#ffffff"/><rect width="4.2" height="16" fill="#ef4444"/><rect x="11.8" width="4.2" height="16" fill="#ef4444"/><path d="M8 3.6L9.4 6.7L11.2 6.4L9.7 8.8L10.3 10.6L8.4 10.1V12.5H7.6V10.1L5.7 10.6L6.3 8.8L4.8 6.4L6.6 6.7Z" fill="#ef4444"/></svg>`
       },
       {
-        regId: 'ES_SOT', code: 'ES', city: 'Sotogrande',
+        regId: 'ES_SOT', code: 'ES', city: 'Sotogrande', subtitle: 'Andaluz Duende · Paddock & Marina Insider',
         svg: `<svg class="w-[13px] h-[13px] rounded-full shrink-0 ring-1 ring-white/25" viewBox="0 0 16 16"><rect width="16" height="4" fill="#dc2626"/><rect y="4" width="16" height="8" fill="#facc15"/><rect y="12" width="16" height="4" fill="#dc2626"/></svg>`
       }
     ];
@@ -417,7 +540,57 @@
       hubDial.rafId = requestAnimationFrame(tick);
     }
 
+    function updateMobileCultureTrigger(regId) {
+      const item = HUB_DIAL_ITEMS.find(i => i.regId === regId) || HUB_DIAL_ITEMS[0];
+      const flagEl = document.getElementById('mobile-culture-flag');
+      const codeEl = document.getElementById('mobile-culture-code');
+      if (flagEl) flagEl.innerHTML = item.svg;
+      if (codeEl) codeEl.textContent = item.code;
+    }
+
+    function renderMobileCultureSheet(activeRegId) {
+      const listEl = document.getElementById('mobile-culture-list');
+      if (!listEl) return;
+      listEl.innerHTML = HUB_DIAL_ITEMS.map(item => {
+        const isAct = item.regId === activeRegId;
+        return `
+          <button type="button" data-mobile-culture-opt="${item.regId}"
+            onclick="selectMobileCulture('${item.regId}')"
+            class="w-full min-h-[52px] px-3.5 py-2.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition ${
+              isAct
+                ? 'bg-[#8AB4F8]/18 border-[#8AB4F8]/50 text-[#D2E3FC]'
+                : 'bg-[#131822] hover:bg-[#202838] border-white/[0.08] text-[#E8EAED]'
+            }">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="scale-125 inline-flex shrink-0">${item.svg}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold truncate">${item.city} <span class="mono text-xs text-[#8AB4F8]">${item.code}</span></div>
+                <div class="text-[11px] text-[#9AA0A6] truncate">${item.subtitle}</div>
+              </div>
+            </div>
+            <span class="mono text-[11px] ${isAct ? 'text-[#81C995] font-bold' : 'text-[#9AA0A6]'}">${isAct ? 'ACTIVE' : 'Select'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openMobileCultureSheet() {
+      const ctx = window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : {};
+      renderMobileCultureSheet(ctx.registerId || 'CZ_OVA');
+      document.getElementById('mobile-culture-sheet')?.classList.remove('hidden');
+    }
+
+    function closeMobileCultureSheet() {
+      document.getElementById('mobile-culture-sheet')?.classList.add('hidden');
+    }
+
+    function selectMobileCulture(regId) {
+      syncGlobalCulture(regId, false);
+      closeMobileCultureSheet();
+    }
+
     function syncHubDialToReg(regId, immediate = false) {
+      updateMobileCultureTrigger(regId);
       const N = HUB_DIAL_ITEMS.length;
       const targetIdx = Math.max(0, HUB_DIAL_ITEMS.findIndex(i => i.regId === regId));
       let diff = ((targetIdx - hubDial.targetPos) % N + N) % N;
@@ -523,8 +696,10 @@
     }
 
     // =========================================================================
-    // SUITE NAVIGATION, PERSISTED TAB & CONNECTED WORKFLOW BUS
+    // SUITE NAVIGATION, PERSISTENT MULTI-IFRAME DECK & CONNECTED WORKFLOW BUS
     // =========================================================================
+    const appFrames = new Map();
+
     function loadApp(url, targetContext = null) {
       const resolved = resolveTargetApp(url, targetContext && targetContext.subview);
       const safeUrl = resolved.appUrl;
@@ -534,15 +709,53 @@
         ? { ...(targetContext || {}), ...(resolved.subview ? { subview: resolved.subview } : {}) }
         : null;
       pendingNavContext = mergedCtx;
-      const frame = document.getElementById('suite-frame');
+
+      const deck = document.getElementById('suite-frame-deck');
       const embedUrl = `${safeUrl}?embed=1`;
-      if (frame) {
-        const currentFile = String(frame.getAttribute('data-active-app') || '');
-        if (currentFile === safeUrl && mergedCtx && frame.contentWindow) {
-          frame.contentWindow.postMessage({ type: 'POLYGLOT_CONTEXT_SYNC', context: mergedCtx }, '*');
-        } else {
+      if (deck) {
+        appFrames.forEach((frm, frmUrl) => {
+          if (frmUrl !== safeUrl) {
+            frm.classList.add('hidden');
+            if (frm.id === 'suite-frame') frm.removeAttribute('id');
+          }
+        });
+
+        let frame = appFrames.get(safeUrl);
+        if (frame) {
+          frame.classList.remove('hidden');
+          frame.id = 'suite-frame';
           frame.setAttribute('data-active-app', safeUrl);
+          if (frame.contentWindow) {
+            const ctxToSend = mergedCtx || (window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : null);
+            pendingNavContext = null;
+            if (ctxToSend) {
+              frame.contentWindow.postMessage({ type: 'POLYGLOT_CONTEXT_SYNC', context: ctxToSend }, '*');
+            }
+            frame.contentWindow.postMessage({ type: 'POLYGLOT_TAB_ACTIVATED', context: ctxToSend }, '*');
+          }
+        } else {
+          frame = document.createElement('iframe');
+          frame.id = 'suite-frame';
+          frame.className = 'w-full h-full border-0 bg-[#0E1117]';
+          frame.setAttribute('data-active-app', safeUrl);
+          frame.setAttribute('data-frame-app', safeUrl);
+          frame.addEventListener('load', () => {
+            if (window.PolyglotSyncBus && frame.contentWindow) {
+              const ctxToSend = (frame.id === 'suite-frame' ? pendingNavContext : null) || window.PolyglotSyncBus.getContext();
+              if (frame.id === 'suite-frame') pendingNavContext = null;
+              frame.contentWindow.postMessage({
+                type: 'POLYGLOT_CONTEXT_SYNC',
+                context: ctxToSend
+              }, '*');
+              frame.contentWindow.postMessage({
+                type: 'POLYGLOT_TAB_ACTIVATED',
+                context: ctxToSend
+              }, '*');
+            }
+          });
           frame.src = embedUrl;
+          deck.appendChild(frame);
+          appFrames.set(safeUrl, frame);
         }
       }
       const directLink = document.getElementById('open-direct-link');
@@ -620,9 +833,516 @@
 
     function refreshVaultSummary() {
       const el = document.getElementById('modal-vault-summary');
-      if (!el || !window.PolyglotUserVault) return;
-      const sum = window.PolyglotUserVault.getSummary();
-      el.textContent = `${sum.reviewEventsCount} events · ${sum.lyricRemixesCount} remixes · ${sum.fsrsEdgesCount} FSRS`;
+      if (el && window.PolyglotUserVault) {
+        const sum = window.PolyglotUserVault.getSummary();
+        el.textContent = `${sum.reviewEventsCount} events · ${sum.lyricRemixesCount} remixes · ${sum.fsrsEdgesCount} FSRS · ${sum.fieldCapturesCount || 0} field`;
+      }
+      const telEl = document.getElementById('modal-proof-telemetry');
+      if (telEl && window.PolyglotFSRS && typeof window.PolyglotFSRS.getProofStats === 'function') {
+        const st = window.PolyglotFSRS.getProofStats();
+        const lat = st.medianLatencyMs ? `${(st.medianLatencyMs / 1000).toFixed(1)}s` : '—';
+        telEl.textContent = `Mouth: ${st.mouthVerifiedCount} · Field: ${st.fieldVerifiedCount} · Noise: ${st.noiseVerifiedCount || 0} · Median: ${lat}`;
+      }
+    }
+
+    // =========================================================================
+    // 3-MINUTE PRE-CALL BRIEF AUTOPILOT RUNNER (5-STEP CROSS-TAB GAUNTLET)
+    // =========================================================================
+    const briefState = {
+      step: 0,
+      secondsLeft: 180,
+      timerId: null,
+      regId: 'CZ_OVA',
+      arenaId: 'terrace',
+      earRevealed: false,
+      mutId: 'female_exec',
+      trapChoice: null,
+      trapCorrect: null,
+      grades: {},
+      cardsByStage: {}
+    };
+
+    function formatBriefTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function stopBriefTimer() {
+      if (briefState.timerId) {
+        clearInterval(briefState.timerId);
+        briefState.timerId = null;
+      }
+    }
+
+    function updateBriefTopControls() {
+      const nb = document.getElementById('brief-noise-btn');
+      const sb = document.getElementById('brief-speed-btn');
+      const noiseOn = Boolean(window.PolyglotVoiceShadow?.isRoomNoiseOn?.());
+      const fastOn = Boolean(window.PolyglotVoiceShadow?.isFastSpeechRate?.());
+      if (nb) {
+        nb.textContent = noiseOn ? 'Noise: ON' : 'Noise';
+        nb.className = noiseOn
+          ? 'min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full bg-[#81C995]/20 border border-[#81C995]/45 text-[11px] font-semibold text-[#CEEAD6]'
+          : 'min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full bg-[#131822] border border-white/[0.1] text-[11px] text-[#9AA0A6]';
+      }
+      if (sb) {
+        sb.textContent = fastOn ? '1.15× ON' : '1.15×';
+        sb.className = fastOn
+          ? 'min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full bg-[#8AB4F8]/20 border border-[#8AB4F8]/45 text-[11px] font-semibold text-[#D2E3FC]'
+          : 'min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full bg-[#131822] border border-white/[0.1] text-[11px] text-[#9AA0A6]';
+      }
+    }
+
+    function toggleBriefNoise() {
+      window.PolyglotVoiceShadow?.toggleRoomNoise?.();
+      updateBriefTopControls();
+    }
+
+    function toggleBriefSpeed() {
+      window.PolyglotVoiceShadow?.toggleFastSpeechRate?.();
+      updateBriefTopControls();
+    }
+
+    async function openPreCallBriefSheet() {
+      const ctx = window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : {};
+      briefState.regId = ctx.registerId || 'CZ_OVA';
+      briefState.arenaId = ctx.arena || 'terrace';
+      briefState.step = 0;
+      briefState.secondsLeft = 180;
+      briefState.earRevealed = false;
+      briefState.mutId = 'female_exec';
+      briefState.trapChoice = null;
+      briefState.trapCorrect = null;
+      briefState.grades = {};
+      briefState.cardsByStage = {};
+
+      if (window.PolyglotAPI && typeof window.PolyglotAPI.fetchFullState === 'function') {
+        try {
+          const full = await window.PolyglotAPI.fetchFullState(false);
+          const pool = Array.isArray(full?.allCards) && full.allCards.length ? full.allCards : (full?.cards || []);
+          ['COMPLIMENT', 'CHAMELEON', 'COUNTERACT', 'CURIOSITY'].forEach(st => {
+            const exact = pool.find(c => c.lang === briefState.regId && c.stage === st && c.arena === briefState.arenaId);
+            const fb = pool.find(c => c.lang === briefState.regId && c.stage === st);
+            if (exact || fb) briefState.cardsByStage[st] = exact || fb;
+          });
+        } catch (_) {}
+      }
+
+      document.getElementById('precall-brief-sheet')?.classList.remove('hidden');
+      stopBriefTimer();
+      briefState.timerId = setInterval(() => {
+        if (briefState.secondsLeft > 0) briefState.secondsLeft -= 1;
+        const tEl = document.getElementById('brief-timer-badge');
+        if (tEl) tEl.textContent = formatBriefTime(briefState.secondsLeft);
+      }, 1000);
+      updateBriefTopControls();
+      renderPreCallBrief();
+    }
+
+    function closePreCallBriefSheet() {
+      stopBriefTimer();
+      if (window.PolyglotVoiceShadow?.isRoomNoiseOn?.()) {
+        window.PolyglotVoiceShadow.setRoomNoise(false);
+      }
+      document.getElementById('precall-brief-sheet')?.classList.add('hidden');
+    }
+
+    function setBriefStep(idx) {
+      briefState.step = Math.max(0, Math.min(4, Number(idx) || 0));
+      renderPreCallBrief();
+    }
+
+    function revealBriefEar() {
+      briefState.earRevealed = true;
+      window.PolyglotVoiceShadow?.markHint(`BRIEF_EAR_${briefState.regId}`);
+      renderPreCallBrief();
+    }
+
+    function setBriefMutation(mutId) {
+      briefState.mutId = mutId;
+      renderPreCallBrief();
+    }
+
+    function answerBriefTrap(idx) {
+      const trap = window.PolyglotMutations?.getFalseFriendTrap(briefState.regId);
+      briefState.trapChoice = idx;
+      briefState.trapCorrect = Boolean(trap && idx === trap.correctIdx);
+      if (window.PolyglotFSRS) {
+        window.PolyglotFSRS.recordGrade({
+          edgeId: `BRIEF_TRAP_${briefState.regId}`,
+          score: briefState.trapCorrect ? 5 : 1,
+          verifiedBy: 'ear',
+          channel: 'ear',
+          noiseVerified: Boolean(window.PolyglotVoiceShadow?.isRoomNoiseOn?.())
+        });
+      }
+      renderPreCallBrief();
+    }
+
+    function toggleBriefMic(key) {
+      const vs = window.PolyglotVoiceShadow;
+      if (!vs) return;
+      if (vs.isRecording(key)) {
+        vs.stopRecording(key);
+        renderPreCallBrief();
+        return;
+      }
+      vs.startClock(key);
+      vs.startRecording(key, { onUpdate: () => renderPreCallBrief() });
+    }
+
+    function gradeBriefStep(stepIdx, score) {
+      const key = `BRIEF_${briefState.regId}_${briefState.arenaId}_${stepIdx}`;
+      const meta = window.PolyglotVoiceShadow ? window.PolyglotVoiceShadow.getClockMeta(key) : null;
+      const noiseOn = Boolean(window.PolyglotVoiceShadow?.isRoomNoiseOn?.());
+      let rec = null;
+      if (window.PolyglotFSRS) {
+        rec = window.PolyglotFSRS.recordGrade({
+          edgeId: key,
+          score,
+          latencyMs: meta ? meta.latencyMs : null,
+          hintUsed: Boolean(stepIdx === 0 && briefState.earRevealed) || Boolean(meta && meta.hintUsed),
+          verifiedBy: meta?.recorded ? 'mic' : 'cloze',
+          channel: meta?.recorded ? 'mouth' : 'cloze',
+          f0DeltaSt: meta?.recording?.f0DeltaSt ?? null,
+          noiseVerified: noiseOn
+        });
+      }
+      briefState.grades[stepIdx] = rec ? rec.lastGrade : score;
+      if (stepIdx < 4) {
+        briefState.step = stepIdx + 1;
+      }
+      refreshVaultSummary();
+      if (window.PolyglotFSRS) {
+        const fsrsStore = window.PolyglotFSRS.readAll();
+        appFrames.forEach((frm) => {
+          try { frm.contentWindow?.postMessage({ type: 'POLYGLOT_FSRS_SYNC', store: fsrsStore }, '*'); } catch (_) {}
+        });
+      }
+      renderPreCallBrief();
+    }
+
+    function getBriefSpeechPayload(slot) {
+      const reg = briefState.regId;
+      const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').trim();
+      if (slot === 'MUTATION') {
+        const muts = window.PolyglotMutations?.getMutations(reg) || [];
+        const curMut = muts.find(m => m.id === briefState.mutId) || muts[0];
+        return { text: curMut?.text || '', regId: curMut?.targetReg || reg };
+      }
+      if (slot === 'COMPLIMENT') {
+        return {
+          text: strip(briefState.cardsByStage.COMPLIMENT?.text) || window.PolyglotMutations?.getTriad(reg, 'COMPLIMENT')?.regional || 'Lead with warm peer recognition.',
+          regId: reg
+        };
+      }
+      if (slot === 'COUNTERACT') {
+        return {
+          text: strip(briefState.cardsByStage.COUNTERACT?.text) || window.PolyglotMutations?.getTriad(reg, 'COUNTERACT')?.regional || 'Drop chest pitch and challenge stalling.',
+          regId: reg
+        };
+      }
+      return {
+        text: strip(briefState.cardsByStage.CURIOSITY?.text) || window.PolyglotMutations?.getTriad(reg, 'CURIOSITY')?.regional || 'Invite the concrete next move.',
+        regId: reg
+      };
+    }
+
+    function speakBriefSlot(slot) {
+      const { text, regId } = getBriefSpeechPayload(slot);
+      if (text) window.PolyglotMobile?.speak(text, regId);
+    }
+
+    function playBriefCounteractAB() {
+      const key = `BRIEF_${briefState.regId}_${briefState.arenaId}_3`;
+      const { text, regId } = getBriefSpeechPayload('COUNTERACT');
+      window.PolyglotVoiceShadow?.playAB(key, { nativeText: text, regId });
+    }
+
+    function renderPreCallBrief() {
+      const pill = document.getElementById('brief-context-pill');
+      const timerBadge = document.getElementById('brief-timer-badge');
+      const pillsEl = document.getElementById('brief-step-pills');
+      const bodyEl = document.getElementById('brief-stage-body');
+      if (!bodyEl || !pillsEl) return;
+
+      if (pill) pill.textContent = `${briefState.regId} · ${briefState.arenaId} · Step ${briefState.step + 1} / 5`;
+      if (timerBadge) timerBadge.textContent = formatBriefTime(briefState.secondsLeft);
+
+      const stepNames = ['1. Ear', '2. Mutate', '3. Trap', '4. Counter', '5. Close'];
+      pillsEl.innerHTML = stepNames.map((nm, i) => `
+        <button type="button" data-brief-step="${i}" onclick="setBriefStep(${i})"
+          class="min-h-[44px] md:min-h-0 px-1 py-1 rounded-xl border text-[11px] font-semibold transition truncate ${
+            i === briefState.step
+              ? 'bg-[#FDD663]/20 border-[#FDD663]/50 text-[#FEF0C3]'
+              : briefState.grades[i]
+                ? 'bg-[#81C995]/14 border-[#81C995]/35 text-[#CEEAD6]'
+                : 'bg-[#131822] border-white/[0.08] text-[#9AA0A6]'
+          }">
+          ${nm}
+        </button>
+      `).join('');
+
+      const reg = briefState.regId;
+      const compText = getBriefSpeechPayload('COMPLIMENT').text;
+      const countText = getBriefSpeechPayload('COUNTERACT').text;
+      const curText = getBriefSpeechPayload('CURIOSITY').text;
+
+      if (briefState.step === 0) {
+        const key = `BRIEF_${reg}_${briefState.arenaId}_0`;
+        window.PolyglotVoiceShadow?.startClock(key);
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[#131822] border border-white/[0.08] space-y-3">
+            <div class="text-[11px] mono uppercase text-[#8AB4F8]">Step 1 · Ear-First Opener (${reg})</div>
+            <p class="text-sm leading-relaxed transition ${briefState.earRevealed ? 'text-[#E8EAED]' : 'blur-sm select-none text-[#9AA0A6]'}">${compText.replace(/</g, '&lt;')}</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="speakBriefSlot('COMPLIMENT')"
+                class="min-h-[44px] px-3.5 py-1.5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">🔊 Play Opener</button>
+              <button type="button" id="brief-ear-reveal-btn" onclick="revealBriefEar()"
+                class="min-h-[44px] px-3.5 py-1.5 rounded-full bg-[#202838] border border-white/[0.1] text-[#FEF0C3] text-xs font-medium">Peek Text</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button type="button" data-brief-grade="1" onclick="gradeBriefStep(0, 1)" class="min-h-[44px] rounded-xl bg-[#F28B82]/14 border border-[#F28B82]/35 text-[#FAD2CF] text-xs font-semibold">1 · Missed</button>
+              <button type="button" data-brief-grade="3" onclick="gradeBriefStep(0, 3)" class="min-h-[44px] rounded-xl bg-[#202838] border border-white/[0.1] text-[#E8EAED] text-xs font-semibold">3 · Solid</button>
+              <button type="button" data-brief-grade="5" onclick="gradeBriefStep(0, 5)" class="min-h-[44px] rounded-xl bg-[#81C995]/18 border border-[#81C995]/40 text-[#CEEAD6] text-xs font-semibold">5 · Heard Clean →</button>
+            </div>
+          </div>
+        `;
+      } else if (briefState.step === 1) {
+        const muts = window.PolyglotMutations?.getMutations(reg) || [];
+        const curMut = muts.find(m => m.id === briefState.mutId) || muts[0];
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[#131822] border border-white/[0.08] space-y-3">
+            <div class="text-[11px] mono uppercase text-[#8AB4F8]">Step 2 · Register &amp; Vocative Mutation</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${muts.map(m => `
+                <button type="button" onclick="setBriefMutation('${m.id}')"
+                  class="min-h-[44px] px-2.5 py-1 rounded-full border text-[11px] ${m.id === curMut?.id ? 'bg-[#8AB4F8]/20 border-[#8AB4F8]/50 text-[#D2E3FC] font-semibold' : 'bg-[#181E2B] border-white/[0.08] text-[#9AA0A6]'}">
+                  ${m.label}
+                </button>
+              `).join('')}
+            </div>
+            ${curMut ? `
+              <div class="p-3 rounded-xl bg-[#181E2B] border border-white/[0.08] space-y-1.5">
+                <div class="text-[10px] mono text-[#FDD663]">${curMut.targetReg} · ${curMut.rule}</div>
+                <p class="text-sm text-[#E8EAED] font-medium">${curMut.text}</p>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] text-[#81C995]">${curMut.cue}</span>
+                  <button type="button" onclick="speakBriefSlot('MUTATION')"
+                    class="min-h-[44px] px-3 py-1 rounded-full bg-[#202838] text-xs text-[#D2E3FC] shrink-0">🔊</button>
+                </div>
+              </div>
+            ` : ''}
+            <button type="button" onclick="gradeBriefStep(1, 4)" class="w-full min-h-[44px] rounded-full bg-[#1A73E8] text-white text-xs font-semibold">Lock Mutation &amp; Next →</button>
+          </div>
+        `;
+      } else if (briefState.step === 2) {
+        const trap = window.PolyglotMutations?.getFalseFriendTrap(reg);
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[#131822] border border-[#F28B82]/30 space-y-3">
+            <div class="text-[11px] mono uppercase text-[#F28B82]">Step 3 · False-Friend Speed Trap</div>
+            <p class="text-sm font-semibold text-[#E8EAED]">"${trap?.prompt || ''}"</p>
+            <p class="text-xs text-[#9AA0A6]">${trap?.question || ''}</p>
+            <div class="space-y-2">
+              ${(trap?.options || []).map((opt, idx) => `
+                <button type="button" data-brief-trap-opt="${idx}" onclick="answerBriefTrap(${idx})"
+                  class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-left text-xs transition ${
+                    briefState.trapChoice === idx
+                      ? (idx === trap.correctIdx ? 'bg-[#81C995]/20 border-[#81C995] text-[#CEEAD6] font-semibold' : 'bg-[#F28B82]/20 border-[#F28B82] text-[#FAD2CF]')
+                      : 'bg-[#181E2B] border-white/[0.08] text-[#E8EAED]'
+                  }">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+            ${briefState.trapChoice !== null ? `
+              <div class="text-xs p-2.5 rounded-xl bg-[#181E2B] ${briefState.trapCorrect ? 'text-[#81C995]' : 'text-[#F28B82]'}">
+                ${briefState.trapCorrect ? '✓ Clean shield! ' : '✕ Interference trap! '}${trap.explanation}
+              </div>
+              <button type="button" onclick="setBriefStep(3)" class="w-full min-h-[44px] rounded-full bg-[#1A73E8] text-white text-xs font-semibold">Next: Counteract Ambush →</button>
+            ` : ''}
+          </div>
+        `;
+      } else if (briefState.step === 3) {
+        const key = `BRIEF_${reg}_${briefState.arenaId}_3`;
+        const vs = window.PolyglotVoiceShadow;
+        vs?.startClock(key);
+        const rec = vs?.getRecording(key);
+        const isRec = vs?.isRecording(key);
+        const spark = rec && vs?.renderPitchSparklineSvg ? vs.renderPitchSparklineSvg(key) : '';
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[#131822] border border-[#FDD663]/35 space-y-3">
+            <div class="text-[11px] mono uppercase text-[#FDD663]">Step 4 · Objection Ambush [COUNTERACT] (-4 ST Pitch Drop)</div>
+            <p class="text-sm font-medium text-[#E8EAED]">${countText.replace(/</g, '&lt;')}</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="speakBriefSlot('COUNTERACT')"
+                class="min-h-[44px] px-3 py-1.5 rounded-full bg-[#202838] text-xs text-[#D2E3FC]">🔊 Model</button>
+              <button type="button" id="brief-mic-btn" onclick="toggleBriefMic('${key}')"
+                class="min-h-[44px] px-3 py-1.5 rounded-full border text-xs font-semibold ${isRec ? 'bg-[#F28B82]/25 border-[#F28B82] text-[#FAD2CF]' : 'bg-[#81C995]/18 border-[#81C995]/45 text-[#CEEAD6]'}">
+                ${isRec ? '⏹ Stop Mic' : rec ? '🎙 Re-Record' : '🎙 Speak Counteract'}
+              </button>
+              ${rec ? `
+                <button type="button" onclick="playBriefCounteractAB()"
+                  class="min-h-[44px] px-3.5 py-1.5 rounded-full bg-[#8AB4F8]/20 border border-[#8AB4F8]/40 text-xs text-[#D2E3FC]">⇄ A/B</button>
+                ${spark}
+                <span class="mono text-[11px] text-[#81C995]">${rec.f0Verdict}</span>
+              ` : ''}
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-brief-grade="1" onclick="gradeBriefStep(3, 1)" class="min-h-[44px] rounded-xl bg-[#F28B82]/14 border border-[#F28B82]/35 text-[#FAD2CF] text-xs font-semibold">1 · Flat</button>
+              <button type="button" data-brief-grade="3" onclick="gradeBriefStep(3, 3)" class="min-h-[44px] rounded-xl bg-[#202838] border border-white/[0.1] text-[#E8EAED] text-xs font-semibold">3 · Solid</button>
+              <button type="button" data-brief-grade="5" onclick="gradeBriefStep(3, 5)" class="min-h-[44px] rounded-xl bg-[#81C995]/18 border border-[#81C995]/40 text-[#CEEAD6] text-xs font-semibold">5 · Dropped Pitch →</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const stats = window.PolyglotFSRS?.getProofStats?.() || {};
+        const doneCount = Object.keys(briefState.grades).length + (briefState.trapChoice !== null ? 1 : 0);
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[#131822] border border-[#81C995]/35 space-y-3">
+            <div class="text-[11px] mono uppercase text-[#81C995]">Step 5 · Curiosity Close &amp; Room Readiness</div>
+            <p class="text-sm font-medium text-[#E8EAED]">${curText.replace(/</g, '&lt;')}</p>
+            <div id="brief-readiness-stamp" class="p-3 rounded-xl bg-[#181E2B] border border-white/[0.08] space-y-1 text-xs mono">
+              <div class="text-[#CEEAD6] font-bold">✓ Warmup Complete (${doneCount}/5 checkpoints)</div>
+              <div class="text-[#9AA0A6]">Trap: ${briefState.trapCorrect === true ? 'PASS' : briefState.trapCorrect === false ? 'SLIP' : 'Skipped'} · Mouth-Verified Total: ${stats.mouthVerifiedCount || 0} · Noise-Verified: ${stats.noiseVerifiedCount || 0}</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="speakBriefSlot('CURIOSITY')"
+                class="min-h-[44px] px-3.5 py-2 rounded-full bg-[#202838] text-xs text-[#D2E3FC]">🔊 Speak Close</button>
+              <button type="button" id="brief-finish-btn" onclick="closePreCallBriefSheet()"
+                class="flex-1 min-h-[44px] rounded-full bg-[#81C995] text-[#0E1117] text-xs font-bold">Enter Room Ready ✓</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    let activeFieldCaptureKind = 'froze';
+
+    function updateFieldCaptureBadge() {
+      const badge = document.getElementById('field-capture-badge');
+      if (!badge || !window.PolyglotUserVault || typeof window.PolyglotUserVault.getFieldCaptures !== 'function') return;
+      const count = window.PolyglotUserVault.getFieldCaptures().length;
+      badge.textContent = String(count);
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function selectFieldCaptureKind(kind) {
+      activeFieldCaptureKind = ['landed', 'flopped', 'froze', 'heard'].includes(kind) ? kind : 'froze';
+      const styles = {
+        landed: 'bg-[#81C995]/20 border-[#81C995]/55 text-[#CEEAD6]',
+        flopped: 'bg-[#F28B82]/20 border-[#F28B82]/55 text-[#FAD2CF]',
+        froze: 'bg-[#8AB4F8]/20 border-[#8AB4F8]/55 text-[#D2E3FC]',
+        heard: 'bg-[#FDD663]/20 border-[#FDD663]/55 text-[#FEF0C3]'
+      };
+      document.querySelectorAll('[data-fc-kind]').forEach(btn => {
+        const k = btn.getAttribute('data-fc-kind');
+        btn.className = k === activeFieldCaptureKind
+          ? `min-h-[44px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition ${styles[k]}`
+          : 'min-h-[44px] px-2.5 py-1.5 rounded-xl border border-white/[0.08] bg-[#131822] text-[#9AA0A6] text-xs font-medium transition';
+      });
+    }
+
+    function renderFieldCaptureList() {
+      const listEl = document.getElementById('fc-recent-list');
+      const countEl = document.getElementById('fc-total-count');
+      if (!listEl || !window.PolyglotUserVault) return;
+      const items = window.PolyglotUserVault.getFieldCaptures();
+      if (countEl) countEl.textContent = `${items.length} saved`;
+      if (!items.length) {
+        listEl.innerHTML = '<div class="text-xs text-[#9AA0A6] p-2.5 rounded-xl bg-[#131822] border border-white/[0.06]">No field captures yet. Log what landed, flopped, or made you freeze in a real room.</div>';
+        return;
+      }
+      const badgeCls = {
+        landed: 'text-[#81C995]',
+        flopped: 'text-[#F28B82]',
+        froze: 'text-[#8AB4F8]',
+        heard: 'text-[#FDD663]'
+      };
+      listEl.innerHTML = items.slice(0, 12).map(it => {
+        const safeText = String(it.text || '(No text)').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeNote = String(it.note || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `
+          <div class="p-2.5 rounded-xl bg-[#131822] border border-white/[0.08] flex items-start justify-between gap-2 text-xs">
+            <div class="min-w-0 space-y-0.5">
+              <div class="mono text-[10px] ${badgeCls[it.kind] || 'text-[#9AA0A6]'}">${String(it.kind || '').toUpperCase()} · ${String(it.registerId || '')} · ${String(it.arenaId || '')}</div>
+              <div class="text-[#E8EAED] break-words">${safeText}</div>
+              ${safeNote ? `<div class="text-[11px] text-[#9AA0A6]">${safeNote}</div>` : ''}
+            </div>
+            <button type="button" data-fc-del="${String(it.id).replace(/"/g, '&quot;')}" onclick="deleteFieldCaptureItem(this.dataset.fcDel)"
+              class="m3-compact-btn shrink-0 px-2 py-1 rounded-lg bg-[#181E2B] text-[#9AA0A6] hover:text-[#F28B82] text-[11px]">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openFieldCaptureSheet() {
+      const ctx = window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : {};
+      const pill = document.getElementById('fc-context-pill');
+      if (pill) pill.textContent = `${ctx.registerId || 'CZ_OVA'} · ${ctx.arena || 'terrace'}`;
+      selectFieldCaptureKind(activeFieldCaptureKind);
+      renderFieldCaptureList();
+      document.getElementById('fc-save-feedback')?.classList.add('hidden');
+      document.getElementById('mobile-field-capture-sheet')?.classList.remove('hidden');
+    }
+
+    function closeFieldCaptureSheet() {
+      document.getElementById('mobile-field-capture-sheet')?.classList.add('hidden');
+    }
+
+    function deleteFieldCaptureItem(id) {
+      if (!window.PolyglotUserVault) return;
+      window.PolyglotUserVault.deleteFieldCapture(id);
+      updateFieldCaptureBadge();
+      renderFieldCaptureList();
+      refreshVaultSummary();
+    }
+
+    function saveFieldCaptureFromSheet() {
+      if (!window.PolyglotUserVault) return;
+      const textEl = document.getElementById('fc-text-input');
+      const noteEl = document.getElementById('fc-note-input');
+      const fbEl = document.getElementById('fc-save-feedback');
+      const ctx = window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : {};
+      const txt = String(textEl?.value || '').trim();
+      const note = String(noteEl?.value || '').trim();
+      if (!txt && activeFieldCaptureKind !== 'landed' && activeFieldCaptureKind !== 'flopped') {
+        if (fbEl) {
+          fbEl.textContent = 'Enter a quick phrase or moment before saving.';
+          fbEl.className = 'text-[11px] text-[#F28B82]';
+          fbEl.classList.remove('hidden');
+        }
+        return;
+      }
+      const entry = window.PolyglotUserVault.saveFieldCapture({
+        kind: activeFieldCaptureKind,
+        registerId: ctx.registerId || 'CZ_OVA',
+        arenaId: ctx.arena || 'terrace',
+        text: txt || `${activeFieldCaptureKind.toUpperCase()} in ${ctx.arena || 'terrace'} room`,
+        note
+      });
+      if (textEl) textEl.value = '';
+      if (noteEl) noteEl.value = '';
+      updateFieldCaptureBadge();
+      renderFieldCaptureList();
+      refreshVaultSummary();
+      if (fbEl) {
+        fbEl.textContent = `Saved ${entry.kind.toUpperCase()} (${entry.registerId} · ${entry.arenaId}) to Vault.`;
+        fbEl.className = 'text-[11px] text-[#81C995]';
+        fbEl.classList.remove('hidden');
+      }
+      if (window.PolyglotFSRS) {
+        const fsrsStore = window.PolyglotFSRS.readAll();
+        appFrames.forEach((frm) => {
+          try {
+            if (frm.contentWindow) {
+              frm.contentWindow.postMessage({ type: 'POLYGLOT_FSRS_SYNC', store: fsrsStore }, '*');
+            }
+          } catch (_) {}
+        });
+      }
     }
 
     async function openMobileSyncModal() {
@@ -741,7 +1461,15 @@
       if (window.PolyglotMobile) window.PolyglotMobile.haptic(10);
       if (window.PolyglotSyncBus) {
         const ctx = window.PolyglotSyncBus.setContext({ registerId: regId });
+        updateMobileCultureTrigger(ctx.registerId);
         if (!skipDialAnim) syncHubDialToReg(ctx.registerId, false);
+        appFrames.forEach((frm) => {
+          try {
+            if (frm.contentWindow) {
+              frm.contentWindow.postMessage({ type: 'POLYGLOT_CONTEXT_SYNC', context: ctx }, '*');
+            }
+          } catch (_) {}
+        });
       }
     }
 
@@ -761,10 +1489,12 @@
     });
 
     window.addEventListener('polyglot:outbox-updated', updateOutboxBadge);
+    window.addEventListener('polyglot:vault-updated', updateFieldCaptureBadge);
 
     window.addEventListener('DOMContentLoaded', () => {
       initHubDial();
       refreshBackendBadge();
+      updateFieldCaptureBadge();
 
       const params = new URLSearchParams(window.location.search || '');
       const paramApp = params.get('app');
@@ -785,20 +1515,6 @@
           const ctx = window.PolyglotSyncBus.getContext();
           syncHubDialToReg(ctx.registerId || 'CZ_OVA', true);
         }
-      }
-
-      const frame = document.getElementById('suite-frame');
-      if (frame) {
-        frame.addEventListener('load', () => {
-          if (window.PolyglotSyncBus && frame.contentWindow) {
-            const ctxToSend = pendingNavContext || window.PolyglotSyncBus.getContext();
-            pendingNavContext = null;
-            frame.contentWindow.postMessage({
-              type: 'POLYGLOT_CONTEXT_SYNC',
-              context: ctxToSend
-            }, '*');
-          }
-        });
       }
 
       // Restore last visited Studio tab cleanly (with query-param deep-link override)

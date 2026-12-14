@@ -5,10 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>5-Language Register Switcher &amp; Vocabulary Explorer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="vendor/polyglot_tailwind.css" />
   <link rel="stylesheet" href="polyglot_m3.css" />
   <script src="polyglot_api_client.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+  <script src="voice_shadow_engine.js"></script>
+  <script src="room_mutation_engine.js"></script>
+  <script defer src="vendor/alpine.min.js"></script>
   <style>
     body {
       background-color: #0E1117;
@@ -212,7 +214,7 @@
 
   <!-- Main Switcher & Vocabulary Workbench -->
   <div
-    class="embed-compact-main w-full max-w-5xl bg-[#181E2B] text-[#E8EAED] p-4 sm:p-6 rounded-3xl border border-white/[0.08] space-y-5 my-3 mx-3">
+    class="embed-compact-main w-full max-w-5xl bg-[#181E2B] text-[#E8EAED] p-3 sm:p-6 rounded-none sm:rounded-3xl border-0 sm:border border-white/[0.08] space-y-3 sm:space-y-5 my-0 sm:my-3 mx-0 sm:mx-3">
     <!-- Top Language Selector (Standalone only; elevated 3D dial in index.html controls language in embedded mode) -->
     <div id="switcherLangBar" data-embed-hide="true" :class="dialDocked ? 'is-morphed-away' : ''"
       class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
@@ -230,9 +232,9 @@
     </div>
 
     <!-- Header & Register Tier Toggle -->
-    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/[0.08] pb-4">
-      <div>
-        <div class="flex flex-wrap items-center gap-2 mb-1">
+    <div class="flex flex-wrap justify-between items-center gap-2 sm:gap-3 border-b border-white/[0.08] pb-2.5 sm:pb-4">
+      <div class="min-w-0">
+        <div class="hidden sm:flex flex-wrap items-center gap-2 mb-1">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-[#8AB4F8]">Register Switcher</span>
           <span data-embed-hide="true" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#131822] border border-white/[0.08] text-[#9AA0A6]"
             x-text="currentIbPairLabel"></span>
@@ -247,25 +249,25 @@
             Anthem →
           </button>
         </div>
-        <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[#E8EAED] flex items-center gap-2.5">
+        <h1 class="text-base sm:text-xl font-semibold tracking-tight text-[#E8EAED] flex items-center gap-2">
           <span class="inline-flex shrink-0" x-html="currentLanguageSvg"></span>
-          <span x-text="currentMeta.title"></span>
+          <span class="truncate" x-text="currentMeta.title"></span>
         </h1>
       </div>
       <div class="grid grid-cols-3 sm:flex items-center gap-1 m3-segmented w-full sm:w-auto">
         <button @click="setTier('FORMAL')"
           :class="activeTier === 'FORMAL' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
-          class="px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
+          class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
           Formal
         </button>
         <button @click="setTier('BRIDGE')"
           :class="activeTier === 'BRIDGE' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
-          class="px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
+          class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
           Bridge
         </button>
         <button @click="setTier('REGIONAL')"
           :class="activeTier === 'REGIONAL' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] font-semibold' : 'text-[#9AA0A6] hover:text-[#E8EAED]'"
-          class="px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
+          class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full text-xs font-medium transition truncate">
           Insider
         </button>
       </div>
@@ -273,70 +275,121 @@
 
     <!-- Optional Czech Executive Deck Toggle -->
     <div x-show="activeLang === 'cs'"
-      class="flex flex-wrap items-center justify-between gap-2 bg-[#131822] border border-white/[0.08] rounded-2xl px-3.5 py-2.5 text-xs">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="text-[11px] font-semibold text-[#9AA0A6] mr-1">Track</span>
+      class="flex flex-wrap items-center justify-between gap-2 bg-[#131822] border border-white/[0.08] rounded-2xl px-3 py-1.5 sm:py-2.5 text-xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-semibold text-[#9AA0A6] mr-1 shrink-0">Track</span>
         <button @click="setCzechTrack('std')"
           :class="czechTrack === 'std' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] border-[#8AB4F8]/40 font-semibold' : 'bg-[#181E2B] text-[#9AA0A6] border-white/[0.08] hover:text-[#E8EAED]'"
-          class="px-3 py-1 rounded-full border transition">
+          class="min-h-[44px] sm:min-h-0 px-3 py-1 rounded-full border transition whitespace-nowrap shrink-0">
           C-Suite Scale
         </button>
         <button @click="setCzechTrack('exec')"
           :class="czechTrack === 'exec' ? 'bg-[#8AB4F8]/20 text-[#D2E3FC] border-[#8AB4F8]/40 font-semibold' : 'bg-[#181E2B] text-[#9AA0A6] border-white/[0.08] hover:text-[#E8EAED]'"
-          class="px-3 py-1 rounded-full border transition">
+          class="min-h-[44px] sm:min-h-0 px-3 py-1 rounded-full border transition whitespace-nowrap shrink-0">
           IB Architect
         </button>
       </div>
-      <span class="text-[11px] text-[#FDD663] font-medium">5th-Case Vocative + Accusative</span>
+      <span class="hidden sm:inline text-[11px] text-[#FDD663] font-medium">5th-Case Vocative + Accusative</span>
     </div>
 
     <!-- Stage Selector Pills -->
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex flex-wrap gap-1.5">
+    <div class="flex items-center justify-between gap-2 text-xs">
+      <div class="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1">
         <template x-for="(item, index) in sequence" :key="item.uid">
           <button @click="selectStep(index)" :title="item.uid"
             :class="stepIndex === index ? 'bg-[#8AB4F8]/18 border-[#8AB4F8]/45 text-[#D2E3FC] font-semibold' : 'bg-[#131822] border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED]'"
-            class="px-3 py-1.5 rounded-full border text-xs transition flex items-center gap-1.5">
+            class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full border text-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span x-text="(index + 1) + '. ' + formatStageLabel(item.stage)"></span>
           </button>
         </template>
       </div>
-      <span class="text-[11px] text-[#9AA0A6]" x-text="'Step ' + (stepIndex + 1) + ' of ' + sequence.length"></span>
+      <span class="hidden sm:inline text-[11px] text-[#9AA0A6] shrink-0" x-text="'Step ' + (stepIndex + 1) + ' of ' + sequence.length"></span>
     </div>
 
     <!-- Teleprompter Card Display -->
-    <div
-      class="bg-[#131822] p-6 sm:p-7 rounded-2xl border border-white/[0.08] min-h-[210px] flex flex-col justify-between space-y-5">
-      <div class="space-y-3.5">
+    <div id="switcher-teleprompter-card"
+      class="bg-[#131822] p-4 sm:p-7 rounded-2xl border border-white/[0.08] min-h-[210px] flex flex-col justify-between space-y-4 sm:space-y-5">
+      <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-semibold uppercase tracking-wider text-[#8AB4F8]"
             x-text="formatStageLabel(currentCard.stage) + ' · ' + currentCard.lang"></span>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#FDD663]"
-            x-text="currentCard.vibe"></span>
+          <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+            <span class="hidden sm:inline text-[11px] px-2.5 py-0.5 rounded-full bg-[#181E2B] border border-white/[0.08] text-[#FDD663]"
+              x-text="currentCard.vibe"></span>
+            <button type="button" id="switcher-cloze-btn" @click="toggleClozeMode()"
+              :class="clozeMode ? 'bg-[#FDD663]/20 border-[#FDD663]/45 text-[#FEF0C3] font-semibold' : 'bg-[#202838] border-white/[0.1] text-[#9AA0A6] hover:text-[#E8EAED]'"
+              class="min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-full border text-xs transition whitespace-nowrap">
+              <span x-text="clozeMode ? 'Cloze: ON' : 'Cloze'"></span>
+            </button>
+            <button type="button" id="switcher-listen-btn" @click="speakCurrentCard()"
+              class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.1] text-xs font-medium text-[#D2E3FC] transition whitespace-nowrap">
+              🔊 Listen
+            </button>
+            <button type="button" id="switcher-mic-btn" @click="toggleCardMic()"
+              :class="micRecording ? 'bg-[#F28B82]/25 border-[#F28B82] text-[#FAD2CF]' : hasCurrentRecording ? 'bg-[#81C995]/18 border-[#81C995]/45 text-[#CEEAD6]' : 'bg-[#202838] border-white/[0.1] text-[#E8EAED]'"
+              class="min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-full border text-xs font-medium transition whitespace-nowrap">
+              <span x-text="micRecording ? '⏹ Stop' : hasCurrentRecording ? '🎙 Re-Rec' : '🎙 Speak'"></span>
+            </button>
+            <button type="button" id="switcher-ab-btn" x-show="hasCurrentRecording" @click="playCardAB()"
+              class="min-h-[44px] sm:min-h-0 px-2.5 py-1.5 rounded-full bg-[#8AB4F8]/18 hover:bg-[#8AB4F8]/28 border border-[#8AB4F8]/40 text-xs font-semibold text-[#D2E3FC] transition whitespace-nowrap">
+              ⇄ A/B
+            </button>
+          </div>
         </div>
-        <p class="text-xl sm:text-[22px] font-medium leading-relaxed text-[#E8EAED]" x-text="currentCard.text"></p>
-        <div x-show="currentCard.phonetics"
+        <p :class="clozeMode && !clozeRevealed ? 'blur-sm select-none text-[#9AA0A6]' : 'text-[#E8EAED]'"
+          class="text-lg sm:text-[22px] font-medium leading-relaxed transition" x-text="currentCard.text"></p>
+        <div x-show="clozeMode && !clozeRevealed" class="flex items-center gap-2">
+          <button type="button" @click="revealCloze()"
+            class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-full bg-[#FDD663]/18 border border-[#FDD663]/40 text-xs font-semibold text-[#FEF0C3]">
+            Speak First → Reveal Text
+          </button>
+        </div>
+        <div x-show="currentCard.phonetics && (!clozeMode || clozeRevealed)"
           class="text-xs mono text-[#FDD663] bg-[#181E2B] px-3.5 py-2.5 rounded-xl border border-white/[0.08]">
           <span class="text-[#9AA0A6] mr-1.5 font-sans">Phonetics:</span><span x-text="currentCard.phonetics"></span>
         </div>
-        <div x-show="currentCard.english" class="text-xs italic text-[#9AA0A6]" x-text="'EN: ' + currentCard.english">
+        <div x-show="currentCard.english && (!clozeMode || clozeRevealed)" class="text-xs italic text-[#9AA0A6]" x-text="'EN: ' + currentCard.english">
+        </div>
+        <div x-show="currentRecordingNote" class="text-[11px] mono text-[#81C995]" x-text="currentRecordingNote"></div>
+
+        <!-- Room & Vocative Mutations (Female Exec / Male Peer / Plural / Up-Shift Recovery) -->
+        <div id="switcher-mutation-bar" class="pt-2 border-t border-white/[0.08] space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] mono uppercase tracking-wider text-[#9AA0A6] mr-1">Mutate Room:</span>
+            <template x-for="m in currentMutations" :key="m.id">
+              <button type="button" :data-mutation-id="m.id" @click="selectMutation(m.id)"
+                :class="activeMutationId === m.id ? 'bg-[#8AB4F8]/20 border-[#8AB4F8]/50 text-[#D2E3FC] font-semibold' : 'bg-[#181E2B] border-white/[0.08] text-[#9AA0A6] hover:text-[#E8EAED]'"
+                class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full border text-[11px] transition whitespace-nowrap"
+                x-text="m.label"></button>
+            </template>
+          </div>
+          <div id="switcher-mutation-output" x-show="activeMutation"
+            class="p-3 rounded-xl bg-[#181E2B] border border-[#8AB4F8]/35 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="mono text-[10px] uppercase text-[#8AB4F8]" x-text="activeMutation ? (activeMutation.targetReg + ' · ' + activeMutation.rule) : ''"></span>
+              <button type="button" @click="speakMutation()"
+                class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full bg-[#202838] text-[11px] text-[#D2E3FC] shrink-0">🔊 Listen</button>
+            </div>
+            <p class="text-sm font-medium text-[#E8EAED]" x-text="activeMutation ? activeMutation.text : ''"></p>
+            <p class="text-[11px] text-[#81C995]" x-text="activeMutation ? ('Cue: ' + activeMutation.cue) : ''"></p>
+          </div>
         </div>
       </div>
 
       <!-- Idiom & Mechanics Spotlight Footer -->
       <div
-        class="pt-4 border-t border-white/[0.08] flex flex-wrap justify-between items-center gap-4 text-xs text-[#9AA0A6]">
+        class="pt-4 border-t border-white/[0.08] flex flex-wrap justify-between items-center gap-3 text-xs text-[#9AA0A6]">
         <div class="space-y-1 max-w-xl">
           <div>Mechanics: <strong class="text-[#E8EAED] font-medium" x-text="currentCard.mechanics"></strong></div>
           <div x-show="currentCard.delivery" class="text-[#81C995]">Vocal cue: <span
               x-text="currentCard.delivery"></span></div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
           <button @click="prevCard()"
-            class="bg-[#181E2B] hover:bg-[#202838] border border-white/[0.12] px-4 py-2 rounded-full text-[#E8EAED] text-xs font-medium transition">←
+            class="min-h-[44px] sm:min-h-0 flex-1 sm:flex-none bg-[#181E2B] hover:bg-[#202838] border border-white/[0.12] px-4 py-2 rounded-full text-[#E8EAED] text-xs font-medium transition">←
             Prev</button>
           <button @click="nextCard()"
-            class="bg-[#1A73E8] hover:brightness-110 px-5 py-2 rounded-full text-white text-xs font-semibold transition">Next
+            class="min-h-[44px] sm:min-h-0 flex-1 sm:flex-none bg-[#1A73E8] hover:brightness-110 px-5 py-2 rounded-full text-white text-xs font-semibold transition">Next
             Riff →</button>
         </div>
       </div>
@@ -418,12 +471,18 @@
 
               <div class="flex items-center justify-between gap-2">
                 <div class="text-sm sm:text-base font-semibold text-[#E8EAED]" x-text="v.term"></div>
-                <template x-if="getLinkedAlertForVocab(v.uid)">
-                  <span
-                    class="text-[10px] px-2 py-0.5 rounded-full bg-[#F28B82]/15 border border-[#F28B82]/35 text-[#FAD2CF] whitespace-nowrap font-medium">
-                    Trap Alert
-                  </span>
-                </template>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <template x-if="getLinkedAlertForVocab(v.uid)">
+                    <span
+                      class="text-[10px] px-2 py-0.5 rounded-full bg-[#F28B82]/15 border border-[#F28B82]/35 text-[#FAD2CF] whitespace-nowrap font-medium">
+                      Trap Alert
+                    </span>
+                  </template>
+                  <button type="button" @click.stop="speakVocab(v)" title="Listen"
+                    class="min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-full bg-[#202838] hover:bg-[#2A354A] border border-white/[0.08] text-[11px] text-[#D2E3FC] transition">
+                    🔊
+                  </button>
+                </div>
               </div>
 
               <p class="text-xs text-[#9AA0A6] leading-relaxed" x-text="v.meaning"></p>
@@ -594,6 +653,12 @@
         dialTargetPos: 0,
         dialRafId: null,
         suppressNextDialClick: false,
+        clozeMode: false,
+        clozeRevealed: false,
+        micRecording: false,
+        micVersion: 0,
+        micError: '',
+        activeMutationId: null,
         vocabFilter: 'ALL',
         activeAlertUid: 'FF_CZ_POZOR',
         languages: [
@@ -653,7 +718,16 @@
             this.loadFromBackend('cs'),
             this.loadVocabFromBackend()
           ]);
-          this.$nextTick(() => this.renderDial3DFrame(this.dialPos));
+          this.$nextTick(() => {
+            this.renderDial3DFrame(this.dialPos);
+            const cardEl = document.getElementById('switcher-teleprompter-card');
+            if (cardEl && window.PolyglotMobile && typeof window.PolyglotMobile.attachSwipe === 'function') {
+              window.PolyglotMobile.attachSwipe(cardEl, {
+                onSwipeLeft: () => this.nextCard(),
+                onSwipeRight: () => this.prevCard()
+              });
+            }
+          });
         },
 
         handleDialClick(ev, code) {
@@ -1001,19 +1075,123 @@
 
         setTier(tier) {
           const idx = this.sequence.findIndex(s => s.tier === tier);
-          if (idx !== -1) this.stepIndex = idx;
+          if (idx !== -1) {
+            this.stepIndex = idx;
+            this.clozeRevealed = false;
+          }
         },
 
         selectStep(idx) {
           this.stepIndex = idx;
+          this.clozeRevealed = false;
         },
 
         nextCard() {
           this.stepIndex = (this.stepIndex + 1) % this.sequence.length;
+          this.clozeRevealed = false;
         },
 
         prevCard() {
           this.stepIndex = (this.stepIndex - 1 + this.sequence.length) % this.sequence.length;
+          this.clozeRevealed = false;
+        },
+
+        toggleClozeMode() {
+          this.clozeMode = !this.clozeMode;
+          this.clozeRevealed = false;
+          if (this.clozeMode && window.PolyglotVoiceShadow && this.currentCard?.uid) {
+            window.PolyglotVoiceShadow.resetClock(this.currentCard.uid);
+          }
+        },
+
+        revealCloze() {
+          this.clozeRevealed = true;
+          if (window.PolyglotVoiceShadow && this.currentCard?.uid) {
+            window.PolyglotVoiceShadow.markHint(this.currentCard.uid);
+          }
+        },
+
+        get hasCurrentRecording() {
+          void this.micVersion;
+          const uid = this.currentCard?.uid;
+          return Boolean(uid && window.PolyglotVoiceShadow && window.PolyglotVoiceShadow.getRecording(uid));
+        },
+
+        get currentRecordingNote() {
+          void this.micVersion;
+          if (this.micError) return this.micError;
+          const uid = this.currentCard?.uid;
+          const rec = uid && window.PolyglotVoiceShadow ? window.PolyglotVoiceShadow.getRecording(uid) : null;
+          return rec ? `${rec.f0Verdict} · ${Math.round(rec.durationMs / 100) / 10}s recorded` : '';
+        },
+
+        toggleCardMic() {
+          const vs = window.PolyglotVoiceShadow;
+          const uid = this.currentCard?.uid;
+          if (!vs || !uid) return;
+          this.micError = '';
+          if (vs.isRecording(uid)) {
+            vs.stopRecording(uid);
+            this.micRecording = false;
+            this.micVersion += 1;
+            return;
+          }
+          vs.startClock(uid);
+          this.micRecording = true;
+          vs.startRecording(uid, {
+            onUpdate: (info) => {
+              if (info && !info.recordingInProgress) {
+                this.micRecording = false;
+                this.clozeRevealed = true;
+              }
+              this.micVersion += 1;
+            }
+          }).then((res) => {
+            if (res && !res.ok) {
+              this.micRecording = false;
+              this.micError = res.error || 'Mic unavailable';
+            }
+          });
+        },
+
+        playCardAB() {
+          const vs = window.PolyglotVoiceShadow;
+          const card = this.currentCard;
+          if (!vs || !card?.uid) return;
+          const reg = card.reg && card.reg !== 'BRIDGE' ? card.reg : (this.activeLang || 'cs');
+          vs.playAB(card.uid, { nativeText: card.text || '', regId: reg });
+        },
+
+        speakCurrentCard() {
+          const card = this.currentCard;
+          if (!card || !window.PolyglotMobile || typeof window.PolyglotMobile.speak !== 'function') return;
+          const reg = card.reg && card.reg !== 'BRIDGE' ? card.reg : (this.activeLang || 'cs');
+          window.PolyglotMobile.speak(card.text || '', reg);
+        },
+
+        speakVocab(v) {
+          if (!v || !window.PolyglotMobile || typeof window.PolyglotMobile.speak !== 'function') return;
+          window.PolyglotMobile.speak(v.term || '', v.register_id || v.lang_code || this.activeLang || 'cs');
+        },
+
+        get currentMutations() {
+          if (!window.PolyglotMutations || typeof window.PolyglotMutations.getMutations !== 'function') return [];
+          return window.PolyglotMutations.getMutations(this.activeLang || 'cs');
+        },
+
+        get activeMutation() {
+          if (!this.activeMutationId) return null;
+          return this.currentMutations.find(m => m.id === this.activeMutationId) || null;
+        },
+
+        selectMutation(mutId) {
+          this.activeMutationId = this.activeMutationId === mutId ? null : mutId;
+        },
+
+        speakMutation() {
+          const mut = this.activeMutation;
+          if (!mut || !window.PolyglotMobile || typeof window.PolyglotMobile.speak !== 'function') return;
+          window.PolyglotMobile.speak(mut.text || '', mut.targetReg || this.activeLang || 'cs');
         }
       };
     }
