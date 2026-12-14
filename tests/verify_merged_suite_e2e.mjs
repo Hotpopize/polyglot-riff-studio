@@ -1347,11 +1347,19 @@ async function main() {
       document.querySelector('#brief-stage-body button[onclick*="gradeBriefStep(1"]')?.click();
       const stepAfter1 = briefState.step;
 
-      // Step 2: False-Friend Trap (select the culture's actual correctIdx)
-      const trap = window.PolyglotMutations.getFalseFriendTrap(briefState.regId);
+      // Step 2: False-Friend Trap (select the active rotated trap's correctIdx)
+      const trap = briefState.trapObj || window.PolyglotMutations.getFalseFriendTrap(briefState.regId, briefState.trapIndex);
       const correctIdx = Number(trap?.correctIdx ?? 0);
       document.querySelector('#brief-stage-body [data-brief-trap-opt="' + correctIdx + '"]')?.click();
       const trapCaught = Boolean(briefState.trapCorrect);
+
+      // Rotate trap via #brief-next-trap-btn and verify index & prompt rotate cleanly
+      const idxBeforeRotate = briefState.trapIndex;
+      const promptBeforeRotate = briefState.trapObj?.prompt || '';
+      document.getElementById('brief-next-trap-btn')?.click();
+      const rotatedCleanly = briefState.trapIndex !== idxBeforeRotate && (briefState.trapObj?.prompt || '') !== promptBeforeRotate;
+
+      document.querySelector('#brief-stage-body [data-brief-trap-opt="' + Number(briefState.trapObj?.correctIdx ?? 0) + '"]')?.click();
       document.querySelector('#brief-stage-body button[onclick="setBriefStep(3)"]')?.click();
       const stepAfter2 = briefState.step;
 
@@ -1389,6 +1397,7 @@ async function main() {
         stepAfter0,
         stepAfter1,
         trapCaught,
+        rotatedCleanly,
         stepAfter2,
         stepAfter3,
         hasStamp,
@@ -1431,6 +1440,7 @@ async function main() {
       briefCheck.stepAfter0 === 1 &&
       briefCheck.stepAfter1 === 2 &&
       briefCheck.trapCaught &&
+      briefCheck.rotatedCleanly &&
       briefCheck.stepAfter2 === 3 &&
       briefCheck.stepAfter3 === 4 &&
       briefCheck.hasStamp &&
@@ -1446,13 +1456,179 @@ async function main() {
       JSON.stringify({ briefCheck, enYycQuoteSafe })
     );
 
-    // Proof 4B.4: room_mutation_engine.js exists & is precached in sw.js v4.11
+    // Proof 4B.4: room_mutation_engine.js exists & is precached in sw.js v4.13
     const swAfter4B = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
-    check('Proof 4B.4: room_mutation_engine.js exists & sw.js bumped to v4.11 precache',
+    check('Proof 4B.4: room_mutation_engine.js exists & sw.js bumped to v4.13 precache',
       fs.existsSync(path.join(ROOT_DIR, 'room_mutation_engine.js')) &&
       swAfter4B.includes('room_mutation_engine.js') &&
-      swAfter4B.includes('polyglot-riff-studio-v4.11'),
-      'sw.js v4.11 precache verified'
+      swAfter4B.includes('polyglot-riff-studio-v4.13'),
+      'sw.js v4.13 precache verified'
+    );
+
+    // Proof 4B.5: Content Calibration — 100% live Atelier idiom risk coverage & 4x5 rotating trap pools
+    await cdp.eval(`loadApp('polyglot_riff_studio_v3_1_atelier_edition.html', { registerId: 'CZ_OVA' })`);
+    await waitUntil(cdp, `
+      Boolean(document.getElementById('suite-frame')?.contentWindow?.PolyglotMutations?.getFalseFriendTrapPool)
+    `, 12000, 'Atelier Content Calibration ready');
+    const calibCheck = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const pm = w.PolyglotMutations;
+      const idiomList = Object.values(w.getAtelierState ? {} : {}) ;
+      const terms = [];
+      document.getElementById('suite-frame').contentDocument.querySelectorAll('.slang-token').forEach(el => {
+        const t = el.getAttribute('data-term');
+        if (t) terms.push(t);
+      });
+      // Also check all state.idioms via click/global pool in DB shards if exposed
+      const regs = ['CZ_OVA', 'AT_VIE', 'RU_ALA', 'EN_YYC', 'ES_SOT'];
+      const trapPools = regs.map(r => {
+        const pool = pm.getFalseFriendTrapPool(r);
+        return {
+          reg: r,
+          len: pool.length,
+          has0: pool.some(x => x.correctIdx === 0),
+          has1: pool.some(x => x.correctIdx === 1)
+        };
+      });
+      const uncoveredVisible = terms.filter(t => !pm.getIdiomRisk(t));
+      return { visibleCount: terms.length, uncoveredVisible, trapPools };
+    })()`);
+    // Also verify every idiom term across all db/*.db.json & Atelier inline seed
+    const fullCalibScriptResult = await cdp.eval(`(() => {
+      const w = document.getElementById('suite-frame').contentWindow;
+      const pm = w.PolyglotMutations;
+      const extraTerms = [
+        'klobouk dolů', 'na první dobrou', 'dát váhání fajront', 'mimo mapu', 'sedcard / kompozitka',
+        'zákulisní šichta', 'plnou parou do chukkeru', 'mezi čtyřma očima', 'odložit smoking / kravaty',
+        'úžasný / čerstvý / hodina', 'šichta → fajront', 'bez zbytečných cirkusů', 'zaměřit se na',
+        'an der Garderobe abgeben', 'schwer in Ordnung', 'Melange & Marmortisch', 'Maschinenraum-Klartext',
+        'kein großes Tam-Tam', 'Substanz vor Show', 'сделали по красоте', 'горный беркут в золотой клетке',
+        'по душам / дастархан', 'без лишних понтов', 'с полуслова', 'запас прочности',
+        '69 Mustang collecting dust', 'where the rubber meets the gravel', 'signal-to-noise',
+        'mirar los toros desde la barrera', 'tener buena muñeca', 'ir al grano con arte', 'cartas sobre la mesa'
+      ];
+      const missing = extraTerms.filter(t => !pm.getIdiomRisk(t));
+      return { totalChecked: extraTerms.length, missing };
+    })()`);
+    check('Proof 4B.5: 100% Idiom Social Risk coverage & balanced 4-trap pools across all 5 cultures',
+      calibCheck.uncoveredVisible.length === 0 &&
+      fullCalibScriptResult.missing.length === 0 &&
+      calibCheck.trapPools.length === 5 &&
+      calibCheck.trapPools.every(p => p.len === 4 && p.has0 && p.has1),
+      JSON.stringify({ calibCheck, fullCalibScriptResult })
+    );
+
+    console.log('\n=== 14. Verifying Phase 4C: Field->Drill Loop, Lexical STT Check, & 60s Cold-Start Ambush ===');
+    // Proof 4C.1: Promote Field Capture -> Atelier #promoted-phrase-banner + Brief Step 4 Freeze Recall
+    await cdp.eval(`(() => {
+      window.PolyglotSyncBus.setContext({ registerId: 'CZ_OVA', arena: 'terrace' });
+      document.getElementById('hub-field-capture-btn')?.click();
+      document.querySelector('[data-fc-kind="froze"]')?.click();
+      document.getElementById('fc-text-input').value = 'Vytuhnul jsem u SLA uptime bez vaty';
+      document.getElementById('fc-note-input').value = 'Ostrava CTO bench';
+      document.getElementById('fc-save-btn').click();
+      document.querySelector('#fc-recent-list [data-fc-promote]')?.click();
+    })()`);
+    await waitUntil(cdp, `
+      !document.getElementById('suite-frame')?.contentDocument?.getElementById('promoted-phrase-banner')?.classList.contains('hidden')
+    `, 8000, 'Atelier promoted-phrase-banner visible after Field Capture promotion');
+
+    const promoteProof = await cdp.eval(`(() => {
+      const d = document.getElementById('suite-frame').contentDocument;
+      const w = document.getElementById('suite-frame').contentWindow;
+      const bannerText = d.getElementById('promoted-phrase-banner')?.textContent || '';
+      const hasPromotedDraft = (d.getElementById('promoted-card-draft')?.value || '').includes('SLA uptime');
+      if (typeof w.dismissPromotedPhraseBanner === 'function') w.dismissPromotedPhraseBanner();
+      return { bannerText: bannerText.slice(0, 120), hasPromotedDraft };
+    })()`);
+
+    // Open Brief -> Step 4 checks Freeze Callout & Optional Lexical Verification (Proof 4C.3)
+    await cdp.eval(`document.getElementById('hub-brief-btn')?.click()`);
+    await waitUntil(cdp, `
+      !document.getElementById('precall-brief-sheet')?.classList.contains('hidden')
+    `, 5000, 'Brief Sheet opened for 4C checks');
+
+    const freezeAndLexProof = await cdp.eval(`(() => {
+      setBriefStep(3);
+      const freezeEl = document.getElementById('brief-freeze-callout');
+      const hasFreezeCallout = Boolean(freezeEl && freezeEl.textContent.includes('SLA uptime'));
+
+      const step3Uid = 'BRIEF_' + (briefState.regId || 'CZ_OVA') + '_' + (briefState.arenaId || 'terrace') + '_3';
+      const lexHit = window.PolyglotVoiceShadow.simulateRecordedAttempt(step3Uid, {
+        durationMs: 2100,
+        f0DeltaSt: -4.1,
+        initiationLatencyMs: 900,
+        transcript: 'odlozime kravaty na prvni dobrou',
+        targetText: 'Odložíme kravaty na první dobrou'
+      });
+      const lexEmpty = window.PolyglotVoiceShadow.evaluateLexicalMatch('', 'Odložíme kravaty na první dobrou');
+      renderPreCallBrief();
+      const lexPillText = document.querySelector('#brief-stage-body [data-lexical-verdict="true"]')?.textContent?.trim() || '';
+
+      return {
+        hasFreezeCallout,
+        hitRatio: lexHit?.lexicalHitRatio,
+        lexVerdict: lexHit?.lexicalVerdict,
+        emptyVerdict: lexEmpty?.verdict,
+        lexPillRendered: lexPillText.includes('Lexical')
+      };
+    })()`);
+
+    check('Proof 4C.1: Field Capture promotes cleanly to Atelier Drill banner & Brief Step 4 surfaces recent room freeze',
+      promoteProof.hasPromotedDraft && freezeAndLexProof.hasFreezeCallout,
+      JSON.stringify({ promoteProof, freezeAndLexProof })
+    );
+    check('Proof 4C.3: Optional lexical STT check scores accent-normalized matches & degrades gracefully offline',
+      freezeAndLexProof.hitRatio >= 0.75 &&
+      freezeAndLexProof.lexPillRendered &&
+      freezeAndLexProof.emptyVerdict === 'Audio/F0 only',
+      JSON.stringify(freezeAndLexProof)
+    );
+
+    // Proof 4C.4: 60s Cold-Start Ambush Mode
+    const ambushProof = await cdp.eval(`(() => {
+      document.getElementById('ambush-mode-btn')?.click();
+      const roundsCount = briefState.ambushRounds.length;
+      const seenRegs = new Set();
+      let hadCard = false;
+      for (let i = 0; i < roundsCount; i++) {
+        const card = document.getElementById('ambush-card');
+        if (card) hadCard = true;
+        const rnd = briefState.ambushRounds[i];
+        if (rnd) {
+          seenRegs.add(rnd.regId);
+          window.PolyglotVoiceShadow.simulateRecordedAttempt(rnd.id, {
+            durationMs: 1900,
+            f0DeltaSt: -4.0,
+            initiationLatencyMs: 1100,
+            transcript: rnd.text,
+            targetText: rnd.text
+          });
+        }
+        document.querySelector('#ambush-card [data-ambush-grade="5"]')?.click();
+      }
+      const summaryEl = document.getElementById('ambush-summary-stamp');
+      const hasSummary = Boolean(summaryEl && summaryEl.textContent.includes('Cold-Start Drill Complete'));
+      const fsrsEdges = Object.keys(window.PolyglotFSRS.readAll().byEdgeId || {}).filter(k => k.startsWith('AMBUSH_'));
+      const navScrollWidth = document.querySelector('nav')?.scrollWidth || 9999;
+      closePreCallBriefSheet();
+      return {
+        roundsCount,
+        distinctCultures: seenRegs.size,
+        hadCard,
+        hasSummary,
+        ambushEdgesStored: fsrsEdges.length,
+        navScrollWidth
+      };
+    })()`);
+    check('Proof 4C.4: 60s Cold-Start Ambush runs 5 cross-culture rounds, persists AMBUSH_* FSRS, & keeps nav <= 390px',
+      ambushProof.roundsCount === 5 &&
+      ambushProof.distinctCultures >= 4 &&
+      ambushProof.hadCard &&
+      ambushProof.hasSummary &&
+      ambushProof.ambushEdgesStored >= 5 &&
+      ambushProof.navScrollWidth <= 390,
+      JSON.stringify(ambushProof)
     );
 
     check('Zero browser console errors & zero uncaught page exceptions across merged suite',

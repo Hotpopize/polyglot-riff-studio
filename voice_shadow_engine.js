@@ -7,6 +7,58 @@
 (function (global) {
   'use strict';
 
+  const LANG_BCP47 = {
+    CZ_OVA: 'cs-CZ',
+    AT_VIE: 'de-AT',
+    RU_ALA: 'ru-RU',
+    EN_YYC: 'en-CA',
+    ES_SOT: 'es-ES'
+  };
+
+  function tokenizeLexical(text) {
+    const clean = String(text || '')
+      .replace(/<[^>]+>/g, ' ')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+      .trim();
+    if (!clean) return [];
+    return clean.split(/\s+/).filter(w => w.length >= 2);
+  }
+
+  function foldLatinAccents(word) {
+    return String(word || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function evaluateLexicalMatch(transcript, targetText) {
+    const targetTokens = Array.from(new Set(tokenizeLexical(targetText)));
+    const cleanTranscript = String(transcript || '').trim();
+    if (!cleanTranscript || !targetTokens.length) {
+      return {
+        transcript: cleanTranscript,
+        matchedCount: 0,
+        totalCount: targetTokens.length,
+        hitRatio: null,
+        verdict: 'Audio/F0 only'
+      };
+    }
+    const spokenRaw = new Set(tokenizeLexical(cleanTranscript));
+    const spokenFolded = new Set(Array.from(spokenRaw).map(foldLatinAccents));
+    let matchedCount = 0;
+    for (const tok of targetTokens) {
+      if (spokenRaw.has(tok) || spokenFolded.has(foldLatinAccents(tok))) {
+        matchedCount += 1;
+      }
+    }
+    const hitRatio = Number((matchedCount / targetTokens.length).toFixed(2));
+    return {
+      transcript: cleanTranscript,
+      matchedCount,
+      totalCount: targetTokens.length,
+      hitRatio,
+      verdict: `Lexical ${Math.round(hitRatio * 100)}% (${matchedCount}/${targetTokens.length})`
+    };
+  }
+
   const clocks = new Map();
   const recordings = new Map();
 
@@ -155,7 +207,7 @@
     recordings.set(key, entry);
   }
 
-  async function startRecording(key, { onUpdate, maxDurationMs = 10000 } = {}) {
+  async function startRecording(key, { onUpdate = null, maxDurationMs = 15000, targetText = '', regId = 'CZ_OVA' } = {}) {
     const k = String(key || '').trim();
     if (!k) return { ok: false, error: 'Missing key' };
 
@@ -204,6 +256,33 @@
     let analyser = null;
     let sourceNode = null;
     let timeBuf = null;
+    let speechRec = null;
+    let capturedTranscript = '';
+
+    try {
+      const SpeechRec = global.SpeechRecognition || global.webkitSpeechRecognition;
+      if (SpeechRec) {
+        speechRec = new SpeechRec();
+        speechRec.lang = LANG_BCP47[String(regId || 'CZ_OVA').toUpperCase()] || 'cs-CZ';
+        speechRec.interimResults = false;
+        speechRec.continuous = false;
+        speechRec.maxAlternatives = 1;
+        speechRec.onresult = (ev) => {
+          try {
+            const parts = [];
+            for (let i = 0; i < (ev?.results?.length || 0); i++) {
+              const t = ev.results[i]?.[0]?.transcript;
+              if (t) parts.push(t);
+            }
+            if (parts.length) capturedTranscript = parts.join(' ').trim();
+          } catch (_) {}
+        };
+        speechRec.onerror = () => {};
+        speechRec.start();
+      }
+    } catch (_) {
+      speechRec = null;
+    }
 
     try {
       const ctx = getOrCreateAudioContext();
@@ -230,6 +309,7 @@
     const cleanupAudioNodes = () => {
       if (samplerTimer) { clearInterval(samplerTimer); samplerTimer = null; }
       if (maxStopTimer) { clearTimeout(maxStopTimer); maxStopTimer = null; }
+      try { speechRec?.stop(); } catch (_) {}
       try { sourceNode?.disconnect(); } catch (_) {}
       stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
     };
@@ -259,6 +339,8 @@
         ? Math.max(0, Math.round(clk.firstSpeechMs - clk.t0))
         : Math.max(0, Math.round(startedAtMs - (clk ? clk.t0 : startedAtMs)));
 
+      const lex = evaluateLexicalMatch(capturedTranscript, targetText);
+
       const entry = {
         key: k,
         url,
@@ -268,6 +350,9 @@
         f0DeltaSt: cls.f0DeltaSt,
         f0Verdict: cls.f0Verdict,
         f0Contour: downsampleContour(f0Samples, 24),
+        transcript: lex.transcript,
+        lexicalHitRatio: lex.hitRatio,
+        lexicalVerdict: lex.verdict,
         recordedAt: new Date().toISOString()
       };
       saveRecordingEntry(k, entry);
@@ -331,7 +416,7 @@
     return out;
   }
 
-  function simulateRecordedAttempt(key, { durationMs = 2400, f0DeltaSt = -4.2, initiationLatencyMs = 1350 } = {}) {
+  function simulateRecordedAttempt(key, { durationMs = 2400, f0DeltaSt = -4.2, initiationLatencyMs = 1350, transcript = '', targetText = '' } = {}) {
     const k = String(key || '').trim();
     if (!k) return null;
     const clk = ensureClock(k);
@@ -339,6 +424,7 @@
       clk.firstSpeechMs = clk.t0 + Math.max(0, Number(initiationLatencyMs) || 1200);
     }
     const cls = classifyF0Delta(f0DeltaSt);
+    const lex = evaluateLexicalMatch(transcript, targetText);
     const blob = typeof global.Blob === 'function' ? new global.Blob(['SIM_VOICE_OPUS'], { type: 'audio/webm' }) : null;
     const url = blob && global.URL?.createObjectURL ? global.URL.createObjectURL(blob) : '';
     const entry = {
@@ -350,6 +436,9 @@
       f0DeltaSt: cls.f0DeltaSt,
       f0Verdict: cls.f0Verdict,
       f0Contour: buildSyntheticContour(cls.f0DeltaSt, 12),
+      transcript: lex.transcript,
+      lexicalHitRatio: lex.hitRatio,
+      lexicalVerdict: lex.verdict,
       simulated: true,
       recordedAt: new Date().toISOString()
     };
@@ -511,6 +600,7 @@
     toggleFastSpeechRate,
     isFastSpeechRate,
     getSpeechRate,
+    evaluateLexicalMatch,
     playSelfOnly,
     playAB
   };

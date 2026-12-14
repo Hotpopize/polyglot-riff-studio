@@ -329,61 +329,255 @@
     'базару нет': { scope: 'Almaty / street-smart peer', warmthGate: 'High-trust informal', riskLevel: 'high', caution: 'Too street for formal legal/board calls; stick to "без вопросов / договорились".' },
     'all hat and no cattle': { scope: 'Western / Foothills English', warmthGate: 'Peer rapport', riskLevel: 'medium', caution: 'Aim at bloated vendor fluff, never at the client.' },
     'ni de coña': { scope: 'Informal Peninsular Spanish', warmthGate: 'Close peers only', riskLevel: 'high', caution: 'Vulgar-adjacent intensity; swap to "para nada" in boardrooms.' },
-    'tiene duende': { scope: 'Andaluz / Cultural praise', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'High-class compliment when anchored to concrete craft.' }
+    'tiene duende': { scope: 'Andaluz / Cultural praise', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'High-class compliment when anchored to concrete craft.' },
+    'klobouk dolů': { scope: 'Pan-Czech respectful praise', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Classic "hats off" respect—pairs best with a concrete detail so it feels earned.' },
+    'na první dobrou': { scope: 'Czech studio & engineering slang', warmthGate: 'Peer rapport', riskLevel: 'medium', caution: 'Literally "on the first take"; great with builders, swap to "napoprvé" in formal slides.' },
+    'dát váhání fajront': { scope: 'Ostrava / Moravian playful push', warmthGate: 'Warm peers / late stage', riskLevel: 'medium', caution: 'Playful closer ("clock out hesitation"); keep a light grin so it stays collaborative.' },
+    'mimo mapu': { scope: 'Pan-Czech informal candor', warmthGate: 'Peer rapport', riskLevel: 'low', caution: 'Means unscripted / off-radar; pair with concrete next proof.' },
+    'sedcard / kompozitka': { scope: 'Czech modeling & production', warmthGate: 'Industry peers', riskLevel: 'low', caution: 'Composite card jargon—signals genuine backstage literacy in editorial rooms.' },
+    'zákulisní šichta': { scope: 'Moravian-Silesian backstage grit', warmthGate: 'Peer rapport', riskLevel: 'medium', caution: 'Honors unglamorous behind-the-scenes labor; reserve "šichta" for builders, not aloof hosts.' },
+    'plnou parou do chukkeru': { scope: 'Polo / Czech arena metaphor', warmthGate: 'Sports / peer banter', riskLevel: 'medium', caution: 'Matches polo chukker urgency; use standard "naplno" outside equestrian/sport circles.' },
+    'mezi čtyřma očima': { scope: 'Pan-Czech executive candor', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Literally "between four eyes" (1-on-1); standard, respectful signal for direct privacy.' },
+    'odložit smoking / kravaty': { scope: 'Gala-to-peer pivot', warmthGate: 'Warming the room', riskLevel: 'low', caution: 'Signals dropping stiff etiquette; follow immediately with real technical substance.' },
+    'úžasný / čerstvý / hodina': { scope: 'RU↔CZ False-Friend shield', warmthGate: 'Awareness cue', riskLevel: 'high', caution: 'High Russian interference danger: úžasný=amazing (≠ ужасный), čerstvý=fresh (≠ чёрствый), hodina=hour (≠ година).' },
+    'šichta → fajront': { scope: 'Ostrava DE loanword pair', warmthGate: 'Peer engineering rapport', riskLevel: 'medium', caution: 'Schicht→Feierabend industrial Czech; resonates strongly in Ostrava/Moravia, casual elsewhere.' },
+    'bez zbytečných cirkusů': { scope: 'Informal Czech anti-fluff', warmthGate: 'Peer candor', riskLevel: 'medium', caution: 'Aim strictly at generic vendor theater ("cirkus"), never at the buyer’s process.' },
+    'zaměřit se na': { scope: 'Standard Czech B2B (DE cognate)', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Clean formal B2B verb mirroring DE "sich konzentrieren auf".' },
+    'an der Garderobe abgeben': { scope: 'Vienna / DACH witty icebreaker', warmthGate: 'Warm irony / salons', riskLevel: 'medium', caution: 'Invites checking caution at the coat check; deliver dryly without pushing too hard.' },
+    'schwer in Ordnung': { scope: 'Austrian colloquial praise', warmthGate: 'Warm peer rapport', riskLevel: 'low', caution: 'Means genuinely great ("top-notch"), never "hard/heavy"; natural across Austria.' },
+    'Melange & Marmortisch': { scope: 'Viennese Kaffeehaus register', warmthGate: 'Culture/cafe framing', riskLevel: 'low', caution: 'Sets an unhurried Vienna coffeehouse cadence—never rush straight into a hard pitch.' },
+    'Maschinenraum-Klartext': { scope: 'DACH engineering candor', warmthGate: 'Technical leaders', riskLevel: 'low', caution: 'Plain engine-room talk; crisp and respected by VPs of Engineering.' },
+    'kein großes Tam-Tam': { scope: 'Informal DACH understatement', warmthGate: 'Peer rapport', riskLevel: 'low', caution: 'Means "no big fanfare"; pair with measurable facts right after.' },
+    'Substanz vor Show': { scope: 'Formal DACH B2B principle', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Boardroom-safe shorthand for engineering substance over slide theater.' },
+    'сделали по красоте': { scope: 'Almaty / CIS warm admiration', warmthGate: 'Warm peers / creative hospitality', riskLevel: 'medium', caution: 'Expresses heartfelt craft appreciation; swap to "сделали на уровне" in stiff legal rooms.' },
+    'горный беркут в золотой клетке': { scope: 'Kazakh-Russian vivid challenge', warmthGate: 'Established peer rapport', riskLevel: 'high', caution: 'Poetic nudge ("mountain golden eagle in a gilded cage"); test warmth first so the challenge lands cleanly.' },
+    'по душам / дастархан': { scope: 'Almaty hospitality register', warmthGate: 'High-trust peer / dinner', riskLevel: 'medium', caution: 'Signals sincere, unhurried hospitality ("heart-to-heart / shared table"); do not treat it superficially.' },
+    'без лишних понтов': { scope: 'Almaty / CIS anti-hype candor', warmthGate: 'Peer rapport', riskLevel: 'medium', caution: 'Appreciates grounded modesty without flexing; too informal for conservative ministries.' },
+    'с полуслова': { scope: 'Pan-Russian affinity cue', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Clean, flattering phrase for instant mutual understanding ("on the same wavelength").' },
+    'запас прочности': { scope: 'Standard Russian B2B engineering', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Literally "safety margin / headroom"; boardroom-ready and credible.' },
+    '69 Mustang collecting dust': { scope: 'Foothills / automotive challenge', warmthGate: 'Peer rapport', riskLevel: 'medium', caution: 'Punches up at under-used capability; pair immediately with an inviting next step.' },
+    'where the rubber meets the gravel': { scope: 'Western / Foothills idiom', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Calgary spin on "rubber meets the road"—earthy, decisive, B2B-friendly.' },
+    'signal-to-noise': { scope: 'Formal tech / exec shorthand', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Boardroom-safe engineering clarity cue.' },
+    'mirar los toros desde la barrera': { scope: 'Pan-Spanish vivid idiom', warmthGate: 'Peer challenge', riskLevel: 'medium', caution: 'Means spectating safely from the sidelines; soften with a collaborative plural ("no nos quedemos...") if early.' },
+    'tener buena muñeca': { scope: 'Spanish poise / craft praise', warmthGate: 'Peer or cold safe', riskLevel: 'low', caution: 'Compliments deft handling under speed ("good wrist"); natural in equestrian and sales rooms.' },
+    'ir al grano con arte': { scope: 'Andaluz direct-yet-graceful', warmthGate: 'Warm peer / Sotogrande', riskLevel: 'low', caution: 'Balances Southern charm with zero time-wasting.' },
+    'cartas sobre la mesa': { scope: 'Standard Spanish B2B candor', warmthGate: 'Cold or warm safe', riskLevel: 'low', caution: 'Clean, direct "cards on the table" boardroom frame.' }
   };
 
-  const FALSE_FRIEND_TRAPS = {
-    CZ_OVA: {
-      prompt: 'Pozor, tahle data nejsou čerstvá — musíme se zaměřit na fakta.',
-      question: 'What did the speaker just warn you about?',
-      correctIdx: 0,
-      options: [
-        'Careful, this data is not fresh (recent) — focus on facts.',
-        'Disgrace, this data is stale bread — remember the facts.'
-      ],
-      explanation: 'CZ "pozor" = attention/careful (≠ RU позор = shame); CZ "čerstvá" = fresh/recent (≠ RU чёрствый = stale); "zaměřit se na" mirrors DE "sich konzentrieren auf".'
-    },
-    AT_VIE: {
-      prompt: 'Das schaut auf den ersten Blick schwer in Ordnung aus, aber da steckt eine nette Pflanzerei drin.',
-      question: 'What is the Viennese speaker actually signaling?',
-      correctIdx: 1,
-      options: [
-        'Looks terribly difficult and disorganized, with botany problems inside.',
-        'Looks genuinely solid at first glance, yet there is playful teasing/bluff inside.'
-      ],
-      explanation: 'In Vienna, "schwer in Ordnung" = totally great (intensifier, not "heavy"), and "Pflanzerei" = playful leg-pulling.'
-    },
-    RU_ALA: {
-      prompt: 'Не торопись с выводами, родной — давай посмотрим свежие цифры без лишних понтов.',
-      question: 'What tone is the Almaty host setting?',
-      correctIdx: 0,
-      options: [
-        'Warm peer closeness asking for real, uninflated numbers.',
-        'Cold refusal to share metrics with outsiders.'
-      ],
-      explanation: '"Родной" + "без лишних понтов" invites warm directness without corporate posturing.'
-    },
-    EN_YYC: {
-      prompt: 'They look sharp in the brochure, bud, but it’s mostly all hat and no cattle under the hood.',
-      question: 'What does the Calgary peer mean?',
-      correctIdx: 1,
-      options: [
-        'Well-funded ranching infrastructure with strong engineering.',
-        'Big image/branding with weak execution underneath.'
-      ],
-      explanation: '"All hat and no cattle" = surface show without real substance behind it.'
-    },
-    ES_SOT: {
-      prompt: 'No te quedes mirando los toros desde la barrera — mójate con la jugada real.',
-      question: 'What is the Andaluz peer challenging you to do?',
-      correctIdx: 1,
-      options: [
-        'Stay behind the safety rail and avoid getting wet in the rain.',
-        'Stop spectating safely from the sidelines and commit to the real move.'
-      ],
-      explanation: '"Mirar los toros desde la barrera" = spectating safely; "mojarse" = putting skin in the game.'
-    }
+  const FALSE_FRIEND_TRAP_POOLS = {
+    CZ_OVA: [
+      {
+        prompt: 'Pozor, tahle data nejsou čerstvá — musíme se zaměřit na fakta.',
+        question: 'What did the speaker just warn you about?',
+        correctIdx: 0,
+        options: [
+          'Careful, this data is not fresh (recent) — focus on facts.',
+          'Disgrace, this data is stale bread — remember the facts.'
+        ],
+        explanation: 'CZ "pozor" = attention/careful (≠ RU позор = shame); CZ "čerstvá" = fresh/recent (≠ RU чёрствый = stale); "zaměřit se na" mirrors DE "sich konzentrieren auf".'
+      },
+      {
+        prompt: 'Ten návrh vypadá úžasně čistě, ale tenhle zádrhel mi připadá trochu divný.',
+        question: 'How is the Czech CTO reading the proposal?',
+        correctIdx: 1,
+        options: [
+          'Horribly sloppy, and the quirk looks wildly inspiring.',
+          'Amazingly clean overall, though that snag feels a bit strange.'
+        ],
+        explanation: 'CZ "úžasný" = amazing/wonderful (≠ RU ужасный = terrible); CZ "divný" = weird/strange (≠ RU дивный = marvelous).'
+      },
+      {
+        prompt: 'Dáme tomu hodinu po práci, bo před fajrontem nikdo nemá klid.',
+        question: 'When does the Ostrava host want to review details?',
+        correctIdx: 0,
+        options: [
+          'Take an hour after shift, because nobody has calm before quitting time.',
+          'Wait a full year after work, maybe nobody owns the key.'
+        ],
+        explanation: 'CZ "hodina" = one hour (≠ RU година = year/era); Ostrava "bo" = because (protože); "fajront" = quitting time (DE Feierabend).'
+      },
+      {
+        prompt: 'Nebudeme z toho dělat voňavou show — řekni mi na rovinu, kde to drhne.',
+        question: 'What is the Czech buyer asking you for?',
+        correctIdx: 1,
+        options: [
+          'Keep the perfumed presentation polished and smell-checked.',
+          'Skip the shiny fluff and tell me straight where friction sits.'
+        ],
+        explanation: 'CZ "voňavý" = fragrant (≠ RU вонючий = stinky); "na rovinu" = candidly / straight without posturing.'
+      }
+    ],
+    AT_VIE: [
+      {
+        prompt: 'Das schaut auf den ersten Blick schwer in Ordnung aus, aber da steckt eine nette Pflanzerei drin.',
+        question: 'What is the Viennese speaker actually signaling?',
+        correctIdx: 1,
+        options: [
+          'Looks terribly difficult and disorganized, with botany problems inside.',
+          'Looks genuinely solid at first glance, yet there is playful teasing/bluff inside.'
+        ],
+        explanation: 'In Vienna, "schwer in Ordnung" = totally great (intensifier, not "heavy"), and "Pflanzerei" = playful leg-pulling.'
+      },
+      {
+        prompt: 'Des geht si locker aus, wenn wir das ohne großes Brimborium direkt angehen.',
+        question: 'What did the Viennese host just confirm?',
+        correctIdx: 0,
+        options: [
+          'It will easily work out / fit in time if we tackle it without fuss.',
+          'It is walking out the door unless we run a grand ceremony.'
+        ],
+        explanation: 'AT "sich ausgehen" = to work out / have enough time/margin; "Brimborium" = unnecessary theatrical fuss.'
+      },
+      {
+        prompt: 'Aktuell haben wir genau dort ein paar Brösel — lass uns die Substanz prüfen.',
+        question: 'What is happening right now in that stack?',
+        correctIdx: 1,
+        options: [
+          'Actually we bake clean breadcrumbs there next quarter.',
+          'Currently (right now) we have minor headaches/friction right there — let us check substance.'
+        ],
+        explanation: 'DE "aktuell" = currently (false friend to EN "actually"); AT "Brösel" = trouble / friction.'
+      },
+      {
+        prompt: 'Spar dir die G’schichtldruckerei und gib mir bitte fünf Minuten Klartext.',
+        question: 'What pivot is the Viennese VP demanding?',
+        correctIdx: 0,
+        options: [
+          'Drop the tall tales / spin and give five minutes of plain technical truth.',
+          'Print out five more story brochures before our call.'
+        ],
+        explanation: 'AT "G’schichtldruckerei" = spinning excuses or tall stories; "Klartext" = blunt, honest clarity.'
+      }
+    ],
+    RU_ALA: [
+      {
+        prompt: 'Не торопись с выводами, родной — давай посмотрим свежие цифры без лишних понтов.',
+        question: 'What tone is the Almaty host setting?',
+        correctIdx: 0,
+        options: [
+          'Warm peer closeness asking for real, uninflated numbers.',
+          'Cold refusal to share metrics with outsiders.'
+        ],
+        explanation: '"Родной" + "без лишних понтов" invites warm directness without corporate posturing.'
+      },
+      {
+        prompt: 'Ребята симпатичные, но давай проверим реальный запас прочности под нагрузкой.',
+        question: 'What does the Almaty engineering lead want next?',
+        correctIdx: 1,
+        options: [
+          'Send a sympathetic apology and cancel stress tests.',
+          'The team is likable, yet we must verify real resilience/headroom under load.'
+        ],
+        explanation: 'RU "симпатичный" = likable/sharp (≠ EN "sympathetic"); "запас прочности" = engineering headroom / margin of safety.'
+      },
+      {
+        prompt: 'Если с полуслова поймаем ритм — базару нет, сделаем по красоте.',
+        question: 'What commitment is on the table here?',
+        correctIdx: 0,
+        options: [
+          'If we click effortlessly, no hesitation — we will build it with real craft.',
+          'If half the words fail at the market, we skip aesthetics.'
+        ],
+        explanation: '"С полуслова" = instant intuitive alignment; "базару нет" = settled/no doubt; "по красоте" = executed with pride and elegance.'
+      },
+      {
+        prompt: 'Код аккуратный, и тема для нас сейчас максимально актуальная.',
+        question: 'How did the Russian-speaking buyer rate both code and timing?',
+        correctIdx: 1,
+        options: [
+          'Too cautious and actually low priority right now.',
+          'Clean/tidy codebase and highly relevant/timely for us right now.'
+        ],
+        explanation: 'RU "аккуратный" = neat/careful (≠ EN "accurate"); "актуальный" = timely/relevant (≠ EN "actual").'
+      }
+    ],
+    EN_YYC: [
+      {
+        prompt: 'They look sharp in the brochure, bud, but it’s mostly all hat and no cattle under the hood.',
+        question: 'What does the Calgary peer mean?',
+        correctIdx: 1,
+        options: [
+          'Well-funded ranching infrastructure with strong engineering.',
+          'Big image/branding with weak execution underneath.'
+        ],
+        explanation: '"All hat and no cattle" = surface show without real substance behind it.'
+      },
+      {
+        prompt: 'Skip the deck — show me where the rubber meets the gravel on peak Tuesday traffic.',
+        question: 'What is the Foothills VP asking to see?',
+        correctIdx: 0,
+        options: [
+          'Practical proof under messy real-world production load, not slides.',
+          'Paving materials used on Calgary ranch access roads.'
+        ],
+        explanation: '"Where the rubber meets the gravel" is the Western/Calgary spin on proving performance in harsh reality.'
+      },
+      {
+        prompt: 'You’ve got a 69 Mustang collecting dust here — let’s take it out before another quarter passes.',
+        question: 'How is the speaker framing the delay?',
+        correctIdx: 1,
+        options: [
+          'Your legacy servers are obsolete museum pieces.',
+          'You have high-horsepower capability sitting idle — time to put it on the road.'
+        ],
+        explanation: 'In Alberta banter, a "69 Mustang collecting dust" reframes dormant talent/asset value into urgency without insulting the owner.'
+      },
+      {
+        prompt: 'High signal-to-noise from your team — just give me the straight goods on rollout risk.',
+        question: 'What does "the straight goods" mean here?',
+        correctIdx: 0,
+        options: [
+          'Unvarnished truth and real operational tradeoffs.',
+          'Standardized freight invoices from warehouse delivery.'
+        ],
+        explanation: 'Canadian/Foothills "straight goods" = blunt, honest facts with zero spin.'
+      }
+    ],
+    ES_SOT: [
+      {
+        prompt: 'No te quedes mirando los toros desde la barrera — mójate con la jugada real.',
+        question: 'What is the Andaluz peer challenging you to do?',
+        correctIdx: 1,
+        options: [
+          'Stay behind the safety rail and avoid getting wet in the rain.',
+          'Stop spectating safely from the sidelines and commit to the real move.'
+        ],
+        explanation: '"Mirar los toros desde la barrera" = spectating safely; "mojarse" = putting skin in the game.'
+      },
+      {
+        prompt: 'Actualmente tenemos buena muñeca en pista, así que no nos vamos a embarazar por un detalle.',
+        question: 'Watch the two Spanish false friends — what did they mean?',
+        correctIdx: 0,
+        options: [
+          'Right now we have strong finesse in play, so we won’t feel awkward over one detail.',
+          'Actually our wrist hurts, so we are worried about delivery delays.'
+        ],
+        explanation: 'ES "actualmente" = currently (≠ EN "actually"); "embarazar(se)" = to feel awkward/embarrassed or complicate (careful false friend!).'
+      },
+      {
+        prompt: 'Para tener éxito hoy, vamos al grano con arte y cartas sobre la mesa.',
+        question: 'Watch "éxito" — what outcome is being set?',
+        correctIdx: 1,
+        options: [
+          'Find the quickest exit before putting cards away.',
+          'To succeed cleanly today, let’s get straight to the point with grace and full candor.'
+        ],
+        explanation: 'ES "éxito" = success (≠ EN "exit" = salida); "ir al grano con arte" + "cartas sobre la mesa" pairs grace with candor.'
+      },
+      {
+        prompt: 'No puedo soportar otra reunión vacía — dame la jugada concreta antes del café.',
+        question: 'Watch "soportar" — how patient is the Sotogrande host?',
+        correctIdx: 0,
+        options: [
+          'Cannot stand/tolerate another empty meeting — wants the real play fast.',
+          'Offering full financial support for another long exploratory meeting.'
+        ],
+        explanation: 'ES "soportar" = to tolerate/put up with (≠ EN "to support" = apoyar).'
+      }
+    ]
   };
+
+  const TRAP_CURSOR_KEY = 'polyglot_brief_trap_cursor_v1';
 
   function normalizeIdiomKey(term) {
     return String(term || '')
@@ -408,6 +602,22 @@
     return 'CZ_OVA';
   }
 
+  function readTrapCursors() {
+    try {
+      const raw = global.localStorage ? global.localStorage.getItem(TRAP_CURSOR_KEY) : null;
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeTrapCursors(map) {
+    try {
+      if (global.localStorage) global.localStorage.setItem(TRAP_CURSOR_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
   global.PolyglotMutations = {
     getMutations(regId) {
       return MUTATIONS[normReg(regId)] || MUTATIONS.CZ_OVA;
@@ -421,8 +631,71 @@
       if (!term) return null;
       return IDIOM_RISK[term] || IDIOM_RISK[String(term).trim()] || IDIOM_RISK_NORMALIZED[normalizeIdiomKey(term)] || null;
     },
-    getFalseFriendTrap(regId) {
-      return FALSE_FRIEND_TRAPS[normReg(regId)] || FALSE_FRIEND_TRAPS.CZ_OVA;
+    getFalseFriendTrapPool(regId) {
+      return FALSE_FRIEND_TRAP_POOLS[normReg(regId)] || FALSE_FRIEND_TRAP_POOLS.CZ_OVA;
+    },
+    getFalseFriendTrap(regId, idx = 0) {
+      const pool = FALSE_FRIEND_TRAP_POOLS[normReg(regId)] || FALSE_FRIEND_TRAP_POOLS.CZ_OVA;
+      const n = pool.length || 1;
+      const i = Number.isFinite(Number(idx)) ? ((Math.floor(Number(idx)) % n) + n) % n : 0;
+      return pool[i];
+    },
+    getNextFalseFriendTrap(regId, advance = true) {
+      const reg = normReg(regId);
+      const pool = FALSE_FRIEND_TRAP_POOLS[reg] || FALSE_FRIEND_TRAP_POOLS.CZ_OVA;
+      const cursors = readTrapCursors();
+      const prev = Number.isFinite(Number(cursors[reg])) ? Number(cursors[reg]) : -1;
+      const index = advance ? (prev + 1) % pool.length : (prev >= 0 ? prev % pool.length : 0);
+      if (advance) {
+        cursors[reg] = index;
+        writeTrapCursors(cursors);
+      }
+      return {
+        trap: pool[index],
+        index,
+        total: pool.length
+      };
+    },
+    buildAmbushDeck(count = 5, seed = null) {
+      const regs = ['CZ_OVA', 'AT_VIE', 'RU_ALA', 'EN_YYC', 'ES_SOT'];
+      const priorityMuts = ['upshift_recovery', 'female_exec', 'group_team', 'male_peer'];
+      const total = Math.max(1, Math.min(10, Math.floor(Number(count) || 5)));
+
+      let s = seed !== null && seed !== undefined && Number.isFinite(Number(seed))
+        ? Math.abs(Math.floor(Number(seed))) + 1
+        : null;
+      const rand = () => {
+        if (s === null) return Math.random();
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        return s / 4294967296;
+      };
+
+      const order = regs.slice();
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+
+      const rounds = [];
+      for (let i = 0; i < total; i++) {
+        const reg = order[i % order.length];
+        const muts = MUTATIONS[reg] || MUTATIONS.CZ_OVA;
+        const mutId = priorityMuts[(i + Math.floor(rand() * priorityMuts.length)) % priorityMuts.length];
+        const chosen = muts.find(m => m.id === mutId) || muts[i % muts.length];
+        rounds.push({
+          id: `AMBUSH_${reg}_${chosen.id}`,
+          regId: reg,
+          mutId: chosen.id,
+          label: chosen.label,
+          targetReg: chosen.targetReg,
+          rule: chosen.rule,
+          cue: chosen.cue,
+          text: chosen.text
+        });
+      }
+      return rounds;
     }
   };
 })(window);

@@ -263,6 +263,16 @@
         </div>
       </div>
 
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" id="brief-mode-btn" onclick="setBriefRunnerMode('brief')"
+          class="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-full border border-[#FDD663]/50 bg-[#FDD663]/20 text-xs font-semibold text-[#FEF0C3] transition">
+          ⚡ 3-Min Brief
+        </button>
+        <button type="button" id="ambush-mode-btn" onclick="setBriefRunnerMode('ambush')"
+          class="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-full border border-white/[0.1] bg-[#131822] text-xs font-medium text-[#9AA0A6] transition">
+          🎯 60s Ambush
+        </button>
+      </div>
       <div id="brief-step-pills" class="grid grid-cols-5 gap-1"></div>
       <div id="brief-stage-body" class="space-y-3"></div>
     </div>
@@ -849,6 +859,7 @@
     // 3-MINUTE PRE-CALL BRIEF AUTOPILOT RUNNER (5-STEP CROSS-TAB GAUNTLET)
     // =========================================================================
     const briefState = {
+      mode: 'brief',
       step: 0,
       secondsLeft: 180,
       timerId: null,
@@ -856,10 +867,19 @@
       arenaId: 'terrace',
       earRevealed: false,
       mutId: 'female_exec',
+      trapIndex: 0,
+      trapTotal: 4,
+      trapObj: null,
       trapChoice: null,
       trapCorrect: null,
       grades: {},
-      cardsByStage: {}
+      cardsByStage: {},
+      recentFreeze: null,
+      useFreezePrompt: false,
+      ambushRounds: [],
+      ambushIdx: 0,
+      ambushRevealed: false,
+      ambushResults: []
     };
 
     function formatBriefTime(sec) {
@@ -909,14 +929,29 @@
       const ctx = window.PolyglotSyncBus ? window.PolyglotSyncBus.getContext() : {};
       briefState.regId = ctx.registerId || 'CZ_OVA';
       briefState.arenaId = ctx.arena || 'terrace';
+      briefState.mode = 'brief';
       briefState.step = 0;
       briefState.secondsLeft = 180;
       briefState.earRevealed = false;
       briefState.mutId = 'female_exec';
+      const nextTrap = window.PolyglotMutations?.getNextFalseFriendTrap?.(briefState.regId, true);
+      briefState.trapIndex = nextTrap ? nextTrap.index : 0;
+      briefState.trapTotal = nextTrap ? nextTrap.total : 4;
+      briefState.trapObj = nextTrap ? nextTrap.trap : (window.PolyglotMutations?.getFalseFriendTrap?.(briefState.regId, 0) || null);
       briefState.trapChoice = null;
       briefState.trapCorrect = null;
       briefState.grades = {};
       briefState.cardsByStage = {};
+      const allCaps = window.PolyglotUserVault?.getFieldCaptures?.() || [];
+      briefState.recentFreeze =
+        allCaps.find(fc => (fc.kind === 'froze' || fc.kind === 'flopped') && fc.registerId === briefState.regId) ||
+        allCaps.find(fc => fc.kind === 'froze' || fc.kind === 'flopped') ||
+        null;
+      briefState.useFreezePrompt = false;
+      briefState.ambushRounds = [];
+      briefState.ambushIdx = 0;
+      briefState.ambushRevealed = false;
+      briefState.ambushResults = [];
 
       if (window.PolyglotAPI && typeof window.PolyglotAPI.fetchFullState === 'function') {
         try {
@@ -965,13 +1000,25 @@
       renderPreCallBrief();
     }
 
+    function cycleBriefTrap() {
+      const nextTrap = window.PolyglotMutations?.getNextFalseFriendTrap?.(briefState.regId, true);
+      if (nextTrap) {
+        briefState.trapIndex = nextTrap.index;
+        briefState.trapTotal = nextTrap.total;
+        briefState.trapObj = nextTrap.trap;
+      }
+      briefState.trapChoice = null;
+      briefState.trapCorrect = null;
+      renderPreCallBrief();
+    }
+
     function answerBriefTrap(idx) {
-      const trap = window.PolyglotMutations?.getFalseFriendTrap(briefState.regId);
+      const trap = briefState.trapObj || window.PolyglotMutations?.getFalseFriendTrap(briefState.regId, briefState.trapIndex);
       briefState.trapChoice = idx;
       briefState.trapCorrect = Boolean(trap && idx === trap.correctIdx);
       if (window.PolyglotFSRS) {
         window.PolyglotFSRS.recordGrade({
-          edgeId: `BRIEF_TRAP_${briefState.regId}`,
+          edgeId: `BRIEF_TRAP_${briefState.regId}_${briefState.trapIndex || 0}`,
           score: briefState.trapCorrect ? 5 : 1,
           verifiedBy: 'ear',
           channel: 'ear',
@@ -979,6 +1026,171 @@
         });
       }
       renderPreCallBrief();
+    }
+
+    function toggleBriefFreezePrompt() {
+      if (!briefState.recentFreeze) return;
+      briefState.useFreezePrompt = !briefState.useFreezePrompt;
+      renderPreCallBrief();
+    }
+
+    function setBriefRunnerMode(mode) {
+      briefState.mode = mode === 'ambush' ? 'ambush' : 'brief';
+      if (briefState.mode === 'ambush') {
+        briefState.secondsLeft = 60;
+        briefState.ambushRounds = window.PolyglotMutations?.buildAmbushDeck?.(5) || [];
+        briefState.ambushIdx = 0;
+        briefState.ambushRevealed = false;
+        briefState.ambushResults = [];
+        if (briefState.ambushRounds[0] && window.PolyglotVoiceShadow) {
+          window.PolyglotVoiceShadow.resetClock(briefState.ambushRounds[0].id);
+        }
+      } else {
+        briefState.secondsLeft = 180;
+      }
+      renderPreCallBrief();
+    }
+
+    function revealAmbushPrompt() {
+      const rnd = briefState.ambushRounds[briefState.ambushIdx];
+      if (!rnd) return;
+      briefState.ambushRevealed = true;
+      window.PolyglotVoiceShadow?.markHint(rnd.id);
+      renderPreCallBrief();
+    }
+
+    function toggleAmbushMic(key) {
+      const vs = window.PolyglotVoiceShadow;
+      const rnd = briefState.ambushRounds[briefState.ambushIdx];
+      if (!vs) return;
+      if (vs.isRecording(key)) {
+        vs.stopRecording(key);
+        renderPreCallBrief();
+        return;
+      }
+      vs.startClock(key);
+      vs.startRecording(key, {
+        targetText: rnd?.text || '',
+        regId: rnd?.regId || 'CZ_OVA',
+        onUpdate: () => renderPreCallBrief()
+      });
+    }
+
+    function gradeAmbushRound(score) {
+      const rnd = briefState.ambushRounds[briefState.ambushIdx];
+      if (!rnd) return;
+      const vs = window.PolyglotVoiceShadow;
+      const meta = vs ? vs.getClockMeta(rnd.id) : null;
+      const latencyMs = meta ? meta.latencyMs : null;
+      let boundedScore = Number(score) || 3;
+      if (latencyMs !== null && latencyMs > 2500 && boundedScore > 3) {
+        boundedScore = 3;
+      }
+      const noiseOn = Boolean(vs?.isRoomNoiseOn?.());
+      let rec = null;
+      if (window.PolyglotFSRS) {
+        rec = window.PolyglotFSRS.recordGrade({
+          edgeId: rnd.id,
+          score: boundedScore,
+          latencyMs,
+          hintUsed: Boolean(briefState.ambushRevealed) || Boolean(meta && meta.hintUsed),
+          verifiedBy: meta?.recorded ? 'mic' : 'cloze',
+          channel: meta?.recorded ? 'mouth' : 'cloze',
+          f0DeltaSt: meta?.recording?.f0DeltaSt ?? null,
+          noiseVerified: noiseOn
+        });
+      }
+      briefState.ambushResults.push({
+        id: rnd.id,
+        regId: rnd.regId,
+        label: rnd.label,
+        score: rec ? rec.lastGrade : boundedScore,
+        latencyMs
+      });
+      briefState.ambushIdx += 1;
+      briefState.ambushRevealed = false;
+      const nextRnd = briefState.ambushRounds[briefState.ambushIdx];
+      if (nextRnd && vs) {
+        vs.resetClock(nextRnd.id);
+      }
+      refreshVaultSummary();
+      if (window.PolyglotFSRS) {
+        const fsrsStore = window.PolyglotFSRS.readAll();
+        appFrames.forEach((frm) => {
+          try { frm.contentWindow?.postMessage({ type: 'POLYGLOT_FSRS_SYNC', store: fsrsStore }, '*'); } catch (_) {}
+        });
+      }
+      renderPreCallBrief();
+    }
+
+    function renderAmbushMode(bodyEl, pillsEl, pill, timerBadge) {
+      if (pillsEl) pillsEl.classList.add('hidden');
+      if (timerBadge) timerBadge.textContent = formatBriefTime(briefState.secondsLeft);
+      const total = briefState.ambushRounds.length || 5;
+      const idx = briefState.ambushIdx;
+      const rnd = briefState.ambushRounds[idx];
+
+      if (!rnd || idx >= total) {
+        if (pill) pill.textContent = `60s Ambush Complete · ${briefState.ambushResults.length}/${total}`;
+        const passed = briefState.ambushResults.filter(r => r.score >= 3).length;
+        const cultures = Array.from(new Set(briefState.ambushResults.map(r => r.regId))).join(', ');
+        bodyEl.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[#131822] border border-[#81C995]/35 space-y-3">
+            <div class="text-[11px] mono uppercase text-[#81C995]">60s Cold-Start Ambush · Results</div>
+            <div id="ambush-summary-stamp" class="p-3 rounded-xl bg-[#181E2B] border border-white/[0.08] space-y-1 text-xs mono">
+              <div class="text-[#CEEAD6] font-bold">✓ Cold-Start Drill Complete (${passed}/${total} solid within 2.5s clock)</div>
+              <div class="text-[#9AA0A6]">Cultures Fired: ${cultures || 'Multi-culture'}</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="setBriefRunnerMode('ambush')"
+                class="min-h-[44px] px-3.5 py-2 rounded-full bg-[#202838] text-xs text-[#D2E3FC]">↻ Again</button>
+              <button type="button" id="brief-finish-btn" onclick="closePreCallBriefSheet()"
+                class="flex-1 min-h-[44px] rounded-full bg-[#81C995] text-[#0E1117] text-xs font-bold">Exit Ready ✓</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (pill) pill.textContent = `Ambush ${idx + 1}/${total} · ${rnd.regId} · 2.5s Clock`;
+      const vs = window.PolyglotVoiceShadow;
+      vs?.startClock(rnd.id);
+      const rec = vs?.getRecording(rnd.id);
+      const isRec = vs?.isRecording(rnd.id);
+      const spark = rec && vs?.renderPitchSparklineSvg ? vs.renderPitchSparklineSvg(rnd.id) : '';
+      const esc = (s) => String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const unblur = Boolean(briefState.ambushRevealed || rec);
+
+      bodyEl.innerHTML = `
+        <div id="ambush-card" class="p-3.5 rounded-2xl bg-[#131822] border border-[#F28B82]/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono text-[11px] px-2 py-0.5 rounded-full bg-[#F28B82]/18 border border-[#F28B82]/40 text-[#FAD2CF] font-semibold">${esc(rnd.regId)} · ${esc(rnd.label)}</span>
+            <span class="mono text-[10px] text-[#FDD663]">${esc(rnd.rule)}</span>
+          </div>
+          <p class="text-sm font-medium leading-relaxed transition ${unblur ? 'text-[#E8EAED]' : 'blur-sm select-none text-[#9AA0A6]'}">${esc(rnd.text)}</p>
+          <div class="text-[11px] text-[#81C995]">${esc(rnd.cue)}</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="ambush-hear-btn" onclick="window.PolyglotMobile?.speak(briefState.ambushRounds[${idx}].text, briefState.ambushRounds[${idx}].targetReg)"
+              class="min-h-[44px] px-3 py-1.5 rounded-full bg-[#1A73E8] text-white text-xs font-semibold">🔊 Hear Cue</button>
+            <button type="button" id="ambush-peek-btn" onclick="revealAmbushPrompt()"
+              class="min-h-[44px] px-3 py-1.5 rounded-full bg-[#202838] border border-white/[0.1] text-[#FEF0C3] text-xs font-medium">Peek</button>
+            <button type="button" id="ambush-mic-btn" onclick="toggleAmbushMic('${rnd.id}')"
+              class="min-h-[44px] px-3 py-1.5 rounded-full border text-xs font-semibold ${isRec ? 'bg-[#F28B82]/25 border-[#F28B82] text-[#FAD2CF]' : 'bg-[#81C995]/18 border-[#81C995]/45 text-[#CEEAD6]'}">
+              ${isRec ? '⏹ Stop Mic' : rec ? '🎙 Re-Record' : '🎙 Speak (STT+F0)'}
+            </button>
+            ${rec ? `
+              ${spark}
+              <span class="mono text-[11px] text-[#81C995]">${esc(rec.f0Verdict)}</span>
+              ${rec.lexicalVerdict ? `<span data-lexical-verdict="true" class="mono text-[11px] text-[#8AB4F8]">${esc(rec.lexicalVerdict)}</span>` : ''}
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button type="button" data-ambush-grade="1" onclick="gradeAmbushRound(1)" class="min-h-[44px] rounded-xl bg-[#F28B82]/14 border border-[#F28B82]/35 text-[#FAD2CF] text-xs font-semibold">1 · Froze</button>
+            <button type="button" data-ambush-grade="3" onclick="gradeAmbushRound(3)" class="min-h-[44px] rounded-xl bg-[#202838] border border-white/[0.1] text-[#E8EAED] text-xs font-semibold">3 · Solid</button>
+            <button type="button" data-ambush-grade="5" onclick="gradeAmbushRound(5)" class="min-h-[44px] rounded-xl bg-[#81C995]/18 border border-[#81C995]/40 text-[#CEEAD6] text-xs font-semibold">5 · Fast &amp; Cold →</button>
+          </div>
+        </div>
+      `;
     }
 
     function toggleBriefMic(key) {
@@ -989,8 +1201,13 @@
         renderPreCallBrief();
         return;
       }
+      const { text, regId } = getBriefSpeechPayload('COUNTERACT');
       vs.startClock(key);
-      vs.startRecording(key, { onUpdate: () => renderPreCallBrief() });
+      vs.startRecording(key, {
+        targetText: text,
+        regId,
+        onUpdate: () => renderPreCallBrief()
+      });
     }
 
     function gradeBriefStep(stepIdx, score) {
@@ -1039,6 +1256,12 @@
         };
       }
       if (slot === 'COUNTERACT') {
+        if (briefState.useFreezePrompt && briefState.recentFreeze?.text) {
+          return {
+            text: briefState.recentFreeze.text,
+            regId: briefState.recentFreeze.registerId || reg
+          };
+        }
         return {
           text: strip(briefState.cardsByStage.COUNTERACT?.text) || window.PolyglotMutations?.getTriad(reg, 'COUNTERACT')?.regional || 'Drop chest pitch and challenge stalling.',
           regId: reg
@@ -1070,6 +1293,24 @@
 
       if (pill) pill.textContent = `${briefState.regId} · ${briefState.arenaId} · Step ${briefState.step + 1} / 5`;
       if (timerBadge) timerBadge.textContent = formatBriefTime(briefState.secondsLeft);
+
+      const briefModeBtn = document.getElementById('brief-mode-btn');
+      const ambushModeBtn = document.getElementById('ambush-mode-btn');
+      if (briefModeBtn && ambushModeBtn) {
+        const isAmb = briefState.mode === 'ambush';
+        briefModeBtn.className = !isAmb
+          ? 'min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-full border border-[#FDD663]/50 bg-[#FDD663]/20 text-xs font-semibold text-[#FEF0C3] transition'
+          : 'min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-full border border-white/[0.1] bg-[#131822] text-xs font-medium text-[#9AA0A6] transition';
+        ambushModeBtn.className = isAmb
+          ? 'min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-full border border-[#F28B82]/50 bg-[#F28B82]/20 text-xs font-semibold text-[#FAD2CF] transition'
+          : 'min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-full border border-white/[0.1] bg-[#131822] text-xs font-medium text-[#9AA0A6] transition';
+      }
+
+      if (briefState.mode === 'ambush') {
+        renderAmbushMode(bodyEl, pillsEl, pill, timerBadge);
+        return;
+      }
+      pillsEl.classList.remove('hidden');
 
       const stepNames = ['1. Ear', '2. Mutate', '3. Trap', '4. Counter', '5. Close'];
       pillsEl.innerHTML = stepNames.map((nm, i) => `
@@ -1139,10 +1380,14 @@
           </div>
         `;
       } else if (briefState.step === 2) {
-        const trap = window.PolyglotMutations?.getFalseFriendTrap(reg);
+        const trap = briefState.trapObj || window.PolyglotMutations?.getFalseFriendTrap(reg, briefState.trapIndex);
         bodyEl.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-[#131822] border border-[#F28B82]/30 space-y-3">
-            <div class="text-[11px] mono uppercase text-[#F28B82]">Step 3 · False-Friend Speed Trap</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] mono uppercase text-[#F28B82]">Step 3 · False-Friend Trap (${(briefState.trapIndex || 0) + 1}/${briefState.trapTotal || 4})</div>
+              <button type="button" id="brief-next-trap-btn" onclick="cycleBriefTrap()"
+                class="min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full bg-[#181E2B] border border-white/[0.1] text-[11px] text-[#D2E3FC] shrink-0">↻ Next Trap</button>
+            </div>
             <p class="text-sm font-semibold text-[#E8EAED]">"${trap?.prompt || ''}"</p>
             <p class="text-xs text-[#9AA0A6]">${trap?.question || ''}</p>
             <div class="space-y-2">
@@ -1175,6 +1420,18 @@
         bodyEl.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-[#131822] border border-[#FDD663]/35 space-y-3">
             <div class="text-[11px] mono uppercase text-[#FDD663]">Step 4 · Objection Ambush [COUNTERACT] (-4 ST Pitch Drop)</div>
+            ${briefState.recentFreeze ? `
+              <div id="brief-freeze-callout" class="p-2.5 rounded-xl bg-[#8AB4F8]/10 border border-[#8AB4F8]/30 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="mono text-[10px] text-[#8AB4F8] uppercase">Recent Room Freeze (${String(briefState.recentFreeze.registerId || reg)})</div>
+                  <div class="text-[#E8EAED] truncate">${String(briefState.recentFreeze.text || '').replace(/</g, '&lt;')}</div>
+                </div>
+                <button type="button" id="brief-freeze-toggle-btn" onclick="toggleBriefFreezePrompt()"
+                  class="min-h-[44px] md:min-h-0 px-2.5 py-1 rounded-full border border-[#8AB4F8]/45 bg-[#181E2B] text-[11px] text-[#D2E3FC] shrink-0">
+                  ${briefState.useFreezePrompt ? 'Stage Card' : 'Drill Freeze'}
+                </button>
+              </div>
+            ` : ''}
             <p class="text-sm font-medium text-[#E8EAED]">${countText.replace(/</g, '&lt;')}</p>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="speakBriefSlot('COUNTERACT')"
@@ -1188,6 +1445,7 @@
                   class="min-h-[44px] px-3.5 py-1.5 rounded-full bg-[#8AB4F8]/20 border border-[#8AB4F8]/40 text-xs text-[#D2E3FC]">⇄ A/B</button>
                 ${spark}
                 <span class="mono text-[11px] text-[#81C995]">${rec.f0Verdict}</span>
+                ${rec.lexicalVerdict ? `<span data-lexical-verdict="true" class="mono text-[11px] text-[#8AB4F8]">${String(rec.lexicalVerdict).replace(/</g, '&lt;')}</span>` : ''}
               ` : ''}
             </div>
             <div class="grid grid-cols-3 gap-1.5">
@@ -1271,8 +1529,12 @@
               <div class="text-[#E8EAED] break-words">${safeText}</div>
               ${safeNote ? `<div class="text-[11px] text-[#9AA0A6]">${safeNote}</div>` : ''}
             </div>
-            <button type="button" data-fc-del="${String(it.id).replace(/"/g, '&quot;')}" onclick="deleteFieldCaptureItem(this.dataset.fcDel)"
-              class="m3-compact-btn shrink-0 px-2 py-1 rounded-lg bg-[#181E2B] text-[#9AA0A6] hover:text-[#F28B82] text-[11px]">✕</button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-fc-promote="${String(it.id).replace(/"/g, '&quot;')}" onclick="promoteFieldCaptureToAtelier(this.dataset.fcPromote)"
+                class="m3-compact-btn px-2 py-1 rounded-lg bg-[#8AB4F8]/18 border border-[#8AB4F8]/35 text-[#D2E3FC] text-[11px] font-semibold">→ Drill</button>
+              <button type="button" data-fc-del="${String(it.id).replace(/"/g, '&quot;')}" onclick="deleteFieldCaptureItem(this.dataset.fcDel)"
+                class="m3-compact-btn px-2 py-1 rounded-lg bg-[#181E2B] text-[#9AA0A6] hover:text-[#F28B82] text-[11px]">✕</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -1290,6 +1552,26 @@
 
     function closeFieldCaptureSheet() {
       document.getElementById('mobile-field-capture-sheet')?.classList.add('hidden');
+    }
+
+    function promoteFieldCaptureToAtelier(captureId) {
+      if (!window.PolyglotUserVault) return;
+      const items = window.PolyglotUserVault.getFieldCaptures();
+      const it = items.find(x => String(x.id) === String(captureId));
+      if (!it) return;
+      window.PolyglotUserVault.promotePhraseToAtelier({
+        phrase: it.text || '',
+        spokenLocal: it.text || '',
+        spokenStd: it.note || it.text || '',
+        registerId: it.registerId || 'CZ_OVA',
+        arenaId: it.arenaId || 'terrace',
+        sourceSongTitle: `Field Capture · ${String(it.kind || 'froze').toUpperCase()}`
+      });
+      closeFieldCaptureSheet();
+      loadApp('polyglot_riff_studio_v3_1_atelier_edition.html', {
+        registerId: it.registerId || 'CZ_OVA',
+        arena: it.arenaId || 'terrace'
+      });
     }
 
     function deleteFieldCaptureItem(id) {
