@@ -207,6 +207,70 @@
     } catch (_) {}
   }
 
+  function mergeFsrsRecord(existing, incoming, preferIncomingOnTie = false) {
+    if (!incoming || typeof incoming !== 'object') return existing || null;
+    if (!existing || typeof existing !== 'object') {
+      return {
+        ...incoming,
+        channels: {
+          ear: 0,
+          cloze: 0,
+          mouth: 0,
+          field: 0,
+          ...(incoming.channels || {})
+        },
+        noiseVerified: Boolean(incoming.noiseVerified)
+      };
+    }
+    const mergedChannels = {
+      ear: 0,
+      cloze: 0,
+      mouth: 0,
+      field: 0
+    };
+    ['ear', 'cloze', 'mouth', 'field'].forEach((ch) => {
+      mergedChannels[ch] = Math.max(
+        Number(existing.channels?.[ch] || 0),
+        Number(incoming.channels?.[ch] || 0)
+      );
+    });
+    const proofTier =
+      mergedChannels.field >= 80 ? 'field' :
+      mergedChannels.mouth >= 80 ? 'mouth' :
+      mergedChannels.cloze >= 80 ? 'cloze' :
+      mergedChannels.ear >= 80 ? 'ear' :
+      (existing.proofTier && existing.proofTier !== 'self' ? existing.proofTier : (incoming.proofTier || 'self'));
+
+    const incTs = Date.parse(incoming.updatedAt || '') || 0;
+    const curTs = Date.parse(existing.updatedAt || '') || 0;
+    const takeIncoming = incTs > curTs || (preferIncomingOnTie && incTs >= curTs);
+    const primary = takeIncoming ? incoming : existing;
+    const secondary = takeIncoming ? existing : incoming;
+
+    const pickVerifiedBy = () => {
+      if (primary.verifiedBy && primary.verifiedBy !== 'self') return primary.verifiedBy;
+      if (secondary.verifiedBy && secondary.verifiedBy !== 'self') return secondary.verifiedBy;
+      return primary.verifiedBy || secondary.verifiedBy || 'self';
+    };
+
+    return {
+      ...secondary,
+      ...primary,
+      edgeId: primary.edgeId || secondary.edgeId || null,
+      cardUid: primary.cardUid || secondary.cardUid || null,
+      verifiedBy: pickVerifiedBy(),
+      latencyMs: primary.latencyMs ?? secondary.latencyMs ?? null,
+      hintUsed: Boolean(primary.hintUsed),
+      capReason: primary.capReason || secondary.capReason || '',
+      f0DeltaSt: (primary.f0DeltaSt !== null && primary.f0DeltaSt !== undefined)
+        ? primary.f0DeltaSt
+        : (secondary.f0DeltaSt ?? null),
+      noiseVerified: Boolean(existing.noiseVerified || incoming.noiseVerified),
+      channels: mergedChannels,
+      proofTier
+    };
+  }
+
   function mergeFsrsStore(incoming) {
     if (!incoming || typeof incoming !== 'object') return readUnifiedFsrsStore();
     const cur = readUnifiedFsrsStore();
@@ -214,16 +278,7 @@
       if (!src || typeof src !== 'object') return;
       Object.entries(src).forEach(([k, val]) => {
         if (!val || typeof val !== 'object') return;
-        const existing = target[k];
-        const incTs = Date.parse(val.updatedAt || '') || 0;
-        const curTs = Date.parse(existing?.updatedAt || '') || 0;
-        if (!existing || incTs >= curTs) {
-          target[k] = {
-            ...existing,
-            ...val,
-            channels: { ...(existing?.channels || {}), ...(val.channels || {}) }
-          };
-        }
+        target[k] = mergeFsrsRecord(target[k], val, true);
       });
     };
     mergeBucket(cur.byEdgeId, incoming.byEdgeId);
@@ -233,13 +288,38 @@
     return cur;
   }
 
+  function computeDynamicFsrsState(rec, nowMs = Date.now()) {
+    if (!rec || typeof rec !== 'object') return rec;
+    const parsedTs = Date.parse(rec.updatedAt || '');
+    const elapsedDays = Number.isFinite(parsedTs)
+      ? Math.max(0, Math.floor((nowMs - parsedTs) / 86400000))
+      : 0;
+    const baseDays = Number.isFinite(Number(rec.daysAgo)) ? Math.max(0, Number(rec.daysAgo)) : 0;
+    const effDaysAgo = baseDays + elapsedDays;
+    const effStability = Number(rec.stability) > 0
+      ? Number(rec.stability)
+      : Math.max(1, Number(rec.drills || 1)) * 3.0;
+    const dynamicR = effDaysAgo === 0
+      ? Number(rec.retrievability ?? 95)
+      : Math.round(100 * Math.pow(1 + effDaysAgo / (9 * effStability), -1));
+    const rusty = dynamicR < 75 || (typeof rec.weight === 'number' && rec.weight < 0.60) || effDaysAgo >= 7;
+    return {
+      ...rec,
+      daysAgo: effDaysAgo,
+      retrievability: dynamicR,
+      rusty
+    };
+  }
+
   function overlayEdgesWithFsrs(edges) {
     if (!Array.isArray(edges)) return [];
     const store = readUnifiedFsrsStore();
+    const nowMs = Date.now();
     edges.forEach(edge => {
       if (!edge) return;
-      const rec = (edge.id && store.byEdgeId[edge.id]) || (edge.target && store.byCardUid[edge.target]);
-      if (!rec) return;
+      const rawRec = (edge.id && store.byEdgeId[edge.id]) || (edge.target && store.byCardUid[edge.target]);
+      if (!rawRec) return;
+      const rec = computeDynamicFsrsState(rawRec, nowMs);
       if (typeof rec.weight === 'number' && Number.isFinite(rec.weight)) {
         edge.weight = rec.weight;
       }
@@ -255,6 +335,7 @@
       if (typeof rec.retrievability === 'number' && Number.isFinite(rec.retrievability)) {
         edge.retrievability = rec.retrievability;
       }
+      edge.rusty = Boolean(rec.rusty);
     });
     return edges;
   }
@@ -1542,7 +1623,7 @@
       };
     }
 
-    if (global.document.readyState !== 'loading') {
+    if (global.document && global.document.readyState !== 'loading') {
       autoBindPageFunctions();
     }
     global.window.addEventListener('DOMContentLoaded', () => {
@@ -1757,8 +1838,10 @@
     evaluateGradePolicy,
     getRecord({ edgeId = null, cardUid = null } = {}) {
       const store = readUnifiedFsrsStore();
-      return (edgeId && store.byEdgeId[edgeId]) || (cardUid && store.byCardUid[cardUid]) || null;
+      const raw = (edgeId && store.byEdgeId[edgeId]) || (cardUid && store.byCardUid[cardUid]) || null;
+      return raw ? computeDynamicFsrsState(raw) : null;
     },
+    computeDynamicState: computeDynamicFsrsState,
     getProofStats() {
       const store = readUnifiedFsrsStore();
       const recs = Object.values(store.byEdgeId || {});
@@ -1879,6 +1962,10 @@
         latencyMs: rec.latencyMs,
         hintUsed: rec.hintUsed,
         verifiedBy: rec.verifiedBy,
+        channel: resolvedChannel,
+        channels: rec.channels,
+        proofTier: rec.proofTier,
+        noiseVerified: rec.noiseVerified,
         f0DeltaSt: rec.f0DeltaSt,
         ts: rec.updatedAt
       });
@@ -1892,6 +1979,8 @@
   // =========================================================================
   // UNIFIED PORTABLE USER VAULT (PolyglotUserVault) + APPEND-ONLY EVENT LOG
   // =========================================================================
+  let lastStorageWarning = null;
+
   function readJsonStorage(key, fallback) {
     try {
       if (!global.localStorage) return fallback;
@@ -1907,7 +1996,14 @@
       if (global.localStorage) {
         global.localStorage.setItem(key, JSON.stringify(value));
       }
-    } catch (_) { }
+      return true;
+    } catch (err) {
+      lastStorageWarning = (err && (err.name || err.message)) || 'Storage quota exceeded';
+      try {
+        global.dispatchEvent?.(new CustomEvent('polyglot:storage-warning', { detail: { key, warning: lastStorageWarning } }));
+      } catch (_) {}
+      return false;
+    }
   }
 
   function getVaultDeviceId() {
@@ -1960,7 +2056,10 @@
       fieldCaptures: Array.isArray(vault.fieldCaptures) ? vault.fieldCaptures.slice(0, 120) : [],
       updatedAt: new Date().toISOString()
     };
-    writeJsonStorage(VAULT_STORAGE_KEY, clean);
+    if (!writeJsonStorage(VAULT_STORAGE_KEY, clean) && clean.reviewEvents.length > 450) {
+      clean.reviewEvents = clean.reviewEvents.slice(-450);
+      writeJsonStorage(VAULT_STORAGE_KEY, clean);
+    }
     return clean;
   }
 
@@ -1980,6 +2079,10 @@
       latencyMs: evt?.latencyMs ?? null,
       hintUsed: Boolean(evt?.hintUsed),
       verifiedBy: evt?.verifiedBy || 'self',
+      channel: evt?.channel || null,
+      channels: evt?.channels && typeof evt.channels === 'object' ? evt.channels : null,
+      proofTier: evt?.proofTier || null,
+      noiseVerified: Boolean(evt?.noiseVerified),
       f0DeltaSt: evt?.f0DeltaSt ?? null
     };
     vault.reviewEvents.push(entry);
@@ -2141,6 +2244,24 @@
     getFieldCaptures() {
       return readAllFieldCaptures();
     },
+    getStorageHealth() {
+      let approxBytes = 0;
+      try {
+        [
+          UNIFIED_FSRS_STORAGE_KEY,
+          VAULT_STORAGE_KEY,
+          FIELD_CAPTURES_STORAGE_KEY,
+          LYRIC_REMIX_STORAGE_KEY,
+          AUDIO_CUES_STORAGE_KEY,
+          CUSTOM_SPINOFFS_STORAGE_KEY,
+          ATELIER_STATE_STORAGE_KEY
+        ].forEach((k) => {
+          const val = global.localStorage?.getItem?.(k);
+          if (val) approxBytes += val.length * 2;
+        });
+      } catch (_) {}
+      return { approxBytes, quotaWarning: lastStorageWarning };
+    },
     saveFieldCapture({
       kind = 'froze',
       registerId = 'CZ_OVA',
@@ -2247,31 +2368,32 @@
         (a, b) => (Date.parse(a.ts || '') || 0) - (Date.parse(b.ts || '') || 0)
       );
 
-      // 2. Reconcile FSRS store from incoming snapshot + replayed newest events
+      // 2. Reconcile FSRS store from incoming snapshot + replayed newest events (preserving channels & proof telemetry)
       let mergedFsrs = mergeFsrsStore(incoming.fsrsStore || {});
       allEvents.forEach(ev => {
         const rec = {
           edgeId: ev.edgeId || null,
           cardUid: ev.cardUid || null,
           lastGrade: Number(ev.score || 3),
+          rawGrade: ev.rawScore !== undefined ? Number(ev.rawScore) : Number(ev.score || 3),
           stability: Number(ev.stability || 4.0),
           retrievability: Number(ev.retrievability ?? 95),
           drills: Number(ev.drills || 1),
           daysAgo: 0,
+          latencyMs: ev.latencyMs ?? null,
+          hintUsed: Boolean(ev.hintUsed),
+          verifiedBy: ev.verifiedBy || 'self',
+          noiseVerified: Boolean(ev.noiseVerified),
+          f0DeltaSt: ev.f0DeltaSt ?? null,
+          channels: ev.channels && typeof ev.channels === 'object' ? ev.channels : undefined,
+          proofTier: ev.proofTier || undefined,
           updatedAt: ev.ts || new Date().toISOString()
         };
-        const evTs = Date.parse(rec.updatedAt) || 0;
         if (rec.edgeId) {
-          const curTs = Date.parse(mergedFsrs.byEdgeId[rec.edgeId]?.updatedAt || '') || 0;
-          if (!mergedFsrs.byEdgeId[rec.edgeId] || evTs >= curTs) {
-            mergedFsrs.byEdgeId[rec.edgeId] = rec;
-          }
+          mergedFsrs.byEdgeId[rec.edgeId] = mergeFsrsRecord(mergedFsrs.byEdgeId[rec.edgeId], rec, false);
         }
         if (rec.cardUid) {
-          const curTs = Date.parse(mergedFsrs.byCardUid[rec.cardUid]?.updatedAt || '') || 0;
-          if (!mergedFsrs.byCardUid[rec.cardUid] || evTs >= curTs) {
-            mergedFsrs.byCardUid[rec.cardUid] = rec;
-          }
+          mergedFsrs.byCardUid[rec.cardUid] = mergeFsrsRecord(mergedFsrs.byCardUid[rec.cardUid], rec, false);
         }
       });
       mergedFsrs.updatedAt = Date.now();

@@ -25,8 +25,12 @@
     return clean.split(/\s+/).filter(w => w.length >= 2);
   }
 
-  function foldLatinAccents(word) {
-    return String(word || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function foldOrthography(word) {
+    return String(word || '')
+      .replace(/ß/g, 'ss')
+      .replace(/ё/g, 'е')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
   }
 
   function evaluateLexicalMatch(transcript, targetText) {
@@ -42,10 +46,10 @@
       };
     }
     const spokenRaw = new Set(tokenizeLexical(cleanTranscript));
-    const spokenFolded = new Set(Array.from(spokenRaw).map(foldLatinAccents));
+    const spokenFolded = new Set(Array.from(spokenRaw).map(foldOrthography));
     let matchedCount = 0;
     for (const tok of targetTokens) {
-      if (spokenRaw.has(tok) || spokenFolded.has(foldLatinAccents(tok))) {
+      if (spokenRaw.has(tok) || spokenFolded.has(foldOrthography(tok))) {
         matchedCount += 1;
       }
     }
@@ -143,38 +147,78 @@
   }
 
   function estimatePitchHz(buffer, sampleRate) {
+    if (!buffer || buffer.length < 64 || !sampleRate) return null;
     const size = buffer.length;
+    let mean = 0;
+    for (let i = 0; i < size; i++) mean += buffer[i];
+    mean /= size;
+
     let rms = 0;
+    const centered = new Float32Array(size);
     for (let i = 0; i < size; i++) {
-      rms += buffer[i] * buffer[i];
+      const v = buffer[i] - mean;
+      centered[i] = v;
+      rms += v * v;
     }
     rms = Math.sqrt(rms / size);
     if (rms < 0.015) return null;
 
+    // YIN Cumulative Mean Normalized Difference Function (CMNDF) avoids sub-harmonic octave halving & rejects white noise
+    const half = Math.floor(size / 2);
     const minLag = Math.max(8, Math.floor(sampleRate / 420));
-    const maxLag = Math.min(size - 2, Math.floor(sampleRate / 75));
-    let bestLag = -1;
-    let bestCorr = 0;
-    for (let lag = minLag; lag <= maxLag; lag++) {
-      let sum = 0;
-      let normA = 0;
-      let normB = 0;
-      for (let i = 0; i < size - lag; i++) {
-        const a = buffer[i];
-        const b = buffer[i + lag];
-        sum += a * b;
-        normA += a * a;
-        normB += b * b;
+    const maxLag = Math.min(half - 2, Math.floor(sampleRate / 75));
+    if (maxLag <= minLag + 2) return null;
+
+    const cmndf = new Float32Array(maxLag + 2);
+    cmndf[0] = 1;
+    let runningSum = 0;
+    for (let tau = 1; tau <= maxLag + 1; tau++) {
+      let diff = 0;
+      for (let j = 0; j < half; j++) {
+        const d = centered[j] - centered[j + tau];
+        diff += d * d;
       }
-      const denom = Math.sqrt(normA * normB);
-      const corr = denom > 0 ? sum / denom : 0;
-      if (corr > bestCorr) {
-        bestCorr = corr;
-        bestLag = lag;
+      runningSum += diff;
+      cmndf[tau] = runningSum > 0 ? (diff * tau) / runningSum : 1;
+    }
+
+    let tauEst = -1;
+    for (let tau = minLag; tau <= maxLag; tau++) {
+      if (cmndf[tau] < 0.18) {
+        while (tau + 1 <= maxLag && cmndf[tau + 1] < cmndf[tau]) {
+          tau += 1;
+        }
+        tauEst = tau;
+        break;
       }
     }
-    if (bestCorr < 0.55 || bestLag <= 0) return null;
-    return sampleRate / bestLag;
+
+    if (tauEst === -1) {
+      let bestTau = minLag;
+      let bestVal = cmndf[minLag];
+      for (let tau = minLag + 1; tau <= maxLag; tau++) {
+        if (cmndf[tau] < bestVal) {
+          bestVal = cmndf[tau];
+          bestTau = tau;
+        }
+      }
+      if (bestVal >= 0.30) return null;
+      tauEst = bestTau;
+    }
+
+    let betterTau = tauEst;
+    if (tauEst > 1 && tauEst <= maxLag) {
+      const s0 = cmndf[tauEst - 1];
+      const s1 = cmndf[tauEst];
+      const s2 = cmndf[tauEst + 1];
+      const denom = 2 * (2 * s1 - s0 - s2);
+      if (Math.abs(denom) > 1e-6) {
+        betterTau = tauEst + (s2 - s0) / denom;
+      }
+    }
+    if (!Number.isFinite(betterTau) || betterTau <= 0) return null;
+    const hz = sampleRate / betterTau;
+    return (hz >= 70 && hz <= 440) ? hz : null;
   }
 
   function classifyF0Delta(f0DeltaSt) {
@@ -601,6 +645,7 @@
     isFastSpeechRate,
     getSpeechRate,
     evaluateLexicalMatch,
+    estimatePitchHz,
     playSelfOnly,
     playAB
   };

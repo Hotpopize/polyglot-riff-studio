@@ -1456,13 +1456,13 @@ async function main() {
       JSON.stringify({ briefCheck, enYycQuoteSafe })
     );
 
-    // Proof 4B.4: room_mutation_engine.js exists & is precached in sw.js v4.14
+    // Proof 4B.4: room_mutation_engine.js exists & is precached in sw.js v4.15
     const swAfter4B = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
-    check('Proof 4B.4: room_mutation_engine.js exists & sw.js bumped to v4.14 precache',
+    check('Proof 4B.4: room_mutation_engine.js exists & sw.js bumped to v4.15 precache',
       fs.existsSync(path.join(ROOT_DIR, 'room_mutation_engine.js')) &&
       swAfter4B.includes('room_mutation_engine.js') &&
-      swAfter4B.includes('polyglot-riff-studio-v4.14'),
-      'sw.js v4.14 precache verified'
+      swAfter4B.includes('polyglot-riff-studio-v4.15'),
+      'sw.js v4.15 precache verified'
     );
 
     // Proof 4B.5: Content Calibration — 100% live Atelier idiom risk coverage & 4x5 rotating trap pools
