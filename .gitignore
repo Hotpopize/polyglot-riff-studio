@@ -14,6 +14,8 @@ __pycache__/
 
 # Heavy Database Backups, Installers & Scratch Logs (db/*.db.json shards ARE tracked for GitHub Pages)
 backups/
+_site/
+.tmp_*_e2e_profile_*
 *.rpm
 *.log
 .DS_Store

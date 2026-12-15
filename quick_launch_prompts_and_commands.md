@@ -60,17 +60,16 @@ Add to your MCP client config to give AI sparring agents live access to Neo4j + 
 }
 ```
 
-### Standalone Offline HTML Launchers (`file://` Fallback)
+### Standalone Hub & Automated E2E Verification (`125` Browser Checks)
 ```powershell
-# Launch Atelier v3.1 (Full Neo4j SRS Engine + 9x9 Lotus) directly
-cd C:\Assets\PolyglotSales; Start-Process .\polyglot_riff_studio_v3_1_atelier_edition.html
+# Launch unified 3-Tab Suite Hub directly (file:// or offline)
+cd C:\Assets\PolyglotSales; Start-Process .\index.html
 
-# Launch 5-Language Formal <-> Regional Switcher directly
-cd C:\Assets\PolyglotSales; Start-Process .\czech_register_switcher_widget.html
-
-# Launch Neo4j SRS Heatmap v3.0 or Zero-Corporate Lounge v1.0 directly
-cd C:\Assets\PolyglotSales; Start-Process .\polyglot_riff_studio_v3_0_neo4j_srs_heatmap.html
-cd C:\Assets\PolyglotSales; Start-Process .\polyglot_riff_studio_v1_zero_corporate.html
+# Run full E2E, Longevity/DSP Stress, and 9x9 Lotus verification suites
+cd C:\Assets\PolyglotSales
+node .\tests\verify_merged_suite_e2e.mjs
+node .\tests\verify_limits_and_longevity_e2e.mjs
+node .\tests\verify_lotus_9x9_e2e.mjs
 ```
 
 ### Command Prompt (`cmd.exe`) One-Liners (Run from Anywhere)
@@ -84,7 +83,7 @@ cd /d C:\Assets\PolyglotSales && launch_studio.cmd
 
 ### Prompt A: 3-Minute Pre-Call B2B Sparring (Czech C-Suite → Dev Trench)
 > **Copy/Paste:**
-> "Run a 3-minute Czech B2B pre-call warmup with me using `@czech_register_switcher_widget.html` and `@neo4j_seed_objection_states_and_false_friends.cypher`.
+> "Run a 3-minute Czech B2B pre-call warmup with me using `@czech_register_switcher_widget.html`, `@room_mutation_engine.js`, and `@polyglot-srs-cypher-migration.cypher`.
 > 1. Give me an executive C-Suite objection in *Spisovná čeština* (`Vykání`), addressing me in the 5th-case Vocative.
 > 2. Wait for my `[COMPLIMENT]` + `[CHAMELEON]` response.
 > 3. Then bring in the Lead Engineer from Ostrava who is skeptical of manual pipeline overhead (`MANUAL_GRIND`), so I have to execute the `BR_CZ_STD_TO_OVA` register-drop bridge and land a `[COUNTERACT]` using Silesian/industrial loans (`fachat`, `šichta`, `fajront`, `bo`) without triggering any Russian false friends."

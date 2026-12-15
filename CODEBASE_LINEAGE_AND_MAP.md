@@ -1,8 +1,8 @@
-# Polyglot Interpersonal Riff Studio — Codebase Lineage, Single Source of Truth (SSOT) & File Map (`v4.2.0`)
+# Polyglot Interpersonal Riff Studio — Codebase Lineage, Single Source of Truth (SSOT) & File Map (`v4.15`)
 
 > [!IMPORTANT]
 > **Read This First in Any Future Session**
-> Because the project evolved rapidly across multiple iterations (`v1.0` → `v3.0` → `v3.1` → `v3.4` → `v4.2`), this document defines the **exact lineage**, **Single Sources of Truth (SSOT)**, **derived vs. canonical files**, and **tech-debt boundaries** so future edits never drift out of sync. Starting in `v4.2`, the Hub was consolidated into **3 canonical interactive HTML views** alongside the **4-layer database backend**, with the 3 superseded views archived in [`legacy/`](legacy/) and root redirect stubs forwarding old bookmarks cleanly.
+> Because the project evolved rapidly across multiple iterations (`v1.0` → `v3.1` → `v4.2` → `v4.15`), this document defines the **exact lineage**, **Single Sources of Truth (SSOT)**, **derived vs. canonical files**, and **tech-debt boundaries**. The Hub consolidates **3 canonical interactive HTML views** alongside offline voice/mutation engines, zero-CDN `vendor/*` bundles, automated E2E proofs, and the **4-layer database backend**, with the 3 superseded views archived in [`legacy/`](legacy/) and lightweight root redirect stubs forwarding old bookmarks cleanly.
 
 ---
 
@@ -17,8 +17,9 @@ flowchart LR
     V33["v3.3: Regional Anthems & IB Past Papers<br/>regional_lyric_flashcards.html<br/>+ polyglot_audio_rhythm_studio_v4_5.html<br/>(6 :Song Nodes + 35 :Vocab + 3D Carousel Dial)"]
     V34["v3.4–v4.1: Cloud & Cross-Tab Sync Bus<br/>index.html + polyglot_api_client.js + sw.js<br/>(GitHub Pages + PolyglotSyncBus + Offline Outbox)"]
     V42["v4.2: 3-Tab Consolidated Suite & Unified FSRS<br/>Atelier (+Focus Lounge) • Switcher • Anthems (+Beat Lab)<br/>+ legacy/ archive + root redirect stubs"]
+    V415["v4.15: Android Chrome PWA & Phase 4A-4C<br/>YIN F0 + STT + Room Mutations + 60s Ambush<br/>+ Zero-CDN vendor/* + 125 E2E Checks"]
 
-    V1 --> V2 --> V30 --> V31 --> V33 --> V34 --> V42
+    V1 --> V2 --> V30 --> V31 --> V33 --> V34 --> V42 --> V415
 ```
 
 | Era / Version | Primary Milestone | Canonical Files Introduced | Current Status |
@@ -29,6 +30,7 @@ flowchart LR
 | **`v3.1–v3.2`** | Full Atelier Workbench + 4-Layer Backend (PostgreSQL 17 `pgvector`, Neo4j 5.26 `APOC`, FastAPI `:8765`, Ollama `gemma4:12b` & `bge-m3`) | [polyglot_riff_studio_v3_1_atelier_edition.html](file:///C:/Assets/PolyglotSales/polyglot_riff_studio_v3_1_atelier_edition.html), `backend/**`, `db/*.db.json` | **Active Tab 1 (Default Hub View)** + **Canonical Backend** |
 | **`v3.3`** | 6 Regional & Global Song Anthems (`:Song`), 35 IB Past-Paper `:Vocab` nodes, `:FALSE_FRIEND_ALERT`, Tone.js Beat Engine, Shrunk 3D Rotating Carousel Dial (`~142px × 28px`) | [regional_lyric_flashcards.html](file:///C:/Assets/PolyglotSales/regional_lyric_flashcards.html), [legacy/polyglot_audio_rhythm_studio_v4_5.html](file:///C:/Assets/PolyglotSales/legacy/polyglot_audio_rhythm_studio_v4_5.html), [polyglot-srs-cypher-migration.cypher](file:///C:/Assets/PolyglotSales/polyglot-srs-cypher-migration.cypher) | **Active Tab 3** (`regional_lyric_flashcards.html`, with merged 16-step Beat Lab & Teleprompter); `v4_5` archived in `legacy/` |
 | **`v3.4–v4.2`** | Mobile-Friendly 3-Tab Web Hub, Unified `PolyglotFSRS` (`polyglot_unified_fsrs_v42`), Cross-Tab `PolyglotSyncBus`, Offline Client Outbox, & GitHub Pages Static Cloud Hosting | [index.html](file:///C:/Assets/PolyglotSales/index.html), [polyglot_api_client.js](file:///C:/Assets/PolyglotSales/polyglot_api_client.js), [sw.js](file:///C:/Assets/PolyglotSales/sw.js), [manifest.webmanifest](file:///C:/Assets/PolyglotSales/manifest.webmanifest), [publish_github_pages.ps1](file:///C:/Assets/PolyglotSales/publish_github_pages.ps1) | **Canonical Entrypoint & Cloud Deployment** |
+| **`v4.15` (Phases 3.5–4C)** | Android Chrome Ergonomics, Zero-CDN `vendor/*` Bundle, YIN F0 Sparklines + Optional STT, Room Mutations, 100% Idiom Risk, 20 Rotating Traps, `⚡ 3-Min Brief` & `🎯 60s Ambush`, Real-Time FSRS Decay, Monotonic Vault Merge | [voice_shadow_engine.js](file:///C:/Assets/PolyglotSales/voice_shadow_engine.js), [room_mutation_engine.js](file:///C:/Assets/PolyglotSales/room_mutation_engine.js), [stanza_studio_engine.js](file:///C:/Assets/PolyglotSales/stanza_studio_engine.js), [polyglot_m3.css](file:///C:/Assets/PolyglotSales/polyglot_m3.css), `vendor/*`, `tests/verify_*.mjs` | **Current Verified Production Release (`125/125` E2E checks)** |
 
 ---
 
@@ -55,10 +57,14 @@ flowchart LR
 ### A. Root Entrypoints, PWA & Launch Scripts
 | File | Role & Responsibility | Classification |
 | :--- | :--- | :--- |
-| [index.html](file:///C:/Assets/PolyglotSales/index.html) | **Master Suite Hub Launcher**: Top desktop tab bar, mobile bottom thumb dock (`<768px`), Global Culture Sync Bar (`🇨🇿 🇦🇹 🇰🇿 🇨🇦 🇪🇸`), and 🌐 Mobile/Offline Outbox Sync modal. | **CANONICAL ENTRYPOINT** |
-| [polyglot_api_client.js](file:///C:/Assets/PolyglotSales/polyglot_api_client.js) | **Unified Browser SDK (`v3.4`)**: Provides `window.PolyglotAPI` (REST + instant GitHub Pages `.db.json` shard assembler + `localStorage` outbox queue), `window.PolyglotSyncBus` (cross-tab culture sync), and `window.PolyglotMobile` (Tone.js unlock + swipe + haptics). | **CANONICAL SDK** |
+| [index.html](file:///C:/Assets/PolyglotSales/index.html) | **Master Suite Hub Launcher**: Top desktop tab bar, mobile bottom thumb dock (`<768px`), Culture Sheet, `⚡ 3-Min Brief` + `🎯 60s Ambush` runner, `10s Field Capture` sheet, & Mobile/Vault Sync modal. | **CANONICAL ENTRYPOINT** |
+| [polyglot_api_client.js](file:///C:/Assets/PolyglotSales/polyglot_api_client.js) | **Unified Browser SDK**: Provides `window.PolyglotAPI`, `window.PolyglotFSRS` (wall-clock decay & split proof channels), `window.PolyglotUserVault` (monotonic merge & quota compaction), `window.PolyglotAudioStore` (IndexedDB), `window.PolyglotSyncBus`, & `window.PolyglotMobile`. | **CANONICAL SDK** |
+| [voice_shadow_engine.js](file:///C:/Assets/PolyglotSales/voice_shadow_engine.js) | **Prosody & Lexical Proof Engine**: MediaRecorder capture, YIN CMNDF F0 estimator, pitch sparkline SVG, Café Noise (`-18 dB`) / `1.15×` TTS toggle, A/B playback, & optional Web Speech API lexical verification. | **CANONICAL ENGINE** |
+| [room_mutation_engine.js](file:///C:/Assets/PolyglotSales/room_mutation_engine.js) | **Dynamic Mutation & Risk Engine**: Morphological/register mutations, 3-way paraphrase triads, 100% Idiom Social Risk Warmth Gates, 20-trap rotating False-Friend pool, & `buildAmbushDeck()`. | **CANONICAL ENGINE** |
+| [stanza_studio_engine.js](file:///C:/Assets/PolyglotSales/stanza_studio_engine.js) | **Stanza-to-Street Engine**: Stanza Map, 2+2 Cross-Song Switch Drill, Street Remix, MP3 Cue timestamps, & Ear-First Matrix mode for Anthems. | **CANONICAL ENGINE** |
+| [polyglot_m3.css](file:///C:/Assets/PolyglotSales/polyglot_m3.css) & `vendor/*` | **Offline M3 Design & Local Vendor Bundle**: M3 dark theme tokens + static compiled `polyglot_tailwind.css`, `alpine.min.js`, `d3.min.js`, `lucide.min.js`, `tone.min.js`. | **CANONICAL ASSETS** |
 | [manifest.webmanifest](file:///C:/Assets/PolyglotSales/manifest.webmanifest) | Web App Manifest for standalone mobile/desktop browser installation. | **CANONICAL PWA** |
-| [sw.js](file:///C:/Assets/PolyglotSales/sw.js) | Offline-first Service Worker (`v3.6`) caching all 6 HTML studio views, `polyglot_api_client.js`, all 6 `db/*.db.json` shards, and all 6 split `db/lyrics/*.lyrics.json` shards. | **CANONICAL PWA** |
+| [sw.js](file:///C:/Assets/PolyglotSales/sw.js) | Offline-first Service Worker (`polyglot-riff-studio-v4.15`) precaching all 29 active HTML, JS, CSS, vendor, and `db/` shard files. | **CANONICAL PWA** |
 | [start_polyglot_stack.ps1](file:///C:/Assets/PolyglotSales/start_polyglot_stack.ps1) | 1-click local full-stack launcher (starts WSL2/Windows Docker Postgres `:5433` + Neo4j `:7687`, seeds DB, starts FastAPI on `0.0.0.0:8765`, and prints the Wi-Fi LAN URL). | **CANONICAL SCRIPT** |
 | [launch_studio.cmd](file:///C:/Assets/PolyglotSales/launch_studio.cmd) | Double-click Windows wrapper that invokes `start_polyglot_stack.ps1`. | **CANONICAL SCRIPT** |
 | [publish_github_pages.ps1](file:///C:/Assets/PolyglotSales/publish_github_pages.ps1) | Exports deterministic `db/*.db.json` shards, commits changes, and pushes to `origin/main` to trigger GitHub Pages deployment. | **CANONICAL SCRIPT** |
@@ -106,25 +112,26 @@ All 3 core HTML views load [polyglot_api_client.js](file:///C:/Assets/PolyglotSa
 | File | Status & Lineage |
 | :--- | :--- |
 | `db/{cz_ova,at_vie,ru_ala,en_yyc,es_sot}.db.json` & `db/polyglot_fabric.db.json` | **DERIVED ARTIFACTS (Tracked in Git for GitHub Pages)**: Auto-generated by `sync_service.py` with lightweight `lyric_shard` pointers (heavy lyric arrays stripped). Never edit manually; run `python -m backend.cli export-shards` or `seed --no-embed`. |
-| `db/lyrics/song_*.lyrics.json` (6 per-song shards) | **DERIVED SPLIT LYRIC SHARDS (Tracked in Git)**: Compact line-oriented per-song `stanzas_lines` & `:LyricToken` shards lazy-loaded via `PolyglotAPI.fetchSongFrequency()` (`CACHE_NAME = polyglot-riff-studio-v3.6`). Never edit manually. |
-| [polyglot-srs-cypher-migration.cypher](file:///C:/Assets/PolyglotSales/polyglot-srs-cypher-migration.cypher) | **Canonical Standalone Cypher Script (`v3.3`)**: Self-contained Neo4j Browser / AuraDB script for users running Neo4j without Python/Postgres. |
-| `neo4j_seed_*.cypher`, `neo4j_czech_graph_engine.ts`, `fsrs_edge_retrievability_engine.js` | **Historical / Standalone Reference Modules (`v2.0–v3.0`)**: Preserved for NotebookLM Studio reference; superseded at runtime by `backend/services/*` and `polyglot-srs-cypher-migration.cypher`. |
+| `db/lyrics/song_*.lyrics.json` (6 per-song shards) | **DERIVED SPLIT LYRIC SHARDS (Tracked in Git)**: Compact line-oriented per-song `stanzas_lines` & `:LyricToken` shards lazy-loaded via `PolyglotAPI.fetchSongFrequency()` (precached in `sw.js v4.15`). Never edit manually. |
+| [polyglot-srs-cypher-migration.cypher](file:///C:/Assets/PolyglotSales/polyglot-srs-cypher-migration.cypher) | **Canonical Standalone Cypher Script**: Self-contained Neo4j Browser / AuraDB script for users running Neo4j without Python/Postgres (precached in `sw.js`). |
+| [fsrs_edge_retrievability_engine.js](file:///C:/Assets/PolyglotSales/fsrs_edge_retrievability_engine.js) | **Atelier Math Reference Helper**: Companion FSRS math helper referenced by Atelier (`v3.1`). |
+| [tests/verify_merged_suite_e2e.mjs](file:///C:/Assets/PolyglotSales/tests/verify_merged_suite_e2e.mjs), [verify_limits_and_longevity_e2e.mjs](file:///C:/Assets/PolyglotSales/tests/verify_limits_and_longevity_e2e.mjs), [verify_lotus_9x9_e2e.mjs](file:///C:/Assets/PolyglotSales/tests/verify_lotus_9x9_e2e.mjs) | **Automated Browser E2E Suites**: Headless Chrome CDP verification (`58` + `8` + `59` = `125` checks across merged UI/Phase 4, longevity/DSP/airplane-mode stress, and 9×9 Lotus parity). |
 
 ---
 
 ## 4. Tech Debt Inventory & Guardrails for Future Work
 
 1. **Embedded Fallback Data in HTML Files vs. `db/*.db.json` Shards**:
-   * *Context*: Each of the 6 HTML files contains a built-in JavaScript fallback constant (`DEFAULT_STATE`, `OFFLINE_DECKS`, `ANTHEMS`, `PERSONAS`) so the file can even be opened via `file://` without a web server, and then hydrates live data via `PolyglotAPI` (`fetchFullState()`, `fetchSongs()`, `fetchVocab()`).
+   * *Context*: The 3 core HTML studio files contain built-in JavaScript fallback constants (`DEFAULT_STATE`, `OFFLINE_DECKS`, `ANTHEMS`, `PERSONAS`) for standalone `file://` opens, hydrating live data via `PolyglotAPI`.
    * *Guardrail*: Always add new cards, vocab, or songs to `backend/seed/*.py` and run `python -m backend.cli seed --no-embed` so PostgreSQL, Neo4j, and `db/*.db.json` stay 100% aligned (`audit` check `ok: true`).
 2. **Persona Key Casing (`CZ_OVA` vs. `cz_ova` vs. `cs`)**:
    * *Context*: `v1.0` (`polyglot_riff_studio_v1_zero_corporate.html`) used lowercase keys (`cz_ova`), `v2.0` (`czech_register_switcher_widget.html`) used ISO 639-1 codes (`cs`, `de`, `ru`, `en`, `es`), and `v3.0+` standardized on uppercase register IDs (`CZ_OVA`, `AT_VIE`, `RU_ALA`, `EN_YYC`, `ES_SOT`).
    * *Guardrail*: Always use `window.PolyglotSyncBus.normalizeCulture(input)` in [polyglot_api_client.js](file:///C:/Assets/PolyglotSales/polyglot_api_client.js), which translates between all three representations (`registerId`, `lowerKey`, `langCode`) automatically.
 3. **Pre-Commit Verification Command**:
-   * Before pushing any backend or corpus change, always run:
+   * Before pushing any change, run all 3 E2E suites (and `backend.cli audit` when Postgres/Neo4j are active):
      ```powershell
-     .\.venv\Scripts\python.exe -m backend.cli seed --no-embed
-     .\.venv\Scripts\python.exe -m backend.cli audit
+     node .\tests\verify_merged_suite_e2e.mjs
+     node .\tests\verify_limits_and_longevity_e2e.mjs
+     node .\tests\verify_lotus_9x9_e2e.mjs
      ```
-     Ensure all 11 audit checks return `"ok": true` before running `.\publish_github_pages.ps1`.
 
